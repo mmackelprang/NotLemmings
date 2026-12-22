@@ -29,6 +29,11 @@ const LAST_LOOK = 1.2;
 const POINT_OUT = 36;
 
 const WATCH = 'Watch how it can be done. There are other ways too!';
+/** Seconds of play in which nothing happens, before a hint. The longest walk to a pool takes about 30. */
+const QUIET = 40;
+const TOO_FEW = 'Too many have drifted off to reach the goal. Undo goes back, or Give up to start again.';
+const STUCK = 'Stuck? Undo goes back, and Show me plays one way to do it.';
+const STUCK_WON = 'You have enough! Tap Finish to end the level.';
 const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
 const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
 
@@ -64,8 +69,11 @@ export class Game {
   /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
   private rewinds = 0;
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
-  /** The hint about a guard left standing has been given. */
-  private hinted = false;
+  /** Hints given since the level started or time jumped. */
+  private readonly hinted = new Set<string>();
+  /** What has happened so far, and the tick when that last changed. */
+  private news = '';
+  private newsAt = 0;
   /** The best result reached so far, which counts even if the player then leaves. */
   private earned = 0;
   /** The result has been announced. */
@@ -111,8 +119,7 @@ export class Game {
     this.sizes.disconnect();
     this.calm();
     this.result.close();
-    // Closing hands the focus back to whatever had it, and Space must not press that in the next level.
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    this.dropFocus();
     this.view.dispose();
   }
 
@@ -163,22 +170,27 @@ export class Game {
     this.tool = this.shown?.tool ?? this.tool;
   }
 
-  /** A guard left alone keeps the level going until the time runs out, which is a long wait. */
+  /** Speaks up when waiting will not help, once for each reason. */
   private hint(): void {
     const { session, level } = this;
     const { sim } = session;
-    if (
-      this.hinted ||
-      session.show ||
-      session.over ||
-      sim.waking ||
-      sim.spawned < level.count ||
-      sim.out === 0
-    )
-      return;
-    if (sim.crowd.filter((c) => c.state === 'guard').length < sim.out) return;
-    this.hinted = true;
-    this.say(sim.home >= level.goal ? ONLY_GUARDS_WON : ONLY_GUARDS);
+    if (session.show || session.over || sim.waking) return;
+    const news = [sim.spawned, sim.home, sim.gone, session.log.length].join();
+    if (news !== this.news) {
+      this.news = news;
+      this.newsAt = sim.tick;
+    }
+    const won = sim.home >= level.goal;
+    const guards = sim.crowd.filter((c) => c.state === 'guard').length;
+    const allOut = sim.spawned === level.count;
+    let text: string | undefined;
+    if (level.count - sim.gone < level.goal) text = TOO_FEW;
+    // A guard left alone keeps the level going until the time runs out, which is a long wait.
+    else if (allOut && sim.out > 0 && guards === sim.out) text = won ? ONLY_GUARDS_WON : ONLY_GUARDS;
+    else if (allOut && sim.tick - this.newsAt > QUIET * TICKS) text = won ? STUCK_WON : STUCK;
+    if (text === undefined || this.hinted.has(text)) return;
+    this.hinted.add(text);
+    this.say(text);
   }
 
   /** Stars count from the moment they are earned. */
@@ -209,10 +221,30 @@ export class Game {
   }
 
   private rewind(): void {
+    const seconds = this.rewindSeconds;
+    const lost = this.session.sim.crowd.filter((c) => c.state === 'lost').map((c) => c.id);
     this.rewinds++;
     this.session.fast = false;
     this.session.paused = false;
-    this.undo(REWIND_SECONDS * this.rewinds);
+    this.undo(seconds);
+    // Look at someone who can now be saved, who may be far from where the level ended.
+    const { crowd } = this.session.sim;
+    const back = lost.find((id) => id < crowd.length && crowd[id].state !== 'lost');
+    if (back === undefined) return;
+    this.follow.letGo();
+    this.view.camera.lookAt(crowd[back].x);
+  }
+
+  /** At least 10 seconds, and to 10 before the loss that put the goal out of reach. More each time. */
+  private get rewindSeconds(): number {
+    const { sim } = this.session;
+    const { count, goal } = this.level;
+    // When each was lost, in order.
+    const losses = sim.crowd.filter((c) => c.state === 'lost').map((c) => sim.tick - c.t);
+    losses.sort((a, b) => a - b);
+    const fatal = sim.waking ? undefined : losses.at(count - goal);
+    const since = fatal === undefined ? 0 : (sim.tick - fatal) / TICKS;
+    return REWIND_SECONDS * (this.rewinds + 1) + Math.ceil(since / 5) * 5;
   }
 
   private restart(): void {
@@ -228,15 +260,20 @@ export class Game {
   private afterJump(): void {
     this.pointer.cancel();
     this.view.settle();
-    this.hinted = false;
+    this.hinted.clear();
+    this.news = '';
     this.calm();
     this.lastTap = undefined;
     this.ended = 0;
     this.announced = false;
     if (!this.result.open) return;
     this.result.close();
-    // Closing hands the focus back to Give up, where Space would press it.
-    byId('pause', HTMLButtonElement).focus();
+    this.dropFocus();
+  }
+
+  /** Closing the result hands the focus back to whatever had it, such as Give up, where Space would press it. */
+  private dropFocus(): void {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
 
   private giveUp(): void {
@@ -295,7 +332,7 @@ export class Game {
       ['show-again', true],
       ['all-levels', true],
     ];
-    byId('rewind', HTMLButtonElement).textContent = `Rewind ${REWIND_SECONDS * (this.rewinds + 1)} seconds`;
+    byId('rewind', HTMLButtonElement).textContent = `Rewind ${this.rewindSeconds} seconds`;
     byId('show-again', HTMLButtonElement).textContent = show ? 'Show me again' : 'Show me';
     let first: HTMLButtonElement | undefined;
     for (const [id, wanted] of choices) {

@@ -103,13 +103,13 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 | Aid | Behaviour |
 |---|---|
-| Undo | Goes back 5 seconds. After a failed level, "Rewind 10 seconds" is offered. If the level is lost again, it offers 10 seconds more each time. |
+| Undo | Goes back 5 seconds. After a failed level, a rewind is offered. It goes back 10 seconds, or to 10 seconds before the loss that put the goal out of reach. If the level is lost again, it offers 10 seconds more each time. |
 | Show me | Plays a worked solution. It earns no stars. |
 | Pause | Jobs can be given while paused |
 | Fast | Runs at 4 times speed |
 | No time limit | A setting on the first screen |
 | Let go | Guards can be released |
-| Guard hint | When only guards are left, a tip says to let them go, or to tap Finish once the goal is met |
+| Hints | A tip appears when only guards are left, when too many are lost to reach the goal, and when nothing has happened for 40 seconds |
 | Tunnel early | A spade can be handed over before the wall is reached |
 | Open levels | Every level can be played from the start; the next unfinished one is marked |
 
@@ -177,7 +177,7 @@ Teaches Stairs. A ledge too high to step onto. Starting too close wastes a job b
 - Crowd 10, goal 6, three stars at 10, time 180 s, starting pace 40
 - Jobs: stairs 5
 - Terrain, in paint order: soft rect [0, 240, 390, 80]; soft rect [380, 218, 260, 102]; soft oval [470, 222, 50, 10]
-- Tip: "Tap Stairs, then a Grunion walking to the ledge. Start a little before it."
+- Tip: "Tap Stairs, then a Grunion a little before the ledge. If the planks run out too soon, tap them again."
 - Worked solution: stairs at x 334 heading right
 
 #### 3. Off the high dune
@@ -200,7 +200,7 @@ Teaches Guard and Let go. A gap over urchins needs two flights of stairs while t
 - Jobs: stairs 4, guard 2
 - Terrain, in paint order: soft rect [0, 200, 280, 120]; soft rect [350, 200, 290, 120]; soft oval [60, 202, 60, 8]
 - Urchin beds [x, y, w, h]: [280, 285, 70, 35]
-- Tip: "A Guard holds everyone back while the boardwalk goes up. Let go when it is ready."
+- Tip: "Stairs from the edge, then a Guard to hold the rest. Tap the builder again for more planks, then Let go."
 - Worked solution: stairs at x 272 heading right; then guard at x 225 heading right; then stairs to the builder who has just run out of planks; then free after waiting 230 ticks
 
 ### World 2: Coral Caves

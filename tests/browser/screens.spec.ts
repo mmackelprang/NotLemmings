@@ -80,8 +80,9 @@ test('Show me plays by itself, earns nothing, and hands over', async ({ page }) 
   expect(await page.evaluate(() => window.grunionRun.session.show)).toBe(false);
 
   // A double tap must not start it and stop it again.
-  await page.getByRole('button', { name: 'Show me' }).click();
-  await page.locator('#let-me-try').click();
+  await page.evaluate(() => {
+    for (const id of ['#show-me', '#let-me-try']) document.querySelector<HTMLElement>(id)?.click();
+  });
   expect(await page.evaluate(() => window.grunionRun.session.show)).toBe(true);
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Let me try' }).click();
@@ -259,6 +260,76 @@ test('on a narrow screen the view follows the fish to the pool, unless the playe
     return camera.left + camera.seen > 550;
   });
   expect(shown).toBe(true);
+});
+
+test('on a narrow screen, fish that still need a job stay in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.clock.install({ time: 0 });
+  await page.goto('/#3');
+  await page.waitForFunction(() => 'grunionRun' in window);
+  await page.clock.pauseAt(60_000);
+  // Taps each one a second after it lands, wherever it is on the page.
+  const missed: number[] = [];
+  for (let id = 0; id < 10; id++) {
+    const at = await page.evaluate((id) => {
+      const game = window.grunionRun;
+      const { view } = game;
+      const ready = () => {
+        const c = game.session.sim.crowd.at(id);
+        return c?.id === id && c.state === 'walk' && c.t > 20;
+      };
+      for (let i = 0; i < 2000 && !ready(); i++) game.frame(1 / 10);
+      const { x, y } = game.session.sim.crowd[id];
+      const box = document.querySelector('#beach')?.getBoundingClientRect();
+      const { left, top, scale, width } = view.camera;
+      return { x: (x - left) * scale, y: (box?.y ?? 0) + top + (y - 7) * scale, width };
+    }, id);
+    if (at.x < 0 || at.x > at.width) missed.push(id);
+    else await page.mouse.click(at.x, at.y);
+    await page.clock.fastForward(420);
+  }
+  expect(missed).toEqual([]);
+  expect(await page.evaluate(() => window.grunionRun.session.sim.left.balloon)).toBe(0);
+});
+
+test('a rewind goes back to where the goal can still be reached, and looks there', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/#4');
+  await page.evaluate(() => {
+    const { session, view } = window.grunionRun;
+    while (!session.over) session.advance(1 / 30);
+    view.camera.lookAt(640);
+  });
+  const rewind = page.getByRole('button', { name: /^Rewind \d+ seconds$/ });
+  await expect(rewind).toBeVisible();
+  const now = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        document.querySelector<HTMLElement>('#rewind')?.click();
+        const { session, view } = window.grunionRun;
+        const { camera } = view;
+        const near = session.sim.crowd.some((c) => c.x > camera.left && c.x < camera.left + camera.seen);
+        resolve({ canWin: session.level.count - session.sim.gone >= session.level.goal, near });
+      }),
+  );
+  expect(now).toEqual({ canWin: true, near: true });
+});
+
+test('a player who is stuck is told what to do', async ({ page }) => {
+  await page.goto('/#1');
+  const tip = page.locator('#tip');
+  const play = (seconds: number) =>
+    page.evaluate((frames) => {
+      for (let i = 0; i < frames; i++) window.grunionRun.frame(0.1);
+    }, seconds * 10);
+  await play(40);
+  await expect(tip).toContainText('Tap Tunnel');
+  await play(45);
+  await expect(tip).toContainText('Stuck?');
+  await page.goto('/#4');
+  await page.waitForFunction(() => window.grunionRun.session.level.count === 12);
+  await play(25);
+  await expect(tip).toContainText('Too many');
 });
 
 test('undo leaves the view where the player put it', async ({ page }) => {
