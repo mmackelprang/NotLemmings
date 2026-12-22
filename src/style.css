@@ -1,34 +1,399 @@
 :root {
   color-scheme: dark;
+  --deep: #0b2545;
+  --ink: #0a2036;
+  --plum: #1c4a72;
+  --cream: #fff1df;
+  --sun: #ffc145;
+  --coral: #ff6f61;
+  --safe: #9df0a5;
+  --button: 78px;
+  --icon: 50px;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html,
-body,
-main {
+body {
   height: 100%;
-  margin: 0;
 }
 
 body {
+  margin: 0;
   overflow: hidden;
-  background: #0b2545;
-  color: #fff1df;
+  background: var(--deep);
+  color: var(--cream);
   font:
-    600 14px/1.4 ui-rounded,
+    600 16px/1.3 ui-rounded,
     'Trebuchet MS',
+    'Segoe UI',
     sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+}
+
+/* Top bar */
+
+#top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 20px;
+  padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px
+    max(14px, env(safe-area-inset-left));
+  background: var(--ink);
+}
+
+h1 {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+#top dl,
+#top dl div {
+  display: flex;
+  align-items: baseline;
+}
+
+#top dl {
+  gap: 20px;
+}
+
+#top dl div {
+  gap: 6px;
+}
+
+dt {
+  font-size: 13px;
+}
+
+dd {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#safe.met {
+  color: var(--safe);
+}
+
+/* The beach */
+
+#sky {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 #beach {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+#tip {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: max-content;
+  max-width: min(92%, 560px);
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--ink);
+  transform: translateX(-50%);
 }
 
 #build {
-  position: fixed;
-  left: 12px;
-  bottom: 8px;
-  margin: 0;
-  color: #0a2036;
+  position: absolute;
+  bottom: 4px;
+  left: max(8px, env(safe-area-inset-left));
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #0a203699;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* Jobs and tools */
+
+#dock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: var(--ink);
+}
+
+#jobs,
+#tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#dock button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 58px;
+  height: var(--button);
+  padding: 4px 6px;
+  border-radius: 16px;
+  background: var(--plum);
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+@media (hover: hover) {
+  #dock button:hover {
+    background: #28628f;
+  }
+}
+
+.job canvas {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.job b {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  min-width: 24px;
+  padding: 3px 5px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+#dock button[aria-pressed='true'] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.job.none canvas,
+.job.none span {
+  opacity: 0.45;
+}
+
+#tools svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+  fill: currentColor;
+}
+
+#pause[aria-pressed='true'] .stop,
+#pause[aria-pressed='false'] .go {
+  display: none;
+}
+
+#dock #give-up.met {
+  background: var(--safe);
+  color: var(--ink);
+}
+
+#paces {
+  display: flex;
+  align-items: center;
+  height: var(--button);
+  border-radius: 16px;
+  background: var(--plum);
+}
+
+#paces button {
+  min-width: 44px;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+#paces p {
+  min-width: 30px;
+  font-size: 13px;
+  text-align: center;
+}
+
+#pace {
+  display: block;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* The end */
+
+#result {
+  width: min(100% - 32px, 440px);
+  padding: 26px 24px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+}
+
+#result::backdrop {
+  background: #04121fb8;
+}
+
+h2 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+#score {
+  margin: 8px 0 18px;
+  font-size: 18px;
+}
+
+#result div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.main {
+  min-height: 48px;
+  padding: 10px 24px;
+  border-radius: 18px;
+  background: var(--coral);
+  color: #2a1030;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+#result :focus-visible {
+  outline-color: var(--plum);
+}
+
+/* A phone held upright */
+@media (max-width: 560px) {
+  #top {
+    padding-inline: 10px;
+  }
+
+  #top dl {
+    gap: 14px;
+  }
+
+  h1 {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  #dock {
+    --button: 64px;
+    --icon: 38px;
+    justify-content: center;
+    padding-inline: 6px;
+  }
+
+  #jobs {
+    justify-content: center;
+  }
+
+  #dock .job {
+    min-width: 54px;
+  }
+
+  #tools {
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+  }
+
+  #tools > button {
+    flex: 1;
+    min-width: 44px;
+    padding-inline: 2px;
+  }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) {
+  #top {
+    padding-block: 2px;
+  }
+
+  h1 {
+    width: auto;
+  }
+
+  #dock {
+    --button: 54px;
+    --icon: 32px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  #jobs,
+  #tools {
+    flex-wrap: nowrap;
+  }
+
+  #dock button {
+    min-width: 52px;
+  }
+
+  #dock #paces button {
+    min-width: 44px;
+  }
+
+  #tools svg {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 2px;
+  }
+
+  #tip {
+    font-size: 14px;
+  }
 }

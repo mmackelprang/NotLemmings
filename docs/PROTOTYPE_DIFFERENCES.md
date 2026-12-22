@@ -11,6 +11,8 @@ Found while doing milestone 1, 22 December 2026. The spec wins, so new code foll
 | Dragging (5) | Only sideways movement counts, so a long upward swipe is a tap | Any movement over 12 pixels |
 | Fonts (8) | Loads one from Google | No network calls while playing |
 
+Task 2.3 followed the spec for dragging. Fonts come from the player's own device.
+
 Task 2.1 followed the spec for the last-planks warning, the first arrival, falling out of the world and the balloon. All twelve worked solutions still earn three stars with those rules.
 
 ## Not covered by the spec
