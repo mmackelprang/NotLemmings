@@ -1,0 +1,185 @@
+import {
+  BALLOON_OPENS,
+  HEIGHT,
+  TICKS,
+  type Grunion,
+  type Level,
+  type Sim,
+  type SimEvent,
+} from '../sim/index.ts';
+import { Camera } from './camera.ts';
+import { FINS, crab, grunion, gull, pool, urchin, type Ctx } from './characters.ts';
+import { LandPicture } from './land.ts';
+import { backdrop, lookOf, type Look } from './scenery.ts';
+import { Sparks } from './sparks.ts';
+
+/** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
+const MOST_PIXELS = 2;
+/** How long a bubble takes to drift away, in ticks. */
+const BUBBLE = 80;
+
+/** Draws one level: sky, sea, land, props and the crowd. It never changes the simulation. */
+export class View {
+  readonly camera: Camera;
+  readonly land: LandPicture;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly g: Ctx;
+  private readonly level: Level;
+  private readonly look: Look;
+  private readonly sparks: Sparks;
+  /** The player asked for less motion. */
+  private readonly still: boolean;
+  private pixels = 1;
+  /** Runs on while the game is paused, to keep the sea and the gull moving. */
+  private clock = 0;
+
+  constructor(canvas: HTMLCanvasElement, level: Level, still = false) {
+    const g = canvas.getContext('2d');
+    if (!g) throw new Error('This browser cannot draw on a canvas');
+    this.canvas = canvas;
+    this.g = g;
+    this.level = level;
+    this.still = still;
+    this.look = lookOf(level.world);
+    this.land = new LandPicture(level, this.look);
+    this.sparks = new Sparks(this.look.rim);
+    this.camera = new Camera(level.width);
+    this.resize();
+    this.camera.lookAt(level.spawn.x + level.spawn.dir * 90);
+  }
+
+  /** Call when the canvas may have changed size on the page. */
+  resize(): void {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (w === 0 || h === 0) return;
+    this.pixels = Math.min(MOST_PIXELS, window.devicePixelRatio || 1);
+    this.canvas.width = Math.round(w * this.pixels);
+    this.canvas.height = Math.round(h * this.pixels);
+    this.camera.resize(w, h);
+  }
+
+  react(events: readonly SimEvent[]): void {
+    if (!this.still) this.sparks.react(events);
+  }
+
+  /** Forgets anything still flying about. Call after an undo. */
+  settle(): void {
+    this.sparks.clear();
+  }
+
+  /** `seconds` since the last frame. `target` gets a ring around it. */
+  draw(sim: Sim, seconds: number, target?: Grunion): void {
+    const { g, camera, level } = this;
+    const { width: w, height: h, scale } = camera;
+    const ticks = seconds * TICKS;
+    this.clock += ticks;
+    const t = this.still ? 0 : this.clock;
+
+    g.setTransform(this.pixels, 0, 0, this.pixels, 0, 0);
+    const late = sim.relaxed ? 0.25 : 1 - sim.secondsLeft / level.seconds;
+    backdrop(g, this.look, w, h, late, Math.max(0, camera.left) * scale, t);
+
+    g.translate(-camera.left * scale, camera.top);
+    g.scale(scale, scale);
+    for (const [x, y, uw, uh] of level.urchins ?? []) {
+      for (let i = 0; i < uw / 14; i++) {
+        urchin(g, x + 7 + i * 14, y + uh * 0.42 + (i % 2) * 6, 7.5 + (i % 3), t);
+      }
+    }
+    this.at(level.pool.x, level.pool.y, () => {
+      pool(g, t);
+    });
+    this.land.draw(g, sim);
+    level.crabs?.forEach((c, i) => {
+      this.at(c.x, c.y, () => {
+        crab(g, t, sim.crabRest[i] > 40);
+      });
+    });
+    for (const c of sim.crowd) this.crowdMember(c);
+    this.at(level.spawn.x, level.spawn.y - 8, () => {
+      gull(g, t);
+    });
+    this.sparks.draw(g, ticks);
+    if (target) this.ring(target, t);
+    this.sign(t);
+  }
+
+  private at(x: number, y: number, draw: () => void): void {
+    this.g.save();
+    this.g.translate(x, y);
+    draw();
+    this.g.restore();
+  }
+
+  private crowdMember(c: Grunion): void {
+    if (c.state === 'home' || (c.state === 'lost' && c.t > BUBBLE)) return;
+    this.at(c.x + 0.5, c.y, () => {
+      if (c.state === 'lost') this.bubble(c);
+      grunion(this.g, {
+        state: c.state,
+        // Out of step with each other, so a crowd does not march.
+        t: c.t + c.id * 9,
+        fin: FINS[c.id % FINS.length],
+        dir: c.dir,
+        suckers: c.suckers,
+        eager: c.eager,
+        balloon: c.balloon,
+        floating: c.balloon && c.state === 'fall' && c.fallen >= BALLOON_OPENS,
+        sneeze: c.sneeze,
+      });
+    });
+  }
+
+  /** Lost, gently: up and away. */
+  private bubble(c: Grunion): void {
+    const { g } = this;
+    // Someone who fell out of the world starts from just inside it.
+    const lift = c.y >= HEIGHT ? c.y - HEIGHT + 12 : 0;
+    g.translate(this.still ? 0 : Math.sin(c.t * 0.12) * 4, -c.t * 1.1 - lift);
+    g.globalAlpha = 1 - Math.max(0, c.t - 45) / 36;
+    g.fillStyle = '#d9f3ff40';
+    g.strokeStyle = '#ffffffcc';
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.arc(0, -8, 12.5, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+
+  private ring(c: Grunion, t: number): void {
+    const { g } = this;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 1.6;
+    g.setLineDash([5, 3]);
+    g.lineDashOffset = -t * 0.4;
+    g.beginPath();
+    g.arc(c.x + 0.5, c.y - 7.5, 13, 0, Math.PI * 2);
+    g.stroke();
+    g.setLineDash([]);
+  }
+
+  /** When the pool is off screen, a little sign points the way. */
+  private sign(t: number): void {
+    const { g, camera } = this;
+    const x = this.level.pool.x - camera.left;
+    if (x >= 0 && x <= camera.seen) return;
+    const side = x < 0 ? -1 : 1;
+    this.at(camera.left + (side < 0 ? 20 : camera.seen - 20), 150, () => {
+      g.fillStyle = '#fff1df';
+      g.beginPath();
+      g.roundRect(-15, -13, 30, 26, 8);
+      g.fill();
+      g.beginPath();
+      g.moveTo(15 * side, -6);
+      g.lineTo(19 * side, 0);
+      g.lineTo(15 * side, 6);
+      g.fill();
+      g.scale(0.5, 0.5);
+      g.translate(0, 18);
+      g.beginPath();
+      g.rect(-27, -38, 54, 42);
+      g.clip();
+      pool(g, t);
+    });
+  }
+}

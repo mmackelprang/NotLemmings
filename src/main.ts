@@ -1,21 +1,37 @@
 import { byId } from './dom.ts';
-import { drawBeach } from './view/beach.ts';
+import { LEVELS } from './levels/index.ts';
+import { Session } from './session/session.ts';
+import { View } from './view/view.ts';
 
-/** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
-const MAX_PIXEL_RATIO = 2;
-
-const canvas = byId('beach', HTMLCanvasElement);
 byId('build', HTMLParagraphElement).textContent = `Preview ${__COMMIT__}`;
 
-function draw(): void {
-  const g = canvas.getContext('2d');
-  if (!g) return;
-  const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
-  const { clientWidth: w, clientHeight: h } = canvas;
-  canvas.width = Math.round(w * ratio);
-  canvas.height = Math.round(h * ratio);
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  drawBeach(g, w, h);
-}
+const canvas = byId('beach', HTMLCanvasElement);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const session = new Session(LEVELS[0]);
+const view = new View(canvas, session.level, still);
+new ResizeObserver(() => {
+  view.resize();
+}).observe(canvas);
 
-new ResizeObserver(draw).observe(canvas);
+let before = performance.now();
+function frame(now: number): void {
+  const seconds = Math.max(0, now - before) / 1000;
+  before = now;
+  session.advance(seconds);
+  view.react(session.takeEvents());
+  view.draw(session.sim, seconds);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/** Lets browser tests look inside and move time on. The game itself does not use it. */
+export interface Inside {
+  session: Session;
+  view: View;
+}
+declare global {
+  interface Window {
+    grunionRun: Inside;
+  }
+}
+window.grunionRun = { session, view };
