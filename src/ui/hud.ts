@@ -37,6 +37,7 @@ export class Hud {
   private readonly pause = byId('pause', HTMLButtonElement);
   private readonly fast = byId('fast', HTMLButtonElement);
   private readonly giveUp = byId('give-up', HTMLButtonElement);
+  private readonly spoken = byId('spoken', HTMLParagraphElement);
   private iconClock = 0;
 
   constructor(session: Session, title: string, pick: (tool: Tool) => void) {
@@ -88,11 +89,12 @@ export class Hud {
       mark(job.button, 'aria-label', `${name}, ${left} ${job.tool === 'free' ? 'guards' : 'left'}. ${what}`);
     }
 
-    mark(this.pause, 'aria-pressed', String(session.paused));
+    this.pause.classList.toggle('on', session.paused);
     this.label(this.pause, session.paused ? 'Go' : 'Pause');
     mark(this.fast, 'aria-pressed', String(session.fast));
     this.label(this.giveUp, met ? 'Finish' : sure ? 'Sure?' : 'Give up');
     this.giveUp.classList.toggle('met', met);
+    write(this.spoken, sure ? 'Press Give up again to end the level.' : '');
   }
 
   /** Moves the picture on the chosen job, a few times a second. */

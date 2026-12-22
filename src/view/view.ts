@@ -4,8 +4,8 @@ import {
   TICKS,
   type Grunion,
   type Level,
-  type Sim,
   type SimEvent,
+  type SimState,
 } from '../sim/index.ts';
 import { Camera } from './camera.ts';
 import { FINS, crab, grunion, gull, pool, urchin, type Ctx } from './characters.ts';
@@ -32,6 +32,9 @@ export class View {
   private pixels = 1;
   /** Runs on while the game is paused, to keep the sea and the gull moving. */
   private clock = 0;
+  /** Ticks since the level ended. The last bubble still has to drift away. */
+  private ended = 0;
+  private resized = false;
 
   constructor(canvas: HTMLCanvasElement, level: Level, still = false) {
     const g = canvas.getContext('2d');
@@ -44,7 +47,7 @@ export class View {
     this.land = new LandPicture(level, this.look);
     this.sparks = new Sparks(this.look.rim);
     this.camera = new Camera(level.width);
-    this.resize();
+    this.fit();
     this.showStart();
   }
 
@@ -54,8 +57,18 @@ export class View {
     this.camera.lookAt(x + dir * 90);
   }
 
-  /** Call when the canvas may have changed size on the page. */
+  /** Call when the canvas may have changed size on the page. It is refitted with the next drawing, so it never blinks. */
   resize(): void {
+    this.resized = true;
+  }
+
+  /** Call when done with this view. */
+  dispose(): void {
+    this.land.dispose();
+  }
+
+  private fit(): void {
+    this.resized = false;
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (w === 0 || h === 0) return;
     this.pixels = Math.min(MOST_PIXELS, window.devicePixelRatio || 1);
@@ -74,11 +87,13 @@ export class View {
   }
 
   /** `seconds` since the last frame. `target` gets a ring around it. */
-  draw(sim: Sim, seconds: number, target?: Grunion): void {
+  draw(sim: SimState, seconds: number, target?: Grunion): void {
+    if (this.resized) this.fit();
     const { g, camera, level } = this;
     const { width: w, height: h, scale } = camera;
     const ticks = seconds * TICKS;
     this.clock += ticks;
+    this.ended = sim.over ? this.ended + ticks : 0;
     const t = this.still ? 0 : this.clock;
 
     g.setTransform(this.pixels, 0, 0, this.pixels, 0, 0);
@@ -118,9 +133,10 @@ export class View {
   }
 
   private crowdMember(c: Grunion): void {
-    if (c.state === 'home' || (c.state === 'lost' && c.t > BUBBLE)) return;
+    const age = c.t + this.ended;
+    if (c.state === 'home' || (c.state === 'lost' && age > BUBBLE)) return;
     this.at(c.x + 0.5, c.y, () => {
-      if (c.state === 'lost') this.bubble(c);
+      if (c.state === 'lost') this.bubble(c, age);
       grunion(this.g, {
         state: c.state,
         // Out of step with each other, so a crowd does not march.
@@ -137,12 +153,12 @@ export class View {
   }
 
   /** Lost, gently: up and away. */
-  private bubble(c: Grunion): void {
+  private bubble(c: Grunion, age: number): void {
     const { g } = this;
     // Someone who fell out of the world starts from just inside it.
     const lift = c.y >= HEIGHT ? c.y - HEIGHT + 12 : 0;
-    g.translate(this.still ? 0 : Math.sin(c.t * 0.12) * 4, -c.t * 1.1 - lift);
-    g.globalAlpha = 1 - Math.max(0, c.t - 45) / 36;
+    g.translate(this.still ? 0 : Math.sin(age * 0.12) * 4, -age * 1.1 - lift);
+    g.globalAlpha = 1 - Math.max(0, age - 45) / 36;
     g.fillStyle = '#d9f3ff40';
     g.strokeStyle = '#ffffffcc';
     g.lineWidth = 0.8;

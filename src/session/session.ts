@@ -1,4 +1,13 @@
-import { Sim, TICKS, type Command, type Grunion, type Job, type Level, type SimEvent } from '../sim/index.ts';
+import {
+  Sim,
+  TICKS,
+  type Command,
+  type Grunion,
+  type Job,
+  type Level,
+  type SimEvent,
+  type SimState,
+} from '../sim/index.ts';
 
 const FAST = 4;
 /** After a stall, such as a hidden tab, the game carries on from here instead of racing to catch up. */
@@ -26,7 +35,7 @@ export class Session {
     this.current = new Sim(level, relaxed);
   }
 
-  get sim(): Sim {
+  get sim(): SimState {
     return this.current;
   }
 
