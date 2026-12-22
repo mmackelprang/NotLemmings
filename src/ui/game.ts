@@ -5,7 +5,7 @@ import { View } from '../view/view.ts';
 import { aim } from './aim.ts';
 import { Hud } from './hud.ts';
 import type { Tool } from './jobs.ts';
-import { Pointer } from './pointer.ts';
+import { Pointer, type Lock } from './pointer.ts';
 
 const UNDO_SECONDS = 5;
 const REWIND_SECONDS = 10;
@@ -13,6 +13,9 @@ const PACE_STEP = 10;
 const KEY_PAN = 40;
 /** How long "Sure?" waits for a second tap, in milliseconds. */
 const SURE_TIME = 2500;
+
+/** Seconds between the last Grunion leaving and the result, long enough to see what happened. */
+const LAST_LOOK = 1.2;
 
 /** One level on the screen, from the first arrival to the result. */
 export class Game {
@@ -27,6 +30,13 @@ export class Game {
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private tool: Tool | undefined;
   private sureTimer: number | undefined;
+  /** Seconds since the level ended. */
+  private ended = 0;
+  /** Stops every listener at once. */
+  private readonly stop = new AbortController();
+  private readonly sizes = new ResizeObserver(() => {
+    this.view.resize();
+  });
 
   constructor(level: Level, title: string) {
     this.level = level;
@@ -37,19 +47,26 @@ export class Game {
     });
     this.tool = this.hud.tools[0];
     this.tip.textContent = level.tip;
-    this.pointer = new Pointer(this.canvas, {
-      at: (x, y) => this.aimAt(x, y)?.id,
-      tap: (id) => {
-        if (this.tool) this.session.give(id, this.tool);
+    this.pointer = new Pointer(this.canvas, this.stop.signal, {
+      at: (x, y) => this.aimAt(x, y),
+      tap: ({ id, tool }) => {
+        this.session.give(id, tool);
       },
       drag: (dx) => {
         this.view.camera.pan(-dx / this.view.camera.scale);
       },
     });
-    new ResizeObserver(() => {
-      this.view.resize();
-    }).observe(this.canvas);
+    this.sizes.observe(this.canvas);
     this.listen();
+  }
+
+  /** Call before putting another game on the page. */
+  dispose(): void {
+    this.stop.abort();
+    this.sizes.disconnect();
+    this.calm();
+    this.result.close();
+    this.view.dispose();
   }
 
   /** Draws one frame, `seconds` after the last. */
@@ -57,19 +74,22 @@ export class Game {
     const { session, view } = this;
     session.advance(seconds);
     view.react(session.takeEvents());
-    if (session.over && !this.result.open) this.finish();
+    this.ended = session.over ? this.ended + seconds : 0;
+    if (this.ended >= LAST_LOOK && !this.result.open) this.finish();
 
-    const id = this.pointer.target;
-    const target = id === undefined ? undefined : (session.sim.crowd[id] as Grunion | undefined);
+    const lock = this.pointer.target;
+    const target = lock && (session.sim.crowd[lock.id] as Grunion | undefined);
     this.canvas.style.cursor = target ? 'pointer' : 'grab';
     view.draw(session.sim, seconds, target);
     this.hud.update(session, this.tool, this.sureTimer !== undefined);
     if (!this.still) this.hud.animate(this.tool, seconds * TICKS);
   }
 
-  private aimAt(x: number, y: number): Grunion | undefined {
-    if (!this.tool || this.session.over) return undefined;
-    return aim(this.session.sim, this.view.camera, this.tool, x, y);
+  private aimAt(x: number, y: number): Lock | undefined {
+    const { tool } = this;
+    if (!tool || this.session.over) return undefined;
+    const found = aim(this.session.sim, this.view.camera, tool, x, y);
+    return found && { id: found.id, tool };
   }
 
   private undo(seconds: number): void {
@@ -127,6 +147,7 @@ export class Game {
   }
 
   private listen(): void {
+    const { signal } = this.stop;
     const actions: Record<string, () => void> = {
       slower: () => {
         this.session.changePace(-PACE_STEP);
@@ -157,25 +178,32 @@ export class Game {
       },
     };
     for (const [id, act] of Object.entries(actions)) {
-      byId(id, HTMLButtonElement).addEventListener('click', act);
+      byId(id, HTMLButtonElement).addEventListener('click', act, { signal });
     }
     // A tapped button must not keep the focus, or Space would press it again instead of pausing.
-    byId('dock', HTMLDivElement).addEventListener('mousedown', (e) => {
-      e.preventDefault();
-    });
-    this.tip.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-    });
-    // Escape must not leave a finished level with nothing to do.
-    this.result.addEventListener('close', () => {
-      if (this.session.over) this.finish();
-    });
-    window.addEventListener('keydown', (e) => {
-      this.key(e);
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !this.session.over) this.session.paused = true;
-    });
+    for (const el of [byId('dock', HTMLDivElement), this.tip]) {
+      el.addEventListener(
+        'mousedown',
+        (e) => {
+          e.preventDefault();
+        },
+        { signal },
+      );
+    }
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        this.key(e);
+      },
+      { signal },
+    );
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden && !this.session.over) this.session.paused = true;
+      },
+      { signal },
+    );
   }
 
   private togglePause(): void {

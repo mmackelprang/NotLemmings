@@ -1,4 +1,4 @@
-import { HEIGHT, type Edit, type Level, type Shape, type Sim } from '../sim/index.ts';
+import { HEIGHT, type Edit, type Level, type Shape, type SimState } from '../sim/index.ts';
 import type { Ctx } from './characters.ts';
 import type { Look } from './scenery.ts';
 
@@ -99,7 +99,7 @@ export class LandPicture {
   }
 
   /** Draws the land in units, with the world's corner at (0, 0). */
-  draw(g: Ctx, sim: Sim): void {
+  draw(g: Ctx, sim: SimState): void {
     this.catchUp(sim.edits);
     const w = this.level.width;
     // The edge peeks out above the land, so fresh tunnels have a clear floor.
@@ -108,8 +108,15 @@ export class LandPicture {
     g.drawImage(this.glass.canvas, 0, 0, w, HEIGHT);
   }
 
+  /** Gives the memory back. Phones allow only so much canvas, and are slow to free it themselves. */
+  dispose(): void {
+    for (const { canvas } of [this.firstSoft, this.firstRim, this.soft, this.rim, this.glass]) {
+      canvas.width = canvas.height = 0;
+    }
+  }
+
   /** For tests: 1 for each cell that looks solid, laid out like `Sim.land`. */
-  solid(sim: Sim): Uint8Array {
+  solid(sim: SimState): Uint8Array {
     this.catchUp(sim.edits);
     const w = this.level.width;
     const layers = [this.soft, this.glass].map((g) => g.getImageData(0, 0, w * DETAIL, HEIGHT * DETAIL).data);

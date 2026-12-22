@@ -1,4 +1,4 @@
-import type { Grunion, Sim } from '../sim/index.ts';
+import type { Grunion, SimState } from '../sim/index.ts';
 import type { Camera } from '../view/camera.ts';
 import type { Tool } from './jobs.ts';
 
@@ -9,7 +9,7 @@ const REACH_PIXELS = 34;
 const MIDDLE = 7;
 
 /** The Grunion nearest to a point on the canvas that can take this job. */
-export function aim(sim: Sim, camera: Camera, tool: Tool, px: number, py: number): Grunion | undefined {
+export function aim(sim: SimState, camera: Camera, tool: Tool, px: number, py: number): Grunion | undefined {
   const { x, y } = camera.toWorld(px, py);
   let best: Grunion | undefined;
   let nearest = Math.max(REACH_UNITS, REACH_PIXELS / camera.scale);

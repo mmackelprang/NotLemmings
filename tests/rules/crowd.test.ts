@@ -160,7 +160,8 @@ describe('hazards (SPEC 3.5)', () => {
     const sim = world({ count: 20, pace: 99, crabs: [{ x: 200, y: GROUND }] });
     until(sim, () => sim.gone === 1);
     expect(sim.crowd[0]).toMatchObject({ lost: 'crab', x: 195 });
-    expect(until(sim, () => sim.gone === 2)).toBeGreaterThanOrEqual(90);
+    // At this pace someone comes into reach every 8 ticks and stays for 11, so the next is taken at once.
+    expect(until(sim, () => sim.gone === 2)).toBe(90);
     // Those who came past in between got by.
     expect(sim.crowd.filter((c) => c.x > 205).length).toBeGreaterThan(5);
   });
@@ -247,6 +248,28 @@ describe('the pool and the end (SPEC 3.6)', () => {
     lostAt.push(...Array<number>(sim.gone - lostAt.length).fill(sim.tick));
     expect(sim.spawned).toBe(4);
     expect(lostAt.map((t) => t - lostAt[0])).toEqual([0, 4, 8, 12]);
+  });
+});
+
+describe('giving up', () => {
+  test('the first sneeze comes after 30 ticks, and asking again changes nothing', () => {
+    const sim = world({ count: 3 });
+    until(sim, () => sim.spawned === 3);
+    sim.run({ t: sim.tick, do: 'wake' });
+    steps(sim, 10);
+    sim.run({ t: sim.tick, do: 'wake' });
+    expect(until(sim, () => sim.gone === 1)).toBe(20);
+    expect(until(sim, () => sim.over)).toBe(8);
+  });
+
+  test('a sneeze already on its way keeps its own time', () => {
+    const sim = world({ count: 2 });
+    until(sim, () => sim.spawned === 2);
+    give(sim, sim.crowd[0], 'sneeze');
+    steps(sim, 60);
+    sim.run({ t: sim.tick, do: 'wake' });
+    expect(until(sim, () => sim.gone === 1)).toBe(15);
+    expect(until(sim, () => sim.gone === 2)).toBe(15);
   });
 });
 

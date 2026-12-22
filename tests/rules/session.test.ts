@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { LEVELS } from '../../src/levels/index.ts';
 import { Session } from '../../src/session/session.ts';
-import { TICKS, type Sim } from '../../src/sim/index.ts';
+import { TICKS, type Job, type Level, type SimState } from '../../src/sim/index.ts';
 
 const FRAME = 1 / 60;
 
-function play(session: Session, until: (sim: Sim) => boolean): void {
+function play(session: Session, until: (sim: SimState) => boolean): void {
   for (let i = 0; i < 100_000; i++) {
     if (until(session.sim)) return;
     session.advance(FRAME);
@@ -129,6 +129,61 @@ describe('undo', () => {
     session.undo(5);
     expect(session.sim.left.tunnel).toBe(5);
     expect(session.log).toEqual([]);
+  });
+
+  test('takes back a command given at the very tick it goes to', () => {
+    const session = solving(300);
+    session.give(1, 'tunnel');
+    play(session, (sim) => sim.tick === 330);
+    session.undo(1);
+    expect(session.sim.tick).toBe(300);
+    expect(session.log).toHaveLength(1);
+    expect(session.sim.left.tunnel).toBe(4);
+  });
+
+  test('keeps the game free of a time limit', () => {
+    const session = new Session(LEVELS[0], true);
+    play(session, (sim) => sim.tick === 300);
+    session.undo(5);
+    expect(session.sim.relaxed).toBe(true);
+  });
+
+  test('comes back exactly from any mess', () => {
+    // Every job, some land of each kind, and commands thick and fast, chosen by a fixed recipe.
+    const level: Level = {
+      ...LEVELS[0],
+      jobs: { tunnel: 9, dig: 9, slope: 9, stairs: 9, guard: 9, suckers: 9, balloon: 9, sneeze: 9 },
+      count: 20,
+      pace: 60,
+      crabs: [{ x: 500, y: 240 }],
+      shapes: [...LEVELS[0].shapes, { kind: 'rect', of: 'crystal', at: [200, 270, 60, 10] }],
+    };
+    const jobs = [...(Object.keys(level.jobs) as Job[]), 'free'] as const;
+    for (let seed = 1; seed <= 12; seed++) {
+      let n = seed;
+      const pick = (below: number): number => {
+        n = (n * 48271) % 2147483647;
+        return n % below;
+      };
+      const session = new Session(level);
+      const past = new Map<number, unknown>();
+      while (session.sim.tick < 900 && !session.over) {
+        if (session.sim.tick % 50 === 0) past.set(session.sim.tick, state(session));
+        if (session.sim.tick % 20 === 0) {
+          for (let i = 0; i < 4; i++) session.give(pick(20), jobs[pick(jobs.length)]);
+          if (pick(4) === 0) session.changePace(pick(41) - 20);
+        }
+        session.advance(1 / TICKS);
+      }
+      const end = session.sim.tick;
+      expect(session.log.length).toBeGreaterThan(20);
+      expect(new Set(session.log.map((c) => c.t)).size).toBeLessThan(session.log.length);
+      for (const [tick, then] of [...past].reverse()) {
+        if (tick === end || tick % 200 !== 0) continue;
+        session.undo((session.sim.tick - tick) / TICKS);
+        expect(state(session)).toEqual(then);
+      }
+    }
   });
 
   test('stops at the start', () => {

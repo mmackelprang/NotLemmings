@@ -75,6 +75,21 @@ describe('Tunnel', () => {
     expect(c.y).toBe(GROUND);
   });
 
+  test('does not start on a wall with sea glass just behind it', () => {
+    const sim = world({ shapes: [FLAT, soft(150, 100, 5, 100), crystal(155, 100, 10, 100)] });
+    const c = walker(sim);
+    give(sim, c, 'tunnel');
+    until(sim, () => c.dir === -1);
+    expect(sim.edits).toEqual([]);
+    expect(c.eager).toBe(true);
+  });
+
+  test('can be heard', () => {
+    const sim = walled();
+    give(sim, walker(sim), 'tunnel');
+    until(sim, () => heard(sim, 'dig') >= 3);
+  });
+
   test('clinks on sea glass and goes back to walking', () => {
     const sim = world({ shapes: [FLAT, soft(150, 100, 60, 100), crystal(180, 100, 10, 100)] });
     const c = walker(sim);
@@ -117,6 +132,15 @@ describe('Dig', () => {
     until(sim, () => heard(sim, 'clink') === 1);
     expect(c).toMatchObject({ y: GROUND + 10, state: 'walk' });
   });
+});
+
+test.each([-6, 6])('Dig notices sea glass %i units to the side', (dx) => {
+  const sim = world();
+  const c = walker(sim);
+  sim.land[(GROUND + 10) * 640 + c.x + dx] = LAND.crystal;
+  give(sim, c, 'dig');
+  until(sim, () => heard(sim, 'clink') === 1);
+  expect(c.y).toBe(GROUND + 10);
 });
 
 describe('Slope', () => {
@@ -189,6 +213,16 @@ describe('Stairs', () => {
     expect(until(sim, () => c.state === 'walk')).toBe(41);
   });
 
+  test('falls when the ground goes, even while shrugging', () => {
+    const sim = world();
+    const c = walker(sim);
+    give(sim, c, 'stairs');
+    until(sim, () => c.state === 'shrug');
+    sim.land.fill(LAND.empty, 0, GROUND * 640);
+    sim.step();
+    expect(c.state).toBe('fall');
+  });
+
   test('others can walk up them, in either direction', () => {
     for (const dir of [1, -1] as const) {
       const sim = world({ count: 2, pace: 1, spawn: { x: 300, y: GROUND, dir } });
@@ -256,6 +290,28 @@ describe('Guard', () => {
     expect(c.x).toBe(x + 20);
   });
 
+  test('cannot take Suckers or a Balloon', () => {
+    const sim = world();
+    const c = walker(sim);
+    give(sim, c, 'guard');
+    expect([sim.can(c, 'suckers'), sim.can(c, 'balloon')]).toEqual([false, false]);
+  });
+
+  test.each([
+    [14, -1],
+    [15, 1],
+  ])('one standing %i units higher leaves a walker facing %i', (up, dir) => {
+    const sim = world({ count: 2, pace: 1 });
+    const c = walker(sim);
+    until(sim, () => c.x === 200);
+    give(sim, c, 'guard');
+    for (let x = 190; x < 210; x++) sim.land[(GROUND - up) * 640 + x] = LAND.soft;
+    c.y = GROUND - up;
+    until(sim, () => sim.crowd[1]?.x === 190);
+    sim.step();
+    expect(sim.crowd[1].dir).toBe(dir);
+  });
+
   test('falls when the ground goes', () => {
     const sim = world({ count: 2, pace: 99, shapes: [soft(0, GROUND, 640, 20), soft(0, 280, 640, 40)] });
     const c = walker(sim);
@@ -296,6 +352,19 @@ describe('Suckers', () => {
     const c = walker(sim);
     give(sim, c, 'suckers');
     until(sim, () => c.y === 120);
+  });
+
+  test.each([
+    [14, 'fall'],
+    [15, 'climb'],
+  ])('an overhang %i units above its feet leaves it to %s', (above, state) => {
+    const sim = world({ shapes: [FLAT, wall] });
+    const c = walker(sim);
+    give(sim, c, 'suckers');
+    until(sim, () => c.state === 'climb' && c.t % 2 === 1);
+    sim.land[(c.y - above) * 640 + c.x] = LAND.soft;
+    sim.step();
+    expect(c.state).toBe(state);
   });
 
   test('an overhang knocks it off, facing the other way', () => {

@@ -22,6 +22,13 @@ async function runUntil(page: Page, done: () => boolean): Promise<void> {
   await page.clock.runFor(50);
 }
 
+/** Waits out the last look at the beach before the result. */
+async function showResult(page: Page): Promise<void> {
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.clock.fastForward(2000);
+  await page.clock.runFor(50);
+}
+
 /** Where a Grunion is on the page. */
 function find(page: Page, id: number): Promise<{ x: number; y: number }> {
   return page.evaluate((id) => {
@@ -58,6 +65,7 @@ for (const how of ['mouse', 'touch'] as const) {
 
     await pressOn('#fast');
     await runUntil(page, () => window.grunionRun.session.over);
+    await showResult(page);
     await expect(page.getByRole('dialog')).toContainText('Every single one!');
     await expect(page.getByRole('dialog')).toContainText('10 of 10 are safe');
     await pressOn('#again');
@@ -78,13 +86,88 @@ test('a press locks on, so a walker cannot slip away', async ({ page }) => {
   expect(await page.evaluate(() => window.grunionRun.session.sim.crowd[0].eager)).toBe(true);
 });
 
+test('a tap reaches 34 pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page);
+  await runUntil(page, firstWalks);
+  await page.keyboard.press('p');
+  const { x, y } = await find(page, 0);
+  await page.mouse.click(x, y - 37);
+  expect(await jobs(page)).toBe(0);
+  await page.mouse.click(x, y - 31);
+  expect(await jobs(page)).toBe(1);
+});
+
+test('in a crowd, a tap takes the nearest', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    window.grunionRun.session.changePace(99);
+  });
+  await runUntil(
+    page,
+    () => window.grunionRun.session.sim.crowd.filter((c) => c.state === 'walk').length >= 4,
+  );
+  await page.keyboard.press('p');
+  for (const id of [1, 0, 2]) {
+    const { x, y } = await find(page, id);
+    await page.mouse.click(x + 2, y);
+    expect(await page.evaluate((id) => window.grunionRun.session.sim.crowd[id].eager, id)).toBe(true);
+  }
+});
+
+test('an undo in the middle of a press takes the press back', async ({ page }) => {
+  await open(page);
+  await runUntil(page, () => window.grunionRun.session.sim.tick >= 300);
+  const { x, y } = await find(page, 0);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.keyboard.press('z');
+  await page.mouse.up();
+  expect(await jobs(page)).toBe(0);
+});
+
+test('a thumb resting on the beach does not stop another finger', async ({ page }) => {
+  await open(page);
+  await runUntil(page, firstWalks);
+  const { x, y } = await find(page, 0);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchEnd', points: { x: number; y: number; id: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  const thumb = { x: x + 150, y: y - 120, id: 1 };
+  await touch('touchStart', [thumb]);
+  await touch('touchStart', [thumb, { x, y, id: 2 }]);
+  await touch('touchEnd', []);
+  expect(await jobs(page)).toBe(1);
+});
+
+test('hiding the page pauses the game', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(await page.evaluate(() => window.grunionRun.session.paused)).toBe(true);
+});
+
+test('a game taken off the page stops listening', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    window.grunionRun.dispose();
+  });
+  await page.keyboard.press('p');
+  await page.locator('#fast').click();
+  expect(
+    await page.evaluate(() => [window.grunionRun.session.paused, window.grunionRun.session.fast]),
+  ).toEqual([false, false]);
+});
+
 test('movement past 12 pixels in any direction is a drag, not a tap', async ({ page }) => {
   await open(page);
   await runUntil(page, firstWalks);
   const { x, y } = await find(page, 0);
   for (const [dx, dy, given] of [
-    [0, -20, 0],
-    [20, 0, 0],
+    [0, -14, 0],
+    [14, 0, 0],
     [6, -6, 1],
   ]) {
     await page.mouse.move(x, y);
@@ -172,12 +255,17 @@ test('giving up asks first, and the level can then be rewound', async ({ page })
   await giveUp.click();
   await giveUp.click();
   await runUntil(page, () => window.grunionRun.session.over);
+  await showResult(page);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('So close!');
   await expect(dialog).toContainText('You need 5');
 
+  // Escape must not leave a finished level with nothing to do, and the game's keys must not act behind it.
   await page.keyboard.press('Escape');
+  await page.clock.runFor(50);
   await expect(dialog).toBeVisible();
+  await page.keyboard.press('z');
+  expect(await page.evaluate(() => window.grunionRun.session.over)).toBe(true);
   await page.getByRole('button', { name: 'Rewind 10 seconds' }).click();
   await expect(dialog).toBeHidden();
   expect(await page.evaluate(() => window.grunionRun.session.over)).toBe(false);

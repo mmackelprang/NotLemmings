@@ -18,28 +18,17 @@ async function playSome(page: Page): Promise<void> {
   });
 }
 
-/** Counts cells where the picture and the grid disagree. Edges are smooth, so cells beside one are skipped. */
-function disagreements(page: Page): Promise<{ wrong: number; checked: number; kinds: string[] }> {
+/** The cells where the picture and the grid disagree, and the kinds of edit made so far. */
+function disagreements(page: Page): Promise<{ wrong: number[]; kinds: string[] }> {
   return page.evaluate(() => {
     const { session, view } = window.grunionRun;
-    const { land, level, edits } = session.sim;
-    const w = level.width;
+    const { land, edits } = session.sim;
     const picture = view.land.solid(session.sim);
-    let wrong = 0;
-    let checked = 0;
-    for (let y = 1; y < 319; y++) {
-      for (let x = 1; x < w - 1; x++) {
-        const solid = land[y * w + x] > 0;
-        let edge = false;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) if (land[(y + dy) * w + x + dx] > 0 !== solid) edge = true;
-        }
-        if (edge) continue;
-        checked++;
-        if (picture[y * w + x] > 0 !== solid) wrong++;
-      }
-    }
-    return { wrong, checked, kinds: [...new Set(edits.map((e) => e.kind))].sort() };
+    const wrong: number[] = [];
+    land.forEach((cell, i) => {
+      if (cell > 0 !== picture[i] > 0) wrong.push(i);
+    });
+    return { wrong, kinds: [...new Set(edits.map((e) => e.kind))].sort() };
   });
 }
 
@@ -47,15 +36,115 @@ test('holes and planks drawn match the grid, before and after an undo', async ({
   await playSome(page);
   const played = await disagreements(page);
   expect(played.kinds).toEqual(['hole', 'plank', 'slot']);
-  expect(played.checked).toBeGreaterThan(150_000);
-  expect(played.wrong).toBe(0);
 
-  await page.evaluate(() => {
-    window.grunionRun.session.undo(1000);
-  });
+  const undo = (seconds: number) =>
+    page.evaluate((seconds) => {
+      window.grunionRun.session.undo(seconds);
+    }, seconds);
+  await undo(5);
+  const partly = await disagreements(page);
+  await undo(1000);
   const undone = await disagreements(page);
   expect(undone.kinds).toEqual([]);
-  expect(undone.wrong).toBe(0);
+  // The dune is drawn smooth, so a few cells along its outline differ from the start. Nothing may add to them.
+  expect(undone.wrong.length).toBeLessThan(40);
+  for (const { wrong } of [played, partly])
+    expect(wrong.filter((i) => !undone.wrong.includes(i))).toEqual([]);
+});
+
+/** The picture around a point in the level, as colours. */
+function around(page: Page, x: number, y: number, reach: number): Promise<number[]> {
+  return page.evaluate(
+    ([x, y, reach]) => {
+      const { camera } = window.grunionRun.view;
+      const canvas = document.querySelector('canvas');
+      const g = canvas?.getContext('2d');
+      if (!canvas || !g) throw new Error('no canvas');
+      const k = canvas.width / camera.width;
+      const left = ((x - camera.left) * camera.scale - reach) * k;
+      const top = (camera.top + y * camera.scale - reach) * k;
+      return [...g.getImageData(left, top, 2 * reach * k, 2 * reach * k).data];
+    },
+    [x, y, reach],
+  );
+}
+
+test('the crowd, the ring and the pool sign are drawn', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  await page.waitForFunction(() => 'grunionRun' in window);
+  const { x, y } = await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (session.sim.crowd.at(0)?.state !== 'walk') session.advance(1 / 30);
+    session.paused = true;
+    return { x: session.sim.crowd[0].x, y: session.sim.crowd[0].y };
+  });
+  const redraw = () =>
+    page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await redraw();
+  const plain = await around(page, x, y - 7, 18);
+
+  const spot = await page.evaluate(
+    ([x, y]) => {
+      const { camera } = window.grunionRun.view;
+      const box = document.querySelector('canvas')?.getBoundingClientRect();
+      return {
+        x: (x - camera.left) * camera.scale,
+        y: (box?.top ?? 0) + camera.top + (y - 7) * camera.scale,
+      };
+    },
+    [x, y],
+  );
+  await page.mouse.move(spot.x, spot.y);
+  await redraw();
+  expect(await around(page, x, y - 7, 18)).not.toEqual(plain);
+  await page.mouse.move(5, 5);
+  await redraw();
+  expect(await around(page, x, y - 7, 18)).toEqual(plain);
+
+  // The sign is there until the pool comes into view.
+  const signSpot = () =>
+    page.evaluate(() => window.grunionRun.view.camera.left + window.grunionRun.view.camera.seen - 20);
+  const cream = async () => {
+    const data = await around(page, await signSpot(), 138, 1);
+    return data[0] > 240 && data[1] > 220 && data[2] > 200;
+  };
+  expect(await cream()).toBe(true);
+  await page.evaluate(() => {
+    window.grunionRun.view.camera.lookAt(640);
+  });
+  await redraw();
+  expect(await cream()).toBe(false);
+
+  await page.evaluate(() => {
+    const { session, view } = window.grunionRun;
+    view.camera.lookAt(180);
+    while (session.sim.tick > 0) session.undo(1);
+  });
+  await redraw();
+  expect(await around(page, x, y - 7, 18)).not.toEqual(plain);
+});
+
+test('turning the phone never shows an empty beach', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'grunionRun' in window);
+  await page.evaluate(() => {
+    const canvas = document.querySelector('canvas');
+    const g = canvas?.getContext('2d');
+    if (!canvas || !g) throw new Error('no canvas');
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    // Watches after the game's own observer has run, which is the last moment before the screen shows it.
+    new ResizeObserver(() => seen.push(g.getImageData(5, 5, 1, 1).data[3])).observe(canvas);
+  });
+  for (const width of [500, 600, 700]) await page.setViewportSize({ width, height: 600 });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { seen: number[] }).seen.length))
+    .toBeGreaterThan(2);
+  expect(
+    await page.evaluate(() => (window as unknown as { seen: number[] }).seen.every((a) => a === 255)),
+  ).toBe(true);
 });
 
 test('fills its space, and follows it when a phone is turned', async ({ page }) => {
