@@ -67,7 +67,7 @@ Each level gives a fixed number of each job. A job is spent when it is assigned.
 | **Tunnel** | Digs sideways, 1 unit every 2 ticks, leaving a passage 16 high. If there is no wall yet, the Grunion shoulders a spade, keeps walking, and starts at the next soft wall. | Nothing soft lies ahead, or sea glass does |
 | **Dig** | Digs straight down, 1 unit every 2 ticks, 15 wide | It breaks through, or meets sea glass |
 | **Slope** | Digs downhill, 2 across for each 1 down, 1 across every 2 ticks | It breaks through, or meets sea glass |
-| **Stairs** | Lays 12 driftwood planks, one every 14 ticks. Each is 8 wide and 2 high, 4 further on and 2 higher than the last: 48 across and 24 up in total. The last two make a warning sound. | The planks run out, then a 40-tick shrug during which it can be told to carry on. It stops early at a wall, and turns around under a low ceiling. |
+| **Stairs** | Lays 12 driftwood planks, one every 14 ticks. Each is 8 wide and 2 high, 4 further on and 2 higher than the last: 48 across and 24 up in total. The last two make a warning sound. | The planks run out, then a 40-tick shrug during which it can be told to carry on. The last plank before land is a unit longer if that closes a gap. It stops early at a wall, and turns around under a low ceiling. |
 | **Guard** | Stands still with a surfboard. Walkers coming towards it turn around. | The ground goes, it is let go, or it sneezes |
 | **Suckers** | Permanent. Climbs walls at 1 unit every 2 ticks. | Never. An overhang knocks it off, facing the other way. |
 | **Balloon** | Permanent. Floats down from any height. | Never |
@@ -117,7 +117,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels. A second tap in the same place within 0.4 seconds is ignored, so a double tap does not spend two jobs.
 
-**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. A player who moves it, or gives a job to a fish further back, takes charge. The view follows again when they have done nothing for 6 seconds and another fish reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
+**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. When a fish is given a job, the view goes with it, but it stays put for a job that everyone needs, such as the balloons in level 3. A player who drags the view takes charge. It follows again when they give a job, or have done nothing for 6 seconds and another fish reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
 
 **Going back:** the address says which level is open, so the browser's Back button leaves a level for the start screen, and a reload stays on the level.
 

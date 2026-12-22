@@ -33,6 +33,7 @@ const WATCH = 'Watch how it can be done. There are other ways too!';
 const QUIET = 40;
 const TOO_FEW = 'Too many have drifted off to reach the goal. Undo goes back, or Give up to start again.';
 const STUCK = 'Stuck? Undo goes back, and Show me plays one way to do it.';
+const STUCK_GUARD = 'Is everyone waiting behind a Guard? Choose Let go, then tap the Guard.';
 const STUCK_WON = 'You have enough! Tap Finish to end the level.';
 const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
 const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
@@ -66,6 +67,8 @@ export class Game {
   private tool: Tool | undefined;
   private sureTimer: number | undefined;
   private asked = 0;
+  /** How many jobs "Show me" has pointed out. */
+  private pointed = 0;
   /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
   private rewinds = 0;
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
@@ -102,7 +105,7 @@ export class Game {
       tap: ({ id, tool }, x, y) => {
         if (!this.session.give(id, tool)) return;
         this.lastTap = { tool, x, y, at: performance.now() };
-        this.follow.gave(id);
+        this.followJob(id, tool);
         this.tip.hidden = true;
       },
       drag: (dx) => {
@@ -167,7 +170,18 @@ export class Game {
 
   /** In "Show me", chooses each job as it is given. */
   private pointOut(): void {
-    this.tool = this.shown?.tool ?? this.tool;
+    const { shown } = this;
+    if (!shown) return;
+    this.tool = shown.tool;
+    const given = this.session.log.length;
+    if (given === this.pointed) return;
+    this.pointed = given;
+    this.followJob(shown.id, shown.tool);
+  }
+
+  private followJob(id: number, tool: Tool): void {
+    const { jobs, count } = this.level;
+    this.follow.gave(id, tool !== 'free' && (jobs[tool] ?? 0) >= count);
   }
 
   /** Speaks up when waiting will not help, once for each reason. */
@@ -187,7 +201,8 @@ export class Game {
     if (level.count - sim.gone < level.goal) text = TOO_FEW;
     // A guard left alone keeps the level going until the time runs out, which is a long wait.
     else if (allOut && sim.out > 0 && guards === sim.out) text = won ? ONLY_GUARDS_WON : ONLY_GUARDS;
-    else if (allOut && sim.tick - this.newsAt > QUIET * TICKS) text = won ? STUCK_WON : STUCK;
+    else if (allOut && sim.tick - this.newsAt > QUIET * TICKS)
+      text = won ? STUCK_WON : guards > 0 ? STUCK_GUARD : STUCK;
     if (text === undefined || this.hinted.has(text)) return;
     this.hinted.add(text);
     this.say(text);

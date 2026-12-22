@@ -2,7 +2,7 @@
 
 Status: draft for the build team, 22 December 2026. Read [HANDOFF.md](HANDOFF.md), [SPEC.md](SPEC.md) and [ARCHITECTURE.md](ARCHITECTURE.md) first.
 
-**Progress:** milestones 1 and 2 are built. Next is the checkpoint: Mark plays level 1 on his own device. Milestone 3 waits for that.
+**Progress, 22 December 2026:** milestones 1 to 4 are built, and Mark has confirmed the feel of level 1. Still open, because they need a person: listening to the sound (4.3), real phones and tablets (5.1), the family play-test (5.2) and signing off [ORIGINS.md](ORIGINS.md) (5.3).
 
 Work runs in five milestones. Each ends with something Mark can open. Tasks in the same milestone can run in parallel unless a dependency is listed.
 

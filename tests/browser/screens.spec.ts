@@ -262,7 +262,8 @@ test('on a narrow screen the view follows the fish to the pool, unless the playe
   expect(shown).toBe(true);
 });
 
-test('on a narrow screen, fish that still need a job stay in view', async ({ page }) => {
+test('on a narrow screen, fish that still need a job stay in view', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the same size either way, and drawing it once is enough');
   await page.setViewportSize({ width: 390, height: 760 });
   await page.clock.install({ time: 0 });
   await page.goto('/#3');

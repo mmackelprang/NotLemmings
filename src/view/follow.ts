@@ -11,13 +11,14 @@ const HANDS_OFF = 6;
 
 /**
  * Keeps the fish at the front in view when the level is wider than the screen. A player who moves
- * the view takes charge of it, and so does one who gives a job to someone further back. They keep it
- * until they pause for a while and someone reaches the pool, when it is time to watch them arrive.
+ * the view takes charge of it. They keep it until they pause for a while and someone reaches the pool,
+ * when it is time to watch them arrive.
  */
 export class Follow {
   private leading = true;
   private idle = 0;
-  private leader = 0;
+  /** The one to follow, or undefined for whoever is in front. */
+  private who: number | undefined;
   private home = 0;
 
   /** The player moved the view. */
@@ -26,15 +27,23 @@ export class Follow {
     this.idle = 0;
   }
 
-  /** The player gave someone a job. If it was not the one in front, their mind is further back. */
-  gave(id: number): void {
-    this.idle = 0;
-    if (id !== this.leader) this.leading = false;
+  /**
+   * Someone was given a job. The view goes with them, unless it is a job that everyone needs. Then
+   * it stays, because the next one to need it is coming.
+   */
+  gave(id: number, everyone: boolean): void {
+    if (everyone) {
+      this.letGo();
+      return;
+    }
+    this.who = id;
+    this.leading = true;
   }
 
   /** Time has jumped, or the level has started again. */
   reset(): void {
     this.leading = true;
+    this.who = undefined;
   }
 
   update(camera: Camera, sim: SimState, seconds: number): void {
@@ -44,12 +53,13 @@ export class Follow {
     // The first to arrive leads. Guards stay behind, so they never do.
     const going = sim.crowd.filter(({ state }) => state !== 'home' && state !== 'lost' && state !== 'guard');
     if (going.length === 0) return;
-    this.leader = going[0].id;
     if (!this.leading) return;
+    const chosen = going.find((c) => c.id === this.who);
+    if (!chosen) this.who = undefined;
     // Once the way is open, watch the pool while anyone is near it. The next in line may be far behind.
     const { pool } = sim.level;
-    const arriving = sim.home > 0 && going.some((c) => Math.abs(c.x - pool.x) < camera.seen / 2);
-    const at = (arriving ? pool.x : going[0].x) - camera.left;
+    const arriving = !chosen && sim.home > 0 && going.some((c) => Math.abs(c.x - pool.x) < camera.seen / 2);
+    const at = (arriving ? pool.x : (chosen ?? going[0]).x) - camera.left;
     const past = Math.min(0, at - camera.seen * NEAR) + Math.max(0, at - camera.seen * FAR);
     if (past !== 0) camera.pan(past * (1 - Math.exp(-EAGER * seconds)));
   }

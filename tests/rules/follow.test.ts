@@ -59,14 +59,17 @@ test('a player who moves the view keeps it until they rest and someone gets home
   expect(sees(550)).toBe(true);
 });
 
-test('giving a job to the one in front keeps following, and to one further back does not', () => {
-  watch(1, crowd([100], [50]));
-  follow.gave(0);
-  watch(3, crowd([420], [50]));
+test('the view goes with whoever is given a job, and then back to the front', () => {
+  follow.letGo();
+  follow.gave(1, false);
+  watch(3, crowd([20], [420], [30]));
   expect(sees(420)).toBe(true);
+  watch(3, crowd([20], [420, 'lost'], [30]));
+  expect(sees(20)).toBe(true);
+});
 
-  camera.lookAt(0);
-  follow.gave(1);
+test('for a job that everyone needs, it stays for the next one', () => {
+  follow.gave(0, true);
   watch(5, crowd([600], [50]));
   expect(camera.left).toBe(0);
   follow.reset();

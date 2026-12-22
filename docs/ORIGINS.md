@@ -1,0 +1,25 @@
+# Where everything came from
+
+The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset in the game and the review of each, for task 5.3 in [PLAN.md](PLAN.md). Add a line here for anything new.
+
+**Reviewed** on 22 December 2026 by an independent agent, on the build before the play-test fixes. It compared from memory, with no reference copy and no web search. **Sign-off by Mark is still open.**
+
+| Asset | Where | Origin | Review |
+|---|---|---|---|
+| Names of the game, worlds and levels | `src/levels`, `index.html` | Written for this game | No match found |
+| Tips, results and other text | `src/levels`, `src/ui` | Written for this game | No match found |
+| Fish, gull, crab, urchins, pool, tools | `src/view/characters.ts` | Drawn in code for this game | Distinct |
+| Land, sky, sea, skylines, start picture | `src/view/paint.ts`, `scenery.ts`, `poster.ts` | Drawn in code for this game | Distinct |
+| Buttons and icons | `index.html`, `src/ui/star-row.ts` | Drawn in code. Undo, Pause, Fast and Sound are everyday symbols | Distinct |
+| Twelve level layouts | `src/levels` | Drawn for this game, listed in SPEC section 9 | No copy found. See below |
+| Three tunes | `src/audio/tunes.ts` | Written for this game | No match with about 45 well-known tunes. See below |
+| Sound effects | `src/audio/effects.ts` | Made from plain tones and noise | Distinct |
+| Fonts | none | The player's own device | Not applicable |
+
+There are no image, sound or font files, and the shipped page contains no third-party code.
+
+## For Mark to judge
+
+- **The eight jobs, 12 planks to a staircase and a top pace of 99** follow the classic style, as the spec asks. They are rules of play, not art, but the reviewer could not settle whether every number should stay the same.
+- **Level 5**, with walled platforms to dig down through, uses an idea familiar in this kind of game. The map is its own.
+- **The tunes** need a person to listen. The first tune's opening was changed because the prototype's began like a playground chant.
