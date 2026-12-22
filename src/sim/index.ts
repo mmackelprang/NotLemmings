@@ -1,6 +1,8 @@
 // The simulation as other parts see it. Import from here, not from the files beside it.
 export * from './constants.ts';
 export { inShape } from './land.ts';
+export { Planner } from './planner.ts';
+export { stars } from './stars.ts';
 import type { Sim } from './sim.ts';
 
 export { Sim } from './sim.ts';
