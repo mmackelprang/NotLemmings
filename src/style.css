@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+main {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #0b2545;
+  color: #fff1df;
+  font:
+    600 14px/1.4 ui-rounded,
+    'Trebuchet MS',
+    sans-serif;
+}
+
+#beach {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#build {
+  position: fixed;
+  left: 12px;
+  bottom: 8px;
+  margin: 0;
+  color: #0a2036;
+}
