@@ -45,7 +45,7 @@ type Command =
 
 class Sim {
   constructor(level: Level, relaxed?: boolean);
-  run(command: Command): void;          // applied before the step for tick t
+  run(command: Command): void;          // applied when tick === t, before the next step
   step(): void;                         // exactly one tick
   can(grunion: Grunion, job: Job | 'free'): boolean;
   readonly land: Uint8Array;            // 0 empty, 1 soft, 2 sea glass, 3 plank

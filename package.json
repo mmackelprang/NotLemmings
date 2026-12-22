@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sim.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
