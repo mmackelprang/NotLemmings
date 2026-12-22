@@ -4,6 +4,8 @@ A puzzle game for the web. Little silver fish walk across a moonlit beach, and y
 
 It is an original game, with its own characters, art, levels, sounds and music. [docs/SPEC.md](docs/SPEC.md) section 2 has the rule that keeps it that way.
 
+Open the current preview: https://mmackelprang.github.io/grunion-run/
+
 ## Run it
 
 Needs Node 22.13 or later in the 22 line, or Node 24.

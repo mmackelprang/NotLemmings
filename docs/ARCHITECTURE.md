@@ -101,7 +101,7 @@ class Sim {
 ### D8. Static hosting
 **Choice:** Build to static files and deploy to GitHub Pages from the main branch.
 **Why:** No server, and one link for the family.
-**Check first:** A Pages site is normally open to anyone with the link, and publishing from a private repository may need a paid GitHub plan. Confirm both with Mark before turning it on.
+**Confirmed:** Mark approved the public repository and the open link on 22 December 2026. `.github/workflows/deploy.yml` publishes every merge to main, and the page shows the commit it was built from.
 
 ### D9. Tooling
 **Choice:** Vite, strict TypeScript, Vitest for rules and levels, Playwright for the browser, ESLint and Prettier. Use current stable versions at setup and commit the lockfile.
