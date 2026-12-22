@@ -1,0 +1,7 @@
+node_modules/
+dist/
+!prototype/dist/
+test-results/
+playwright-report/
+*.local
+.DS_Store

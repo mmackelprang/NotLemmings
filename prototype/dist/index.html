@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grunion Run</title>
+<meta name="claude:search" content="Grunion Run, an original family puzzle game in the crowd-rescue genre. Guide a crowd of little silver fish across a moonlit beach to their tide pool by handing out jobs such as tunnelling, building driftwood stairs and floating on balloons. Twelve levels across beach, coral and sandcastle worlds, for mouse or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0b2545;--plum:#1c4a72;--cream:#fff1df;--ink:#0a2036;--coral:#ff6f61;--sun:#ffc145}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:600 16px/1.4 Grandstander,"Comic Sans MS","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.big{background:var(--coral);color:#2a1030;font-size:20px;font-weight:800;padding:12px 26px 9px;border-radius:18px;box-shadow:0 5px 0 #b63f45}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #b63f45}
+.soft{background:#ffffff1f;padding:12px 18px 9px;border-radius:16px;min-height:44px}
+.soft:hover{background:#ffffff33}
+
+/* Menu */
+body:not(.menu) #home-page,body.menu #game{display:none}
+#home-page{min-height:100%;background:linear-gradient(#0b2545,#1f7a8c 560px,#14566e 900px)}
+header{position:relative;height:clamp(400px,66vh,600px);overflow:hidden}
+#poster{position:absolute;inset:0;width:100%;height:100%}
+header div{position:relative;text-align:center;padding:26px 16px 0}
+h1{margin:0;font-size:clamp(44px,11vw,92px);line-height:1;font-weight:800;text-shadow:0 5px 0 #14566e}
+header p{margin:6px auto 0;max-width:36em;font-size:18px}
+header .big{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:24px;white-space:nowrap}
+header .big:active{transform:translate(-50%,4px)}
+#worlds{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));max-width:1240px;margin:0 auto;padding:26px 16px 10px}
+.world{border-radius:26px;padding:18px 14px 14px;color:var(--ink)}
+.w0{background:#ffe0a3}.w1{background:#ffb3a7}.w2{background:#a9e5dc}
+h2{margin:0 6px 10px;font-size:24px;line-height:1.1;font-weight:800}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.level{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;width:100%;min-height:54px;text-align:left;background:#fffaf2;border-radius:16px;padding:8px 12px 6px 8px;line-height:1.15}
+.level:hover{background:#fff}
+.level b{font-size:22px;font-weight:800;text-align:center}
+.level.next{box-shadow:0 0 0 4px var(--coral)}
+.stars{display:inline-flex}
+.stars svg{width:18px;fill:#0a203626}.stars .on{fill:#f29a1c}
+#options{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;padding:14px 16px 34px}
+label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+input{width:24px;height:24px;accent-color:var(--coral)}
+
+/* Game */
+#game{height:100%;display:flex;flex-direction:column;overflow:hidden}
+#top{display:flex;align-items:center;gap:6px 14px;padding:6px 12px;background:var(--ink)}
+#top strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+#top button{padding:8px 14px 6px}
+.stat{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:18px;font-weight:800}
+.stat small{font-size:13px;font-weight:600;opacity:.85}
+.met{color:#9df0a5}
+#sky{position:relative;flex:1;min-height:0}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(92%,560px);background:var(--cream);color:var(--ink);padding:9px 16px 6px;border-radius:16px;text-align:center;line-height:1.25}
+#dock{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:8px 12px 10px;background:var(--ink)}
+#jobs,#tools{display:flex;gap:6px;flex-wrap:wrap}
+#dock button{position:relative;display:grid;justify-items:center;align-content:center;min-width:58px;height:78px;border-radius:16px;background:var(--plum);font-size:13px;line-height:1;padding:4px 6px}
+#dock button:hover{background:#28628f}
+.job canvas{width:50px;height:50px}
+.job i{position:absolute;top:-4px;right:-3px;min-width:24px;height:24px;padding:5px 5px 0;border-radius:12px;background:var(--cream);color:var(--ink);font-style:normal;font-weight:800;font-size:15px;line-height:1}
+#dock button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#dock .none{opacity:.45}
+#tools svg{width:30px;height:30px;fill:currentColor;margin-bottom:6px}
+#wake.ready{background:#9df0a5;color:var(--ink)}
+#paces{display:flex;align-items:center;background:var(--plum);border-radius:16px;height:78px}
+#paces button{background:none;min-width:44px;font-size:28px;font-weight:800}
+#paces div{text-align:center;font-size:13px;line-height:1.2}#pace{display:block;font-size:20px;font-weight:800}
+#stopshow{display:none}
+.show #stopshow{display:block;background:var(--coral);color:#2a1030}.show #dock #tools>:not(#fast):not(#pause){visibility:hidden}.show #jobs{pointer-events:none}.show #show{display:none}
+#result{position:fixed;inset:0;display:grid;place-items:center;background:#04121fb8;padding:16px}
+#result>div{background:var(--cream);color:var(--ink);border-radius:30px;padding:26px 24px 22px;text-align:center;width:min(100%,440px);max-height:100%;overflow:auto}
+#result h2{font-size:36px;margin:0}
+#result p{margin:6px 0 14px;font-size:18px}
+#won svg{width:62px}
+#won:empty{display:none}
+#result nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+#result .soft{background:#0a20361c}
+@media(max-width:560px){#top{flex-wrap:wrap}#top strong{flex-basis:50%}.stat{font-size:16px}#dock{justify-content:center}#dock button,#paces{height:64px}.job canvas{width:40px;height:40px}#dock button{min-width:52px}#tools{width:100%;flex-wrap:nowrap}#tools>button{flex:1;padding:4px 2px}#tools>#paces{flex:none}#paces button{min-width:34px}#top button{padding:8px 11px 6px}}
+@media(max-height:480px){#top{padding:2px 10px}#top button{min-height:38px;padding:6px 12px 4px}#dock{padding:5px 10px;flex-wrap:nowrap}#jobs,#tools{flex-wrap:nowrap}#dock button,#paces{height:56px}#dock button{min-width:46px}.job canvas{width:34px;height:34px}#tools svg{width:22px;height:22px;margin-bottom:3px}#tip{font-size:14px}#result h2{font-size:26px}#won svg{width:40px}}
+</style>
+</head>
+<body class="menu">
+<main id="home-page">
+  <header>
+    <canvas id="poster" aria-hidden="true"></canvas>
+    <div><h1>Grunion Run</h1><p>Little fish, big moon, long walk. Help them back to the water.</p></div>
+    <button class="big" id="play" data-level="0">Play</button>
+  </header>
+  <div id="worlds"></div>
+  <div id="options">
+    <label><input type="checkbox" id="music">Music</label>
+    <label><input type="checkbox" id="effects">Sound effects</label>
+    <label><input type="checkbox" id="relaxed">No time limit</label>
+  </div>
+</main>
+<main id="game">
+  <div id="top">
+    <button class="soft" id="menu">Levels</button>
+    <strong id="title"></strong>
+    <span class="stat"><small>Safe</small><span id="home">0</span></span>
+    <span class="stat"><small>To go</small><span id="out">0</span></span>
+    <span class="stat"><small>Time</small><span id="time">0:00</span></span>
+    <button class="soft" id="show">Show me</button>
+    <button class="soft" id="stopshow">Let me try</button>
+  </div>
+  <div id="sky"><canvas id="stage" aria-label="The game. Pick a job below, then tap a Grunion."></canvas><button id="tip" aria-live="polite"></button></div>
+  <div id="dock">
+    <div id="jobs"></div>
+    <div id="tools">
+      <div id="paces"><button id="slower" aria-label="Send them slower">−</button><div><span id="pace"></span>Pace</div><button id="faster" aria-label="Send them faster">+</button></div>
+      <button id="rewind" title="Go back five seconds (Z)"><svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg><span>Undo</span></button>
+      <button id="pause" title="Space"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Pause</span></button>
+      <button id="fast" title="F"><svg viewBox="0 0 24 24"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z"/></svg><span>Fast</span></button>
+      <button id="wake" title="Everyone sneezes and the level ends"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v5l2 3H4l2-3V9a6 6 0 0 1 6-6zM9.500 19h5a2.500 2.500 0 0 1-5 0z"/></svg><span>Give up</span></button>
+    </div>
+  </div>
+  <div id="result" role="dialog" aria-modal="true" aria-labelledby="verdict" hidden><div>
+    <div id="won"></div><h2 id="verdict"></h2><p id="score"></p>
+    <nav><button class="big" id="next">Next level</button><button class="big" id="back10">Rewind 10 seconds</button><button class="soft" id="again">Play again</button><button class="soft" id="showme">Show me</button><button class="soft" id="levels">All levels</button></nav>
+  </div></div>
+</main>
+<script>
+"use strict";
+(() => {
+  // src/art.ts
+  var FINS = ["#ff7f5c", "#ffb92e", "#2ec4a6", "#4d8dff", "#ff7fb5", "#9bd14b"];
+  var INK = "#12263a";
+  function blob(g2, x, y, rx, ry, fill, turn = 0) {
+    g2.fillStyle = fill;
+    g2.beginPath();
+    g2.ellipse(x, y, rx, ry, turn, 0, Math.PI * 2);
+    g2.fill();
+  }
+  function line(g2, color, width, ...p) {
+    g2.strokeStyle = color;
+    g2.lineWidth = width;
+    g2.lineCap = "round";
+    g2.lineJoin = "round";
+    g2.beginPath();
+    g2.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) g2.lineTo(p[i], p[i + 1]);
+    g2.stroke();
+  }
+  function spade(g2, x, y, turn) {
+    g2.save();
+    g2.translate(x, y);
+    g2.rotate(turn);
+    line(g2, "#c98a4b", 1.3, 0, 0, 5.5, 0);
+    g2.fillStyle = "#ff5f4a";
+    g2.beginPath();
+    g2.roundRect(5, -2.4, 5.4, 4.8, [0.8, 2.4, 2.4, 0.8]);
+    g2.fill();
+    g2.restore();
+  }
+  function grunion(g2, p) {
+    g2.save();
+    g2.scale(p.dir ?? 1, 1);
+    const s = p.state;
+    const step = Math.sin(p.t * 0.42);
+    const adrift = s === "lost";
+    let lean = 0;
+    let bob = 0;
+    if (s === "walk") {
+      bob = Math.abs(step) * 0.9;
+      lean = step * 0.07;
+    }
+    if (s === "climb") {
+      lean = -0.18;
+      bob = Math.abs(Math.sin(p.t * 0.2));
+    }
+    if (s === "tunnel") bob = Math.sin(p.t * 0.5) * 0.5;
+    if (s === "dig") bob = Math.abs(Math.sin(p.t * 0.3)) * 1.4;
+    if (s === "slope") lean = 0.25;
+    if (s === "fall") lean = p.floating ? Math.sin(p.t * 0.1) * 0.12 : 0.1;
+    const swell = p.sneeze ? 1 + (1 - p.sneeze / 75) * 0.28 + Math.sin(p.sneeze) * 0.03 : 1;
+    if (p.floating) {
+      line(g2, "#ffffffaa", 0.5, 2, -8, 0, -22);
+      blob(g2, 0, -29, 6.6, 7.6, "#ffd23f");
+      blob(g2, -2, -32, 1.7, 2.4, "#ffffff88", 0.5);
+      g2.fillStyle = "#ffd23f";
+      g2.beginPath();
+      g2.moveTo(0, -22);
+      g2.lineTo(-1.6, -19.8);
+      g2.lineTo(1.6, -19.8);
+      g2.fill();
+    }
+    g2.rotate(lean);
+    g2.translate(0, -bob);
+    g2.scale(swell, swell);
+    const swing = s === "walk" ? step * 2.4 : s === "fall" ? Math.sin(p.t * 0.6) * 1.4 : s === "climb" ? Math.sin(p.t * 0.2) * 2 : 0;
+    for (const k of [-1, 1]) {
+      g2.fillStyle = p.fin;
+      g2.beginPath();
+      g2.moveTo(0, -3.4);
+      g2.quadraticCurveTo(k * 1.5 + k * swing, -2.4, k * 4.6 + k * swing * 0.6, bob);
+      g2.quadraticCurveTo(k * 1.8 + k * swing, -0.4 + bob, 0, -1.4);
+      g2.fill();
+      if (p.suckers) blob(g2, k * 3.4 + k * swing * 0.6, -0.5 + bob, 1.5, 0.9, "#c77dff");
+    }
+    g2.fillStyle = p.fin;
+    g2.beginPath();
+    g2.moveTo(-1.4, -14);
+    g2.quadraticCurveTo(-7.8, -13.4 + step * 0.3, -6.4, -5.6);
+    g2.quadraticCurveTo(-5.4, -7, -3, -5);
+    g2.fill();
+    const body = (dx, rx, ry, fill) => {
+      g2.fillStyle = fill;
+      g2.beginPath();
+      g2.moveTo(dx, -1.8);
+      g2.bezierCurveTo(dx - rx * 1.25, -4.5, dx - rx * 1.2, -8 - ry, dx + 0.4, -8.6 - ry);
+      g2.bezierCurveTo(dx + rx * 1.3, -8.2 - ry, dx + rx * 1.35, -4.5, dx, -1.8);
+      g2.fill();
+    };
+    body(0, 4.3, 6.6, "#5f8fae");
+    body(0.7, 3.6, 6, "#cfe3ee");
+    body(1.4, 2.5, 4.6, "#f7fcff");
+    g2.strokeStyle = "#8fc3dc";
+    g2.lineWidth = 0.6;
+    for (const y of [-7, -5]) {
+      g2.beginPath();
+      g2.arc(-1.4, y, 1.1, -1.2, 1.2);
+      g2.stroke();
+    }
+    const shut = p.sneeze !== void 0;
+    if (shut) line(g2, INK, 0.8, 0.4, -11.6, 2, -10.8, 0.4, -10);
+    else {
+      blob(g2, 1.4, -10.9, 2.1, 2.2, "#fff");
+      blob(g2, 1.9, -10.9, 1.2, 1.35, INK);
+      blob(g2, 2.3, -11.5, 0.45, 0.45, "#fff");
+    }
+    if (adrift || shut) blob(g2, 4, -8, 0.9, 1.1, "#e0607a");
+    else line(g2, "#e0607a", 0.9, 3.4, -7.9, 4.5, -8.2);
+    blob(g2, 1.3, -8.1, 0.9, 0.55, "#ff9fae99");
+    const flap = (x, y, turn) => blob(g2, x, y, 2.6, 1.3, p.fin, turn);
+    if (s === "guard") {
+      g2.fillStyle = "#ff7a59";
+      g2.beginPath();
+      g2.ellipse(6.6, -7.4, 2.7, 8, 0, 0, 7);
+      g2.fill();
+      line(g2, "#fff3d6", 0.9, 6.6, -14, 6.6, -1);
+      flap(3.4, -5, -0.1);
+    } else if (s === "tunnel" || s === "slope") {
+      spade(g2, 3, -4.6, Math.sin(p.t * 0.5) * 0.7 + (s === "slope" ? 0.5 : 0));
+      flap(2.4, -4.8, 0.1);
+    } else if (s === "dig") {
+      spade(g2, 3.4, -5.6, 1.2 + Math.sin(p.t * 0.3) * 0.4);
+      flap(2.4, -5, 0.3);
+    } else if (s === "stairs") {
+      const lift = Math.abs(Math.sin(p.t * 0.22)) * 3;
+      g2.fillStyle = "#c98a4b";
+      g2.fillRect(3.6, -6 + lift, 7, 2);
+      flap(2.8, -5.2 + lift * 0.5, 0.2);
+    } else if (s === "climb") {
+      flap(3.8, -6 - step, -0.6);
+      blob(g2, 5.6, -7 - step, 0.8, 1.2, "#c77dff");
+    } else if (s === "shrug" || adrift) {
+      flap(3.8, -6.4, -0.8);
+      flap(-4, -6.4, 0.8);
+    } else {
+      flap(0.6, -5 + step * 0.3, 0.7 + step * 0.5);
+      if (p.eager) {
+        spade(g2, 1.4, -4.6, -1.05);
+        flap(1, -4.6, 0.3);
+      }
+    }
+    if (p.balloon && !p.floating) {
+      line(g2, "#ffffff99", 0.4, -3.5, -5, -7.5, -14);
+      blob(g2, -8, -16, 2.4, 2.8, "#ffd23f");
+    }
+    g2.restore();
+  }
+  function jobIcon(g2, job, fin, t) {
+    const base = { t, fin };
+    if (job === "balloon") grunion(g2, { ...base, state: "fall", floating: true });
+    else if (job === "suckers") grunion(g2, { ...base, state: "climb", suckers: true });
+    else if (job === "sneeze") {
+      grunion(g2, { ...base, state: "walk", t: 0, sneeze: 12 });
+      for (const [x, y, r] of [[11, -9, 2.4], [14, -5, 1.8], [11, -2, 1.5]]) blob(g2, x, y, r, r, "#d9f3ff");
+    } else if (job === "free") {
+      grunion(g2, { ...base, state: "walk" });
+      line(g2, "#9df0a5", 1.5, 5.5, -14.5, 11, -14.5, 9, -17);
+      line(g2, "#9df0a5", 1.5, 11, -14.5, 9, -12);
+    } else grunion(g2, { ...base, state: job });
+  }
+  function pool(g2, t) {
+    const glow = g2.createRadialGradient(0, -14, 2, 0, -14, 54);
+    glow.addColorStop(0, "#8ff7e8aa");
+    glow.addColorStop(1, "#8ff7e800");
+    g2.fillStyle = glow;
+    g2.fillRect(-56, -70, 112, 72);
+    for (let i = -3; i <= 3; i++) {
+      g2.save();
+      g2.translate(0, -5);
+      g2.rotate(i * 0.36);
+      blob(g2, 0, -15, 5.4, 15, i % 2 ? "#ffb7a8" : "#ff9c93");
+      line(g2, "#ffe2d6", 0.9, 0, -4, 0, -26);
+      g2.restore();
+    }
+    blob(g2, 0, -5, 22, 5.6, "#1aa6b7");
+    blob(g2, 0, -5.8, 19.5, 4, "#5ff0df");
+    g2.strokeStyle = "#e8fffb";
+    g2.lineWidth = 0.7;
+    for (let i = 0; i < 2; i++) {
+      const k = (t * 0.012 + i / 2) % 1;
+      g2.globalAlpha = 1 - k;
+      g2.beginPath();
+      g2.ellipse(0, -5.8, 3 + k * 15, 0.7 + k * 3, 0, 0, 7);
+      g2.stroke();
+    }
+    g2.globalAlpha = 1;
+    for (const [x, r, c] of [[-22, 5, "#46617c"], [-14, 3.6, "#5b7a96"], [-6, 3, "#46617c"], [5, 3.2, "#5b7a96"], [13, 3.8, "#46617c"], [21.5, 5.2, "#5b7a96"]]) blob(g2, x, -r * 0.55, r * 1.15, r * 0.8, c);
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 9e-3 + i / 3) % 1;
+      g2.globalAlpha = Math.sin(k * Math.PI) * 0.9;
+      g2.strokeStyle = "#ffffff";
+      g2.beginPath();
+      g2.arc(-7 + i * 7 + Math.sin(k * 8 + i) * 2, -10 - k * 30, 1.2 + k * 1.6, 0, 7);
+      g2.stroke();
+    }
+    g2.globalAlpha = 1;
+  }
+  function gull(g2, t) {
+    g2.save();
+    g2.translate(0, Math.sin(t * 0.08) * 1.4);
+    const flap = Math.sin(t * 0.16) * 9;
+    for (const k of [-1, 1]) {
+      g2.fillStyle = k < 0 ? "#c3d3e4" : "#e6eef6";
+      g2.beginPath();
+      g2.moveTo(k * 3, -31);
+      g2.quadraticCurveTo(k * 16, -44 - flap, k * 32, -33 - flap);
+      g2.quadraticCurveTo(k * 17, -31 - flap * 0.4, k * 4, -24);
+      g2.fill();
+      g2.fillStyle = "#34495e";
+      g2.beginPath();
+      g2.moveTo(k * 24, -37.6 - flap);
+      g2.lineTo(k * 32, -33 - flap);
+      g2.lineTo(k * 23, -32.4 - flap * 0.8);
+      g2.fill();
+    }
+    blob(g2, 0, -27, 10, 7, "#ffffff");
+    blob(g2, 9, -33, 5.4, 5.2, "#ffffff");
+    g2.fillStyle = "#ffb02e";
+    g2.beginPath();
+    g2.moveTo(13.6, -34.6);
+    g2.lineTo(20.5, -31.6);
+    g2.lineTo(13.4, -30.6);
+    g2.fill();
+    blob(g2, 10.6, -34, 1, 1.2, INK);
+    line(g2, "#ffb02e", 1.3, -2, -20.6, -2, -17);
+    line(g2, "#ffb02e", 1.3, 3, -20.6, 3, -17);
+    g2.strokeStyle = "#dfe8f2";
+    g2.lineWidth = 1.1;
+    g2.beginPath();
+    g2.arc(0, -10, 8, Math.PI, 0);
+    g2.stroke();
+    g2.fillStyle = "#e8483f";
+    g2.beginPath();
+    g2.moveTo(-8, -11);
+    g2.lineTo(8, -11);
+    g2.lineTo(11, 0);
+    g2.lineTo(-11, 0);
+    g2.fill();
+    g2.fillStyle = "#ffd23f";
+    g2.beginPath();
+    g2.moveTo(-9, -7.6);
+    g2.lineTo(9, -7.6);
+    g2.lineTo(9.9, -4.4);
+    g2.lineTo(-9.9, -4.4);
+    g2.fill();
+    blob(g2, 0, 0, 11, 1.8, "#8f2430");
+    g2.restore();
+  }
+  function crab(g2, t, busy) {
+    g2.save();
+    const nip = busy ? Math.abs(Math.sin(t * 0.7)) * 0.8 : 0.35 + Math.sin(t * 0.07) * 0.15;
+    g2.translate(busy ? 0 : Math.sin(t * 0.05) * 1.2, 0);
+    for (const k of [-1, 1]) {
+      for (const i of [0, 1, 2]) line(g2, "#c23b22", 1.1, k * 4, -4, k * (7.5 + i * 1.6), -5 + i, k * (8 + i * 1.8), 0);
+      line(g2, "#f0593e", 1.7, k * 5, -6, k * 9.5, -10);
+      g2.save();
+      g2.translate(k * 10, -12.5);
+      g2.scale(k, 1);
+      g2.fillStyle = "#f0593e";
+      g2.beginPath();
+      g2.moveTo(0, 0);
+      g2.arc(0, 0, 4, -Math.PI / 2 + nip, Math.PI * 1.5 - nip);
+      g2.fill();
+      g2.restore();
+      line(g2, "#f0593e", 1, k * 2.2, -8, k * 2.4, -11.5);
+      blob(g2, k * 2.4, -12.4, 1.7, 1.8, "#fff");
+      blob(g2, k * 2.4, -12.2, 0.8, 1, INK);
+    }
+    blob(g2, 0, -5.4, 7.4, 4.8, "#f0593e");
+    blob(g2, -1.5, -7.2, 3.6, 1.5, "#ff8a6b");
+    line(g2, INK, 0.7, -1.6, -4, 0, -3.3, 1.6, -4);
+    g2.restore();
+  }
+  function urchin(g2, x, y, r, t) {
+    for (let i = 0; i < 13; i++) {
+      const a = Math.PI + i / 12 * Math.PI, d = r * (1.65 + Math.sin(t * 0.05 + i) * 0.1);
+      line(g2, "#c08bff", 1, x, y, x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    blob(g2, x, y, r, r, "#5b2a86");
+    blob(g2, x - r * 0.3, y - r * 0.4, r * 0.35, r * 0.25, "#8d5bc0");
+  }
+
+  // src/levels.ts
+  var soft = (...at) => ({ kind: "rect", at });
+  var oval = (...at) => ({ kind: "oval", at });
+  var crystal = (...at) => ({ kind: "rect", at, of: "crystal" });
+  var cut = (...at) => ({ kind: "rect", at, of: "cut" });
+  var WORLDS = ["Moonlight Beach", "Coral Caves", "Sandcastle Bay"];
+  var LEVELS = [
+    {
+      name: "The dune in the way",
+      world: 0,
+      tip: "Tap Tunnel, then tap a Grunion. They will dig right through the dune.",
+      width: 640,
+      spawn: { x: 90, y: 180, dir: 1 },
+      pool: { x: 550, y: 240 },
+      count: 10,
+      goal: 5,
+      seconds: 180,
+      pace: 40,
+      jobs: { tunnel: 5 },
+      shapes: [soft(0, 240, 640, 80), oval(330, 212, 62, 74), oval(20, 235, 60, 14), oval(630, 240, 50, 16)],
+      plan: [{ job: "tunnel", x: 160, dir: 1 }]
+    },
+    {
+      name: "One step up",
+      world: 0,
+      tip: "Tap Stairs, then a Grunion walking to the ledge. Start a little before it.",
+      width: 640,
+      spawn: { x: 80, y: 180, dir: 1 },
+      pool: { x: 560, y: 218 },
+      count: 10,
+      goal: 6,
+      seconds: 180,
+      pace: 40,
+      jobs: { stairs: 5 },
+      shapes: [soft(0, 240, 390, 80), soft(380, 218, 260, 102), oval(470, 222, 50, 10)],
+      plan: [{ job: "stairs", x: 334, dir: 1 }]
+    },
+    {
+      name: "Off the high dune",
+      world: 0,
+      tip: "It is a long way down! Give everyone a balloon before the edge.",
+      width: 640,
+      spawn: { x: 50, y: 50, dir: 1 },
+      pool: { x: 540, y: 256 },
+      count: 10,
+      goal: 6,
+      seconds: 180,
+      pace: 20,
+      jobs: { balloon: 10 },
+      shapes: [soft(0, 92, 250, 228), soft(250, 256, 390, 64), oval(420, 258, 50, 10)],
+      plan: [{ job: "balloon", x: 120, dir: 1, times: 10 }]
+    },
+    {
+      name: "Boardwalk builders",
+      world: 0,
+      tip: "A Guard holds everyone back while the boardwalk goes up. Let go when it is ready.",
+      width: 640,
+      spawn: { x: 60, y: 140, dir: 1 },
+      pool: { x: 570, y: 200 },
+      count: 12,
+      goal: 8,
+      seconds: 240,
+      pace: 35,
+      jobs: { stairs: 4, guard: 2 },
+      shapes: [soft(0, 200, 280, 120), soft(350, 200, 290, 120), oval(60, 202, 60, 8)],
+      urchins: [[280, 285, 70, 35]],
+      plan: [{ job: "stairs", x: 272, dir: 1 }, { job: "guard", x: 225, dir: 1 }, { job: "stairs", shrug: true }, { job: "free", wait: 230 }]
+    },
+    {
+      name: "Down through the reef",
+      world: 1,
+      tip: "Dig goes straight down, but nobody can dig through shiny sea glass.",
+      width: 640,
+      spawn: { x: 120, y: 60, dir: 1 },
+      pool: { x: 60, y: 272 },
+      count: 14,
+      goal: 9,
+      seconds: 240,
+      pace: 40,
+      jobs: { dig: 4 },
+      shapes: [
+        soft(60, 102, 420, 30),
+        soft(60, 60, 18, 44),
+        soft(462, 60, 18, 44),
+        crystal(236, 124, 244, 8),
+        soft(120, 184, 420, 30),
+        soft(120, 146, 18, 40),
+        soft(522, 146, 18, 40),
+        crystal(120, 206, 236, 8),
+        soft(0, 272, 640, 48)
+      ],
+      plan: [{ job: "dig", x: 180, dir: 1 }, { job: "dig", x: 420, y: [180, 188] }]
+    },
+    {
+      name: "Suckers for climbing",
+      world: 1,
+      tip: "Suckers let a Grunion walk straight up a wall.",
+      width: 640,
+      spawn: { x: 80, y: 200, dir: 1 },
+      pool: { x: 560, y: 176 },
+      count: 8,
+      goal: 6,
+      seconds: 210,
+      pace: 25,
+      jobs: { suckers: 8 },
+      shapes: [soft(0, 262, 640, 58), soft(330, 176, 310, 144), oval(440, 180, 46, 12)],
+      plan: [{ job: "suckers", x: 150, dir: 1, times: 8 }]
+    },
+    {
+      name: "The hidden grotto",
+      world: 1,
+      tip: "Slope digs downhill. Find a way past the sea glass to the grotto below.",
+      width: 640,
+      spawn: { x: 60, y: 60, dir: 1 },
+      pool: { x: 570, y: 282 },
+      count: 15,
+      goal: 10,
+      seconds: 240,
+      pace: 45,
+      jobs: { slope: 3 },
+      shapes: [soft(0, 112, 640, 208), cut(400, 232, 210, 50), { kind: "oval", at: [505, 234, 104, 26], of: "cut" }, crystal(170, 172, 86, 14)],
+      plan: [{ job: "slope", x: 200, dir: 1 }]
+    },
+    {
+      name: "Pepper in the air",
+      world: 1,
+      tip: "Ah... ah... choo! A sneeze blows a hole, but the sneezer drifts off in a bubble.",
+      width: 640,
+      spawn: { x: 70, y: 180, dir: 1 },
+      pool: { x: 580, y: 240 },
+      count: 14,
+      goal: 9,
+      best: 12,
+      seconds: 240,
+      pace: 45,
+      jobs: { sneeze: 5 },
+      shapes: [soft(0, 240, 640, 80), soft(300, 110, 14, 130), soft(450, 110, 14, 130), soft(300, 96, 164, 16)],
+      plan: [{ job: "sneeze", x: 226, dir: 1 }, { job: "sneeze", x: 376, dir: 1 }]
+    },
+    {
+      name: "Mind the crab",
+      world: 2,
+      tip: "A crab grabs whoever walks past. Build over the top.",
+      width: 720,
+      spawn: { x: 60, y: 190, dir: 1 },
+      pool: { x: 660, y: 250 },
+      count: 15,
+      goal: 10,
+      seconds: 270,
+      pace: 35,
+      jobs: { stairs: 3, guard: 2, tunnel: 2 },
+      shapes: [soft(0, 250, 720, 70), soft(470, 176, 50, 74)],
+      crabs: [{ x: 318, y: 250 }],
+      plan: [{ job: "stairs", x: 262, dir: 1 }, { job: "guard", x: 215, dir: 1 }, { job: "stairs", shrug: true }, { job: "tunnel", x: 420, dir: 1 }, { job: "free" }]
+    },
+    {
+      name: "Three walls to the sea",
+      world: 2,
+      tip: "Three jobs for three problems. The first one is getting down.",
+      width: 800,
+      spawn: { x: 760, y: 90, dir: -1 },
+      pool: { x: 50, y: 248 },
+      count: 20,
+      goal: 14,
+      seconds: 300,
+      pace: 45,
+      jobs: { slope: 2, tunnel: 2, stairs: 3 },
+      shapes: [soft(0, 272, 800, 48), soft(480, 142, 320, 140), soft(340, 170, 38, 102), soft(0, 248, 190, 72)],
+      plan: [{ job: "slope", x: 712, dir: -1 }, { job: "tunnel", x: 430, dir: -1 }, { job: "stairs", x: 240, dir: -1 }]
+    },
+    {
+      name: "The glass ledge",
+      world: 2,
+      tip: "Find the safe place to drop down, then keep the crowd away from the crab.",
+      width: 640,
+      spawn: { x: 340, y: 40, dir: 1 },
+      pool: { x: 580, y: 236 },
+      count: 20,
+      goal: 14,
+      best: 19,
+      seconds: 300,
+      pace: 45,
+      jobs: { dig: 2, guard: 1, tunnel: 2, balloon: 2 },
+      shapes: [
+        soft(200, 78, 240, 22),
+        soft(200, 34, 16, 46),
+        soft(424, 34, 16, 46),
+        crystal(232, 156, 50, 14),
+        soft(0, 236, 640, 84),
+        soft(420, 172, 40, 64)
+      ],
+      crabs: [{ x: 120, y: 236 }],
+      plan: [{ job: "dig", x: 258 }, { job: "guard", x: 180, y: [230, 240], dir: -1 }, { job: "tunnel", x: 380, y: [230, 240], dir: 1 }]
+    },
+    {
+      name: "The whole shoal",
+      world: 2,
+      tip: "One brave climber can open the way for all the rest.",
+      width: 960,
+      spawn: { x: 60, y: 190, dir: 1 },
+      pool: { x: 890, y: 216 },
+      count: 20,
+      goal: 14,
+      seconds: 420,
+      pace: 40,
+      jobs: { suckers: 2, slope: 2, stairs: 5, tunnel: 2, guard: 1 },
+      shapes: [
+        soft(0, 252, 960, 68),
+        soft(300, 150, 400, 170),
+        crystal(300, 230, 14, 90),
+        soft(520, 108, 40, 44),
+        soft(502, 88, 76, 22),
+        soft(700, 216, 260, 104)
+      ],
+      plan: [
+        { job: "suckers", x: 120, dir: 1 },
+        { job: "slope", x: 430, dir: -1, y: [148, 152] },
+        { job: "stairs", x: 226, dir: 1, y: [250, 254] },
+        { job: "stairs", shrug: true },
+        { job: "tunnel", x: 450, dir: 1, y: [148, 152] }
+      ]
+    }
+  ];
+
+  // src/sim.ts
+  var HEIGHT = 320;
+  var TICKS = 30;
+  var TALL = 14;
+  var SAFE_FALL = 90;
+  var PLANKS = 12;
+  var STEP = 5;
+  var SNEEZE_TICKS = 75;
+  var CRAB_RESET = 90;
+  function inShape(s, x, y) {
+    const a = s.at;
+    if (s.kind === "rect") return x >= a[0] && x < a[0] + a[2] && y >= a[1] && y < a[1] + a[3];
+    if (s.kind === "oval") return ((x - a[0]) / a[2]) ** 2 + ((y - a[1]) / a[3]) ** 2 <= 1;
+    let inside = false;
+    for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2) {
+      if (a[i + 1] > y !== a[j + 1] > y && x < (a[j] - a[i]) * (y - a[i + 1]) / (a[j + 1] - a[i + 1]) + a[i]) inside = !inside;
+    }
+    return inside;
+  }
+  var Sim = class {
+    level;
+    relaxed;
+    /** 0 empty, 1 soft, 2 crystal, 3 plank */
+    land;
+    crowd = [];
+    edits = [];
+    left;
+    crabRest;
+    events = [];
+    tick = 0;
+    pace;
+    spawned = 0;
+    home = 0;
+    gone = 0;
+    waking = false;
+    over = false;
+    nextSpawn = 45;
+    constructor(level, relaxed = false) {
+      this.level = level;
+      this.relaxed = relaxed;
+      this.pace = level.pace;
+      this.left = { suckers: 0, balloon: 0, guard: 0, stairs: 0, tunnel: 0, slope: 0, dig: 0, sneeze: 0, ...level.jobs };
+      this.crabRest = (level.crabs ?? []).map(() => 0);
+      const w = level.width;
+      this.land = new Uint8Array(w * HEIGHT);
+      for (const s of level.shapes) {
+        const v = s.of === "crystal" ? 2 : s.of === "cut" ? 0 : 1;
+        for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < w; x++) if (inShape(s, x + 0.5, y + 0.5)) this.land[y * w + x] = v;
+      }
+    }
+    at(x, y) {
+      if (x < 0 || x >= this.level.width) return 2;
+      if (y < 0 || y >= HEIGHT) return 0;
+      return this.land[y * this.level.width + x];
+    }
+    get secondsLeft() {
+      return Math.max(0, this.level.seconds - this.tick / TICKS);
+    }
+    get out() {
+      return this.spawned - this.home - this.gone;
+    }
+    /** Can this one take this job right now? */
+    can(c, job) {
+      if (c.state === "home" || c.state === "lost") return false;
+      if (job === "free") return c.state === "guard";
+      if (this.left[job] <= 0) return false;
+      if (job === "suckers") return !c.suckers && c.state !== "guard";
+      if (job === "balloon") return !c.balloon && c.state !== "guard";
+      if (job === "sneeze") return c.sneeze === 0;
+      if (c.state === "fall" || c.state === "climb" || c.state === "guard") return false;
+      if (job === "tunnel") return !c.eager && c.state !== "tunnel";
+      return c.state !== job;
+    }
+    run(cmd) {
+      if (cmd.do === "pace") {
+        this.pace = Math.max(this.level.pace, Math.min(99, cmd.value));
+        this.nextSpawn = Math.min(this.nextSpawn, this.tick + this.gap());
+      } else if (cmd.do === "wake") {
+        this.waking = true;
+        let n = 0;
+        for (const c of this.crowd) if (c.state !== "home" && c.state !== "lost" && !c.sneeze) c.sneeze = 30 + 4 * n++;
+      } else {
+        const c = this.crowd[cmd.id];
+        if (!c || !this.can(c, cmd.job)) return;
+        this.say("job", c);
+        if (cmd.job === "free") return this.become(c, "walk");
+        this.left[cmd.job]--;
+        if (cmd.job === "suckers") c.suckers = true;
+        else if (cmd.job === "balloon") c.balloon = true;
+        else if (cmd.job === "sneeze") c.sneeze = SNEEZE_TICKS;
+        else if (cmd.job === "tunnel") {
+          c.eager = true;
+          this.become(c, "walk");
+        } else {
+          c.eager = false;
+          c.planks = PLANKS;
+          this.become(c, cmd.job);
+        }
+      }
+    }
+    step() {
+      if (this.over) return;
+      this.tick++;
+      const L = this.level;
+      if (!this.waking && this.spawned < L.count && this.tick >= this.nextSpawn) {
+        const c = {
+          id: this.spawned++,
+          x: L.spawn.x,
+          y: L.spawn.y,
+          dir: L.spawn.dir,
+          state: "fall",
+          t: 0,
+          fallen: 0,
+          suckers: false,
+          balloon: false,
+          eager: false,
+          planks: 0,
+          sneeze: 0
+        };
+        this.crowd.push(c);
+        this.nextSpawn = this.tick + this.gap();
+        this.say("spawn", c);
+      }
+      for (let i = 0; i < this.crabRest.length; i++) if (this.crabRest[i] > 0) this.crabRest[i]--;
+      for (const c of this.crowd) if (c.state !== "home" && c.state !== "lost") this.live(c);
+      else c.t++;
+      const allOut = this.waking || this.spawned === L.count;
+      if (allOut && this.out === 0 || !this.relaxed && this.secondsLeft <= 0) this.over = true;
+    }
+    gap() {
+      return Math.round(8 + (99 - this.pace) * 0.85);
+    }
+    say(kind, c) {
+      this.events.push({ kind, x: c.x, y: c.y });
+    }
+    become(c, s) {
+      c.state = s;
+      c.t = 0;
+      if (s === "fall") c.fallen = 0;
+    }
+    lose(c, why) {
+      c.lost = why;
+      this.become(c, "lost");
+      this.gone++;
+      this.say(why, c);
+    }
+    live(c) {
+      c.t++;
+      if (c.sneeze > 0 && --c.sneeze === 0) {
+        this.hole(c.x, c.y - 6, 20);
+        this.say("boom", c);
+        return this.lose(c, "sneeze");
+      }
+      this.act(c);
+      if (c.state === "lost") return;
+      if (c.y >= HEIGHT) return this.lose(c, "urchin");
+      for (const [x, y, w, h] of this.level.urchins ?? []) if (c.x >= x && c.x < x + w && c.y > y + 4 && c.y <= y + h) return this.lose(c, "urchin");
+      if (c.state === "guard") return;
+      const b = this.level.pool;
+      if (Math.abs(c.x - b.x) <= 4 && Math.abs(c.y - b.y) <= 6) {
+        this.become(c, "home");
+        this.home++;
+        return this.say("home", c);
+      }
+      (this.level.crabs ?? []).forEach((k, i) => {
+        if (this.crabRest[i] === 0 && c.state !== "lost" && Math.abs(c.x - k.x) <= 5 && Math.abs(c.y - k.y) <= 8) {
+          this.crabRest[i] = CRAB_RESET;
+          this.lose(c, "crab");
+        }
+      });
+    }
+    act(c) {
+      switch (c.state) {
+        case "walk":
+          return this.walk(c);
+        case "fall":
+          return this.fall(c);
+        case "climb":
+          return this.climb(c);
+        case "guard":
+          return this.guard(c);
+        case "stairs":
+          return this.stairs(c);
+        case "tunnel":
+          return this.tunnel(c);
+        case "slope":
+          return this.slope(c);
+        case "dig":
+          return this.dig(c);
+        case "shrug":
+          return this.shrug(c);
+        case "home":
+        case "lost":
+          return;
+      }
+    }
+    walk(c) {
+      for (const g2 of this.crowd) {
+        if (g2.state === "guard" && Math.abs(g2.x - c.x) <= 10 && Math.abs(g2.y - c.y) <= 14 && (g2.x - c.x) * c.dir > 0) {
+          c.dir = -c.dir;
+          return;
+        }
+      }
+      const nx = c.x + c.dir;
+      let up = 0;
+      while (up <= STEP && this.at(nx, c.y - 1 - up)) up++;
+      if (up > STEP) {
+        if (c.eager && this.softAhead(c) && !this.crystalAhead(c)) {
+          c.eager = false;
+          this.become(c, "tunnel");
+        } else if (c.suckers && nx >= 0 && nx < this.level.width) this.become(c, "climb");
+        else c.dir = -c.dir;
+        return;
+      }
+      c.x = nx;
+      if (up) c.y -= up;
+      else {
+        let down = 0;
+        while (down < STEP && !this.at(c.x, c.y + down)) down++;
+        if (this.at(c.x, c.y + down)) c.y += down;
+        else this.become(c, "fall");
+      }
+    }
+    fall(c) {
+      const speed = c.balloon && c.fallen > 12 ? 1 : 3;
+      for (let i = 0; i < speed; i++) {
+        if (this.at(c.x, c.y)) {
+          if (c.fallen > SAFE_FALL && !c.balloon) this.lose(c, "bump");
+          else this.become(c, "walk");
+          return;
+        }
+        c.y++;
+        c.fallen++;
+      }
+    }
+    climb(c) {
+      if (c.t % 2) return;
+      if (this.at(c.x, c.y - TALL)) {
+        c.dir = -c.dir;
+        return this.become(c, "fall");
+      }
+      if (!this.at(c.x + c.dir, c.y - 1)) {
+        c.x += c.dir;
+        return this.become(c, "walk");
+      }
+      c.y--;
+    }
+    guard(c) {
+      if (!this.at(c.x, c.y)) this.become(c, "fall");
+    }
+    shrug(c) {
+      if (!this.at(c.x, c.y)) this.become(c, "fall");
+      else if (c.t > 40) this.become(c, "walk");
+    }
+    stairs(c) {
+      if (!this.at(c.x, c.y)) return this.become(c, "fall");
+      if (c.t % 14) return;
+      const ahead = c.x + 4 * c.dir;
+      for (let h = 3; h <= TALL + 1; h++) {
+        if (this.at(ahead, c.y - h)) {
+          if (h > 8) c.dir = -c.dir;
+          return this.become(c, "walk");
+        }
+      }
+      const x = c.dir > 0 ? c.x - 1 : c.x - 6;
+      for (let by = c.y - 2; by < c.y; by++) for (let bx = x; bx < x + 8; bx++) if (!this.at(bx, by)) this.land[by * this.level.width + bx] = 3;
+      this.edits.push({ kind: "plank", x, y: c.y - 2, w: 8, h: 2, n: c.planks });
+      c.y -= 2;
+      c.x = ahead;
+      c.planks--;
+      this.say(c.planks < 3 ? "lastplanks" : "plank", c);
+      if (c.planks === 0) this.become(c, "shrug");
+    }
+    tunnel(c) {
+      if (!this.at(c.x, c.y)) return this.become(c, "fall");
+      if (c.t % 2) return;
+      if (this.crystalAhead(c)) {
+        this.say("clink", c);
+        return this.become(c, "walk");
+      }
+      if (!this.softAhead(c)) return this.become(c, "walk");
+      c.x += c.dir;
+      this.hole(c.x + 2 * c.dir, c.y - 8, 8);
+      if (c.t % 12 === 0) this.say("tunnel", c);
+    }
+    slope(c) {
+      if (c.t % 2) return;
+      const x = c.x + c.dir;
+      const y = c.y + (c.t % 4 === 0 ? 1 : 0);
+      const found = this.look(x + 2 * c.dir, y - 8, 8);
+      if (found & 2) {
+        this.say("clink", c);
+        return this.become(c, "walk");
+      }
+      if (!(found & 1) && c.t > 8) return this.become(c, this.at(c.x, c.y) ? "walk" : "fall");
+      c.x = x;
+      c.y = y;
+      this.hole(x + 2 * c.dir, y - 8, 8);
+      if (c.t % 12 === 0) this.say("tunnel", c);
+    }
+    dig(c) {
+      if (c.t % 2) return;
+      let soft2 = false;
+      for (let dx = -6; dx <= 6; dx++) {
+        if (this.at(c.x + dx, c.y) === 2) {
+          this.say("clink", c);
+          return this.become(c, "walk");
+        }
+        for (let dy = 0; dy < 3; dy++) if (this.at(c.x + dx, c.y + dy)) soft2 = true;
+      }
+      if (!soft2) return this.become(c, "fall");
+      this.slot(c.x - 7, c.y, 15, 1);
+      c.y++;
+      if (c.t % 12 === 0) this.say("tunnel", c);
+    }
+    /** Bit 1: something soft inside the circle. Bit 2: something crystal. */
+    look(cx, cy, r) {
+      let found = 0;
+      for (let y = cy - r; y < cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+        if ((x - cx) ** 2 + (y + 0.5 - cy) ** 2 > r * r) continue;
+        const v = this.at(x, y);
+        if (v) found |= v === 2 ? 2 : 1;
+      }
+      return found;
+    }
+    softAhead(c) {
+      for (let d = 1; d <= 11; d++) for (let h = 3; h <= TALL; h++) if (this.at(c.x + d * c.dir, c.y - h) % 2) return true;
+      return false;
+    }
+    crystalAhead(c) {
+      for (let d = 1; d <= 10; d++) for (let h = 1; h <= TALL; h++) if (this.at(c.x + d * c.dir, c.y - h) === 2) return true;
+      return false;
+    }
+    hole(cx, cy, r) {
+      for (let y = cy - r; y < cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+        if ((x - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) this.clear(x, y);
+      }
+      this.edits.push({ kind: "hole", x: cx + 0.5, y: cy, r });
+    }
+    slot(x, y, w, h) {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.clear(i, j);
+      this.edits.push({ kind: "slot", x, y, w, h });
+    }
+    clear(x, y) {
+      if (x < 0 || y < 0 || x >= this.level.width || y >= HEIGHT) return;
+      const i = y * this.level.width + x;
+      if (this.land[i] !== 2) this.land[i] = 0;
+    }
+  };
+  var Planner = class {
+    i = 0;
+    done = 0;
+    last = 0;
+    next(sim2) {
+      const s = sim2.level.plan[this.i];
+      if (!s || sim2.tick - this.last < (s.wait ?? 0)) return void 0;
+      const c = sim2.crowd.find((c2) => {
+        if (!sim2.can(c2, s.job)) return false;
+        if (s.job === "free") return true;
+        if (s.shrug) return c2.state === "shrug" && c2.t > 6;
+        return c2.state === "walk" && c2.x === s.x && (!s.dir || c2.dir === s.dir) && (!s.y || c2.y >= s.y[0] && c2.y <= s.y[1]);
+      });
+      if (!c) return void 0;
+      this.last = sim2.tick;
+      if (++this.done >= (s.times ?? 1)) {
+        this.i++;
+        this.done = 0;
+      }
+      return { t: sim2.tick, do: "job", id: c.id, job: s.job };
+    }
+    get finished() {
+      return this.done === 0 && this.i > 0;
+    }
+    get stepIndex() {
+      return this.i;
+    }
+  };
+  function stars(sim2) {
+    const { goal, count } = sim2.level;
+    const best = sim2.level.best ?? count;
+    if (sim2.home < goal) return 0;
+    if (sim2.home >= best) return 3;
+    return sim2.home >= Math.ceil((goal + best) / 2) ? 2 : 1;
+  }
+
+  // src/sound.ts
+  var _ = null;
+  var TUNES = [
+    {
+      beat: 0.62,
+      root: 262,
+      scale: [0, 2, 4, 5, 7, 9, 11],
+      bass: [0, 5, 3, 4, 0, 2, 3, 4],
+      melody: [4, _, 2, 5, _, 4, _, _, 7, _, 5, 2, _, 3, _, _, 3, _, 5, 8, _, 7, 5, _, 6, _, 4, 1, _, 4, _, _, 2, _, 4, 9, _, 7, _, _, 6, _, 4, 6, _, 4, _, _, 5, _, 3, 7, 5, _, 3, _, 4, _, 1, _, 0, _, _, _]
+    },
+    {
+      beat: 0.5,
+      root: 294,
+      scale: [0, 2, 3, 5, 7, 9, 10],
+      bass: [0, 3, 0, 6, 5, 3, 6, 0],
+      melody: [0, 4, _, 2, 4, _, 7, _, 5, _, 3, 5, _, 7, _, _, 8, 7, _, 4, 2, _, 4, _, 3, _, 1, 3, _, 6, _, _, 5, 9, _, 7, 5, _, 4, _, 3, _, 5, 7, _, 5, 3, _, 6, _, 5, 3, _, 1, _, _, 2, _, 0, _, _, 4, _, _]
+    },
+    {
+      beat: 0.44,
+      root: 247,
+      scale: [0, 2, 4, 6, 7, 9, 11],
+      bass: [0, 1, 0, 4, 5, 1, 4, 0],
+      melody: [7, _, 4, 2, _, 4, 5, _, 8, _, 5, 3, _, 1, _, _, 2, 4, _, 7, 9, _, 7, _, 6, _, 4, _, 1, 4, _, _, 5, _, 7, 9, _, 11, _, 9, 8, _, 5, 8, _, 3, _, _, 4, 6, _, 8, 6, _, 4, _, 2, _, 4, _, 7, _, _, _]
+    }
+  ];
+  var Sound = class {
+    music = true;
+    effects = true;
+    ctx = null;
+    bus = null;
+    next = 0;
+    i = 0;
+    tune = TUNES[0];
+    /** Browsers only allow sound after a tap, so call this from one. */
+    wake() {
+      if (!this.ctx) {
+        try {
+          this.ctx = new AudioContext();
+          this.bus = this.ctx.createGain();
+          this.bus.gain.value = 0.55;
+          this.bus.connect(this.ctx.destination);
+          window.setInterval(() => this.fill(), 120);
+        } catch {
+          return;
+        }
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {
+      });
+    }
+    hush() {
+      this.ctx?.suspend().catch(() => {
+      });
+    }
+    play(world) {
+      this.tune = TUNES[world] ?? TUNES[0];
+      this.i = 0;
+      this.next = (this.ctx?.currentTime ?? 0) + 0.2;
+    }
+    note(freq, at, long, loud, type = "sine", slideTo) {
+      if (!this.ctx || !this.bus) return;
+      const o = this.ctx.createOscillator(), g2 = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, at);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + long);
+      g2.gain.setValueAtTime(0, at);
+      g2.gain.linearRampToValueAtTime(loud, at + 0.012);
+      g2.gain.exponentialRampToValueAtTime(5e-4, at + long);
+      o.connect(g2).connect(this.bus);
+      o.start(at);
+      o.stop(at + long + 0.02);
+    }
+    hiss(at, long, loud, freq) {
+      if (!this.ctx || !this.bus) return;
+      const n = Math.floor(this.ctx.sampleRate * long);
+      const b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+      const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g2 = this.ctx.createGain();
+      s.buffer = b;
+      f.type = "bandpass";
+      f.frequency.value = freq;
+      g2.gain.value = loud;
+      s.connect(f).connect(g2).connect(this.bus);
+      s.start(at);
+    }
+    pitch(step) {
+      const { scale, root } = this.tune;
+      return root * 2 ** ((scale[(step % 7 + 7) % 7] + 12 * Math.floor(step / 7)) / 12);
+    }
+    fill() {
+      if (!this.ctx || this.ctx.state !== "running") return;
+      const half = this.tune.beat / 2, now = this.ctx.currentTime;
+      if (this.next < now) this.next = now + 0.05;
+      for (; this.next < now + 0.4; this.next += half, this.i++) {
+        if (!this.music) continue;
+        const k = this.i % 64, m = this.tune.melody[k], chord = this.tune.bass[k >> 3];
+        if (m !== null && m !== void 0) {
+          this.note(this.pitch(m + 7), this.next, 1.3, 0.12);
+          this.note(this.pitch(m + 7) * 4, this.next, 0.25, 0.018);
+        }
+        if (k % 8 === 0) this.note(this.pitch(chord) / 2, this.next, 1.8, 0.13, "triangle");
+        if (k % 8 === 4) for (const c of [2, 4]) this.note(this.pitch(chord + c), this.next, 0.9, 0.035, "triangle");
+      }
+    }
+    react(events) {
+      if (!this.ctx || !this.effects) return;
+      const seen = /* @__PURE__ */ new Set();
+      const t = this.ctx.currentTime;
+      for (const { kind } of events) {
+        if (seen.has(kind)) continue;
+        seen.add(kind);
+        if (kind === "spawn") this.note(420, t, 0.14, 0.07, "sine", 620);
+        if (kind === "job") {
+          this.note(660, t, 0.1, 0.13, "triangle");
+          this.note(990, t + 0.06, 0.16, 0.11, "triangle");
+        }
+        if (kind === "home") [784, 988, 1319].forEach((f, i) => this.note(f, t + i * 0.07, 0.3, 0.09));
+        if (kind === "plank") this.note(210, t, 0.07, 0.12, "triangle", 150);
+        if (kind === "lastplanks") this.note(880, t, 0.12, 0.13, "triangle");
+        if (kind === "tunnel") this.hiss(t, 0.09, 0.4, 900);
+        if (kind === "clink") {
+          this.note(1900, t, 0.3, 0.09);
+          this.note(2530, t, 0.25, 0.06);
+        }
+        if (kind === "boom") {
+          this.hiss(t, 0.5, 0.9, 700);
+          this.note(300, t, 0.35, 0.16, "triangle", 90);
+        }
+        if (kind === "bump") this.note(340, t, 0.35, 0.13, "triangle", 130);
+        if (kind === "urchin") this.hiss(t, 0.3, 0.6, 1600);
+        if (kind === "crab") for (let i = 0; i < 6; i++) this.note(i % 2 ? 1250 : 1050, t + i * 0.06, 0.06, 0.09, "triangle");
+      }
+    }
+    fanfare(won) {
+      if (!this.ctx || !this.effects) return;
+      const t = this.ctx.currentTime;
+      (won ? [523, 659, 587, 784, 1047] : [440, 392, 349]).forEach((f, i) => this.note(f, t + i * 0.15, 0.5, 0.15, "triangle"));
+    }
+  };
+
+  // src/view.ts
+  var S = 3;
+  var LOOKS = [
+    { sky: ["#0b2545", "#2a7f95"], far: "#1a5a73", mid: "#17506a", near: "#123f58", rim: "#ffeec4", paint: sand },
+    { sky: ["#0a1f4d", "#6a5fc0"], far: "#30408c", mid: "#29357a", near: "#212a66", rim: "#ffc9bd", paint: coral },
+    { sky: ["#14213d", "#d9777f"], far: "#4e3f6b", mid: "#43355f", near: "#372b52", rim: "#fff3cf", paint: castle }
+  ];
+  var noise = (i) => {
+    const v = Math.sin(i * 127.1 + 11.7) * 43758.5;
+    return v - Math.floor(v);
+  };
+  function sea(g2, w, top, bottom, moonX, t) {
+    const deep = g2.createLinearGradient(0, top, 0, bottom);
+    deep.addColorStop(0, "#2f9fb0");
+    deep.addColorStop(1, "#0f4666");
+    g2.fillStyle = deep;
+    g2.fillRect(0, top, w, bottom - top);
+    g2.lineCap = "round";
+    for (let i = 0; i < 46; i++) {
+      const y = top + 5 + noise(i) ** 1.5 * (bottom - top), near = (y - top) / (bottom - top);
+      const onPath = i % 2 === 0;
+      const x = (onPath ? moonX + (noise(i + 60) - 0.5) * (30 + near * 170) : noise(i + 30) * w) + Math.sin(t * 0.03 + i) * 7;
+      const len = 6 + near * 24;
+      g2.strokeStyle = onPath ? "#fff3c4a0" : "#a8ecf04d";
+      g2.lineWidth = 1.2 + near * 1.8;
+      g2.beginPath();
+      g2.moveTo(x - len, y);
+      g2.quadraticCurveTo(x, y - 2.5, x + len, y);
+      g2.stroke();
+    }
+  }
+  function sand(g2, w) {
+    g2.fillStyle = "#e8b973";
+    g2.fillRect(0, 0, w, HEIGHT);
+    ["#f0c988", "#dda55f", "#ebc07c", "#d2965a", "#e2ae6c"].forEach((color, i) => {
+      g2.fillStyle = color;
+      g2.beginPath();
+      g2.moveTo(0, HEIGHT);
+      for (let x = 0; x <= w + 10; x += 10) g2.lineTo(x, 34 + i * 56 + Math.sin(x * 0.021 + i * 2) * 9 + Math.sin(x * 0.05 + i) * 3);
+      g2.lineTo(w + 10, HEIGHT);
+      g2.fill();
+    });
+    for (let i = 0; i < w * 0.8; i++) {
+      g2.fillStyle = i % 3 ? "#b8763d66" : "#fff0ca88";
+      g2.beginPath();
+      g2.arc(noise(i) * w, noise(i + 900) * HEIGHT, 0.6 + noise(i + 7) * 0.9, 0, 7);
+      g2.fill();
+    }
+    for (let i = 0; i < w / 17; i++) {
+      const x = noise(i + 300) * w, y = 12 + noise(i + 500) * (HEIGHT - 20), r = 4 + noise(i + 2) * 3;
+      g2.save();
+      g2.translate(x, y);
+      g2.rotate(noise(i + 9) * 6);
+      if (i % 3 === 0) {
+        g2.fillStyle = "#fff1e4";
+        g2.beginPath();
+        g2.moveTo(0, r);
+        g2.arc(0, 0, r, 0.35, Math.PI - 0.35, true);
+        g2.fill();
+        g2.strokeStyle = "#d98f86";
+        g2.lineWidth = 0.7;
+        for (let k = -2; k <= 2; k++) {
+          g2.beginPath();
+          g2.moveTo(0, r * 0.9);
+          g2.lineTo(k * r * 0.4, -r * 0.8);
+          g2.stroke();
+        }
+      } else if (i % 3 === 1) {
+        g2.fillStyle = "#ff7f5c";
+        g2.beginPath();
+        for (let k = 0; k < 10; k++) g2.lineTo(Math.cos(k * Math.PI / 5) * (k % 2 ? r * 0.45 : r * 1.15), Math.sin(k * Math.PI / 5) * (k % 2 ? r * 0.45 : r * 1.15));
+        g2.fill();
+      } else {
+        g2.fillStyle = "#9a8478";
+        g2.beginPath();
+        g2.ellipse(0, 0, r, r * 0.65, 0, 0, 7);
+        g2.fill();
+        g2.fillStyle = "#c4b2a4";
+        g2.beginPath();
+        g2.ellipse(-1, -1, r * 0.5, r * 0.25, 0, 0, 7);
+        g2.fill();
+      }
+      g2.restore();
+    }
+  }
+  function coral(g2, w) {
+    g2.fillStyle = "#d95d6a";
+    g2.fillRect(0, 0, w, HEIGHT);
+    for (let i = 0; i < w * 0.3; i++) {
+      const x = noise(i) * w, y = noise(i + 900) * HEIGHT, r = 9 + noise(i + 77) * 16;
+      g2.fillStyle = ["#e8707499", "#c94c6699", "#f0888099", "#b8456a99"][i % 4];
+      g2.beginPath();
+      g2.ellipse(x, y, r * 1.3, r, noise(i + 5) * 3, 0, 7);
+      g2.fill();
+    }
+    g2.lineCap = "round";
+    for (let i = 0; i < w / 15; i++) {
+      const x = noise(i + 40) * w, y = 26 + noise(i + 640) * (HEIGHT - 26), k = i % 3;
+      if (k === 0) {
+        g2.strokeStyle = "#ffb59a";
+        g2.lineWidth = 2.6;
+        g2.beginPath();
+        for (const a of [-0.7, -0.1, 0.55]) {
+          g2.moveTo(x, y);
+          g2.quadraticCurveTo(x + a * 6, y - 8, x + a * 17, y - 15);
+        }
+        g2.stroke();
+      } else if (k === 1) {
+        for (let j = 0; j < 5; j++) {
+          g2.fillStyle = "#7a2d5a";
+          g2.beginPath();
+          g2.arc(x + noise(i * 5 + j) * 20, y - noise(i * 7 + j) * 14, 1.4 + noise(j + i) * 2, 0, 7);
+          g2.fill();
+        }
+      } else {
+        g2.strokeStyle = "#ffd6a0b0";
+        g2.lineWidth = 1.4;
+        for (const r of [3, 6, 9]) {
+          g2.beginPath();
+          g2.arc(x, y, r, 0.4, 5);
+          g2.stroke();
+        }
+      }
+    }
+  }
+  function castle(g2, w) {
+    const colors = ["#efc27a", "#e6b468", "#f5cf8e", "#dca75c"];
+    const bw = 40, bh = 20;
+    for (let y = 0, r = 0; y < HEIGHT; y += bh, r++) for (let x = -(r % 2) * 20, c = 0; x < w; x += bw, c++) {
+      const k = Math.floor(noise(r * 17 + c * 5) * 60);
+      g2.fillStyle = colors[k % 4];
+      g2.fillRect(x, y, bw, bh);
+      g2.fillStyle = "#8a532c40";
+      g2.fillRect(x, y + bh - 2, bw, 2);
+      g2.fillRect(x + bw - 2, y, 2, bh);
+      g2.fillStyle = "#fff6da70";
+      g2.fillRect(x, y, bw - 2, 1.6);
+      if (k % 7 === 0) {
+        g2.fillStyle = "#7b4a68";
+        g2.beginPath();
+        g2.moveTo(x + 14, y + 16);
+        g2.lineTo(x + 14, y + 9);
+        g2.arc(x + 19, y + 9, 5, Math.PI, 0);
+        g2.lineTo(x + 24, y + 16);
+        g2.fill();
+      }
+      if (k % 7 === 3) {
+        g2.fillStyle = "#ff7f7a";
+        g2.beginPath();
+        g2.arc(x + 19, y + 13, 6, Math.PI, 0);
+        g2.fill();
+        g2.strokeStyle = "#ffd8cc";
+        g2.lineWidth = 1;
+        g2.beginPath();
+        for (const d of [-3, 0, 3]) {
+          g2.moveTo(x + 19, y + 13);
+          g2.lineTo(x + 19 + d, y + 8);
+        }
+        g2.stroke();
+      }
+      if (k % 7 === 5) {
+        g2.fillStyle = "#3fb8af";
+        for (const d of [9, 19, 29]) {
+          g2.beginPath();
+          g2.arc(x + d, y + 9.5, 2.4, 0, 7);
+          g2.fill();
+        }
+      }
+    }
+  }
+  function seaGlass(g2, w) {
+    g2.fillStyle = "#3fcf9f";
+    g2.fillRect(0, 0, w, HEIGHT);
+    for (let x = -10, i = 0; x < w; x += 9, i++) {
+      g2.fillStyle = ["#8ff2cb", "#27b08a", "#d2ffec", "#1c9478"][i % 4];
+      for (let y = 0; y < HEIGHT; y += 16) {
+        g2.beginPath();
+        g2.moveTo(x, y);
+        g2.lineTo(x + 9, y + 8);
+        g2.lineTo(x, y + 16);
+        g2.lineTo(x - 5, y + 8);
+        g2.fill();
+      }
+    }
+  }
+  function trace(g2, s) {
+    const a = s.at;
+    g2.beginPath();
+    if (s.kind === "rect") g2.rect(a[0], a[1], a[2], a[3]);
+    else if (s.kind === "oval") g2.ellipse(a[0], a[1], a[2], a[3], 0, 0, Math.PI * 2);
+    else for (let i = 0; i < a.length; i += 2) g2.lineTo(a[i], a[i + 1]);
+    g2.fill();
+  }
+  function sheet(w) {
+    const c = document.createElement("canvas");
+    c.width = w * S;
+    c.height = HEIGHT * S;
+    const g2 = c.getContext("2d");
+    g2.scale(S, S);
+    return g2;
+  }
+  function copy(to, from) {
+    to.save();
+    to.setTransform(1, 0, 0, 1, 0, 0);
+    to.globalCompositeOperation = "copy";
+    to.drawImage(from.canvas, 0, 0);
+    to.restore();
+  }
+  var View = class {
+    level;
+    look;
+    scale = 1;
+    camera = 0;
+    base;
+    baseRim;
+    soft;
+    rim;
+    hard;
+    edits = null;
+    applied = 0;
+    bits = [];
+    constructor(level) {
+      this.level = level;
+      this.look = LOOKS[level.world];
+      const w = level.width;
+      [this.base, this.baseRim, this.soft, this.rim, this.hard] = [sheet(w), sheet(w), sheet(w), sheet(w), sheet(w)];
+      for (const s of level.shapes) {
+        const mine = s.of === "crystal" ? this.hard : this.base;
+        for (const g2 of [this.base, this.hard]) {
+          g2.globalCompositeOperation = s.of !== "cut" && g2 === mine ? "source-over" : "destination-out";
+          trace(g2, s);
+        }
+      }
+      copy(this.baseRim, this.base);
+      this.baseRim.globalCompositeOperation = "source-in";
+      this.baseRim.fillStyle = this.look.rim;
+      this.baseRim.fillRect(0, 0, w, HEIGHT);
+      this.base.globalCompositeOperation = "source-atop";
+      this.look.paint(this.base, w);
+      const shade = this.base.createLinearGradient(0, 60, 0, HEIGHT);
+      shade.addColorStop(0, "#1a0f3a00");
+      shade.addColorStop(1, "#1a0f3a50");
+      this.base.fillStyle = shade;
+      this.base.fillRect(0, 0, w, HEIGHT);
+      this.hard.globalCompositeOperation = "source-atop";
+      seaGlass(this.hard, w);
+    }
+    sync(sim2) {
+      if (this.edits !== sim2.edits) {
+        copy(this.soft, this.base);
+        copy(this.rim, this.baseRim);
+        this.edits = sim2.edits;
+        this.applied = 0;
+      }
+      for (; this.applied < sim2.edits.length; this.applied++) {
+        const e = sim2.edits[this.applied];
+        for (const g2 of [this.soft, this.rim]) {
+          if (e.kind === "plank") {
+            g2.globalCompositeOperation = "source-over";
+            g2.fillStyle = g2 === this.rim ? "#ffe2b0" : ["#c98a4b", "#b5763a", "#d79c5f"][e.n % 3];
+            g2.fillRect(e.x, e.y, e.w, e.h);
+            continue;
+          }
+          g2.globalCompositeOperation = "destination-out";
+          g2.fillStyle = "#000";
+          g2.beginPath();
+          if (e.kind === "hole") g2.arc(e.x, e.y, e.r, 0, 7);
+          else g2.rect(e.x, e.y - 0.2, e.w, e.h + 0.4);
+          g2.fill();
+        }
+      }
+    }
+    /** Turn what just happened into flying crumbs, sparkles and bubbles. */
+    react(events) {
+      const burst = (e, n, colors, v) => {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, s = v * (0.4 + Math.random());
+          this.bits.push({ x: e.x, y: e.y - 7, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * 0.6, life: 26 + Math.random() * 18, color: colors[i % colors.length], r: 0.8 + Math.random() * 1.6 });
+        }
+      };
+      for (const e of events) {
+        if (e.kind === "tunnel") burst(e, 5, [this.look.rim, "#f2a65a"], 1.1);
+        if (e.kind === "boom") burst(e, 46, ["#d9f3ff", "#ffffff", "#8fd0ff", this.look.rim], 3);
+        if (e.kind === "home") burst(e, 12, ["#8ff7e8", "#fff", "#5ff0df"], 1.5);
+        if (e.kind === "urchin") burst(e, 14, ["#c08bff", "#fff"], 1.8);
+        if (e.kind === "clink") burst(e, 6, ["#c9fbff", "#fff"], 1.3);
+        if (e.kind === "job") burst(e, 7, ["#fff", "#ffe28a"], 1);
+      }
+      if (this.bits.length > 400) this.bits.splice(0, this.bits.length - 400);
+    }
+    resize(w, h) {
+      const fit = Math.min(w / this.level.width, h / HEIGHT);
+      this.scale = Math.max(fit, Math.min(h / HEIGHT, 1.15));
+      this.pan(0, w);
+    }
+    lookAt(x, w) {
+      this.pan(x - w / this.scale / 2 - this.camera, w);
+    }
+    pan(dx, w) {
+      const seen = w / this.scale;
+      const spare = this.level.width - seen;
+      this.camera = spare <= 0 ? spare / 2 : Math.max(0, Math.min(spare, this.camera + dx));
+    }
+    top(h) {
+      return h - HEIGHT * this.scale;
+    }
+    draw(g2, w, h, dpr2, sim2, clockTick, target2, still2) {
+      this.sync(sim2);
+      const look = this.look;
+      const late = Math.min(1, sim2.relaxed ? 0.25 : 1 - sim2.secondsLeft / this.level.seconds);
+      g2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
+      const sky = g2.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, look.sky[0]);
+      sky.addColorStop(1, look.sky[1]);
+      g2.fillStyle = sky;
+      g2.fillRect(0, 0, w, h);
+      if (late > 0.5) {
+        g2.globalAlpha = (late - 0.5) * 1.3;
+        const dawn = g2.createLinearGradient(0, 0, 0, h);
+        dawn.addColorStop(0, "#6a7fd0");
+        dawn.addColorStop(1, "#ffc08a");
+        g2.fillStyle = dawn;
+        g2.fillRect(0, 0, w, h);
+        g2.globalAlpha = 1;
+      }
+      g2.fillStyle = "#fff6d8";
+      for (let i = 0; i < 70; i++) {
+        g2.globalAlpha = (0.35 + 0.5 * Math.abs(Math.sin(i + (still2 ? 0 : clockTick * 0.02)))) * (1 - late * 0.8);
+        const r = 0.7 + noise(i + 40) * 1.4;
+        g2.beginPath();
+        g2.arc(noise(i) * w, noise(i + 200) * h * 0.75, r, 0, 7);
+        g2.fill();
+      }
+      g2.globalAlpha = 1;
+      const mx = w * (0.14 + late * 0.72), my = h * 0.2 - Math.sin(late * Math.PI) * h * 0.09 + 14, mr = Math.min(w, h) * 0.085;
+      const halo = g2.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 3.2);
+      halo.addColorStop(0, "#fff3c455");
+      halo.addColorStop(1, "#fff3c400");
+      g2.fillStyle = halo;
+      g2.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
+      g2.fillStyle = "#fff3c4";
+      g2.beginPath();
+      g2.arc(mx, my, mr, 0, 7);
+      g2.fill();
+      g2.fillStyle = "#f0dca0";
+      for (const [a, b, c] of [[-0.3, -0.2, 0.2], [0.35, 0.25, 0.26], [-0.1, 0.5, 0.13]]) {
+        g2.beginPath();
+        g2.arc(mx + a * mr, my + b * mr, c * mr, 0, 7);
+        g2.fill();
+      }
+      sea(g2, w, h * 0.5, h, mx, still2 ? 0 : clockTick);
+      [look.far, look.mid, look.near].forEach((color, k) => {
+        const shift = this.camera * this.scale * (0.12 + k * 0.14);
+        g2.fillStyle = color;
+        g2.beginPath();
+        g2.moveTo(0, h);
+        for (let x = 0; x <= w + 12; x += 12) {
+          const u = (x + shift) / (190 + k * 55) + k * 2.1;
+          g2.lineTo(x, h * (0.66 + k * 0.09) - (Math.sin(u) + Math.sin(u * 2.3 + 1) * 0.4) * h * 0.05);
+        }
+        g2.lineTo(w, h);
+        g2.fill();
+      });
+      const top = this.top(h);
+      g2.translate(0, top);
+      g2.scale(this.scale, this.scale);
+      g2.translate(-this.camera, 0);
+      const lw = this.level.width;
+      for (const [x, y, ww, hh] of this.level.urchins ?? []) for (let i = 0; i < ww / 14; i++) urchin(g2, x + 7 + i * 14, y + hh * 0.42 + i % 2 * 6, 7.5 + i % 3, clockTick);
+      g2.save();
+      g2.translate(this.level.pool.x, this.level.pool.y);
+      pool(g2, clockTick);
+      g2.restore();
+      g2.drawImage(this.rim.canvas, 0, -1.8, lw, HEIGHT);
+      g2.drawImage(this.soft.canvas, 0, 0, lw, HEIGHT);
+      g2.drawImage(this.hard.canvas, 0, 0, lw, HEIGHT);
+      (this.level.crabs ?? []).forEach((k, i) => {
+        g2.save();
+        g2.translate(k.x, k.y);
+        crab(g2, clockTick, sim2.crabRest[i] > 40);
+        g2.restore();
+      });
+      for (const c of sim2.crowd) {
+        if (c.state === "home" || c.state === "lost" && c.t > 80) continue;
+        g2.save();
+        g2.translate(c.x + 0.5, c.y);
+        if (c.state === "lost") {
+          g2.translate(Math.sin(c.t * 0.12) * 4, -Math.min(c.t, 80) * 1.1 - (c.y >= HEIGHT ? 12 : 0));
+          g2.globalAlpha = 1 - Math.max(0, c.t - 45) / 36;
+          g2.fillStyle = "#d9f3ff40";
+          g2.strokeStyle = "#ffffffcc";
+          g2.lineWidth = 0.8;
+          g2.beginPath();
+          g2.arc(0, -8, 12.5, 0, 7);
+          g2.fill();
+          g2.stroke();
+        }
+        grunion(g2, {
+          state: c.state,
+          t: c.t + c.id * 9,
+          fin: FINS[c.id % FINS.length],
+          dir: c.dir,
+          suckers: c.suckers,
+          eager: c.eager,
+          balloon: c.balloon,
+          floating: c.balloon && c.state === "fall" && c.fallen > 12,
+          sneeze: c.sneeze || void 0,
+          lost: c.lost
+        });
+        g2.restore();
+      }
+      g2.save();
+      g2.translate(this.level.spawn.x, this.level.spawn.y - 8);
+      gull(g2, clockTick);
+      g2.restore();
+      this.bits = this.bits.filter((b) => b.life-- > 0);
+      for (const b of this.bits) {
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.09;
+        g2.globalAlpha = Math.min(1, b.life / 14);
+        g2.fillStyle = b.color;
+        g2.beginPath();
+        g2.arc(b.x, b.y, b.r, 0, 7);
+        g2.fill();
+      }
+      g2.globalAlpha = 1;
+      if (target2) {
+        g2.strokeStyle = "#ffffff";
+        g2.lineWidth = 1.6;
+        g2.setLineDash([5, 3]);
+        g2.lineDashOffset = -clockTick * 0.4;
+        g2.beginPath();
+        g2.arc(target2.x, target2.y - 7.5, 13, 0, 7);
+        g2.stroke();
+        g2.setLineDash([]);
+      }
+      const seen = w / this.scale, bx = this.level.pool.x - this.camera;
+      if (bx < 0 || bx > seen) {
+        const side = bx < 0 ? -1 : 1;
+        g2.translate(this.camera + (side < 0 ? 20 : seen - 20), 150);
+        g2.fillStyle = "#fff1df";
+        g2.beginPath();
+        g2.roundRect(-15, -13, 30, 26, 8);
+        g2.fill();
+        g2.beginPath();
+        g2.moveTo(15 * side, -6);
+        g2.lineTo(19 * side, 0);
+        g2.lineTo(15 * side, 6);
+        g2.fill();
+        g2.scale(0.5, 0.5);
+        g2.translate(0, 18);
+        g2.beginPath();
+        g2.rect(-27, -38, 54, 42);
+        g2.clip();
+        pool(g2, clockTick);
+      }
+    }
+  };
+
+  // src/main.ts
+  var JOBS = {
+    tunnel: ["Tunnel", "Digs sideways through the next soft wall"],
+    dig: ["Dig", "Digs straight down"],
+    slope: ["Slope", "Digs a ramp downhill"],
+    stairs: ["Stairs", "Lays twelve driftwood planks as a staircase"],
+    guard: ["Guard", "Holds up a surfboard and turns everyone back"],
+    suckers: ["Suckers", "Climbs straight up walls, for good"],
+    balloon: ["Balloon", "Floats down gently from any height"],
+    sneeze: ["Sneeze", "Blows a round hole, and drifts off in a bubble"],
+    free: ["Let go", "Sends a guard walking again"]
+  };
+  var ORDER = Object.keys(JOBS);
+  var $ = (id) => document.getElementById(id);
+  var KEY = "grunion-run-1";
+  var saved = { stars: [], music: true, effects: true, relaxed: false };
+  try {
+    Object.assign(saved, JSON.parse(localStorage.getItem(KEY) ?? "{}"));
+  } catch {
+  }
+  var save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    } catch {
+    }
+  };
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var sound = new Sound();
+  sound.music = saved.music;
+  sound.effects = saved.effects;
+  var stage = $("stage");
+  var g = stage.getContext("2d");
+  var W = 0;
+  var H = 0;
+  var dpr = 1;
+  var index = -1;
+  var sim = null;
+  var view = null;
+  var log = [];
+  var plan = null;
+  var tool = "tunnel";
+  var paused = false;
+  var fast = false;
+  var ended = false;
+  var target;
+  var ticker = 0;
+  var owed = 0;
+  var before = 0;
+  function starRow(n) {
+    return `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map((i) => `<svg viewBox="0 0 24 24" class="${i < n ? "on" : ""}"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7L2 9.4l7-.8z"/></svg>`).join("")}</span>`;
+  }
+  function menu() {
+    const next = LEVELS.findIndex((_2, i) => !saved.stars[i]);
+    $("worlds").innerHTML = WORLDS.map((name, w) => `<section class="world w${w}"><h2>${name}</h2><ol>${LEVELS.map((l, i) => l.world !== w ? "" : `<li><button class="level${i === next ? " next" : ""}" data-level="${i}"><b>${i + 1}</b><span>${l.name}</span>${starRow(saved.stars[i] ?? 0)}</button></li>`).join("")}</ol></section>`).join("");
+    $("play").textContent = next > 0 ? `Play level ${next + 1}` : "Play";
+    $("play").dataset.level = String(Math.max(0, next));
+  }
+  function goMenu() {
+    sim = null;
+    view = null;
+    index = -1;
+    document.body.className = "menu";
+    $("result").hidden = true;
+    menu();
+    sound.play(0);
+  }
+  function start(i, show = false, resume) {
+    index = i;
+    const level = LEVELS[i];
+    sim = new Sim(level, saved.relaxed && !show);
+    view = new View(level);
+    log = [];
+    plan = show ? new Planner() : null;
+    paused = ended = false;
+    fast = false;
+    target = void 0;
+    owed = 0;
+    tool = ORDER.find((j) => j !== "free" && level.jobs[j]) ?? "tunnel";
+    document.body.className = show ? "game show" : "game";
+    $("result").hidden = true;
+    $("title").textContent = `${i + 1}. ${level.name}`;
+    $("tip").textContent = show ? "Watch how it can be done. There are other ways too!" : level.tip;
+    $("tip").hidden = false;
+    dock();
+    size();
+    view.lookAt(level.spawn.x + level.spawn.dir * 90, W);
+    sound.play(level.world);
+    if (resume?.log && resume.tick) {
+      log = resume.log;
+      replay(resume.tick);
+      paused = true;
+    }
+    hud();
+  }
+  function dock() {
+    const level = LEVELS[index];
+    const tools = ORDER.filter((j) => j === "free" ? level.jobs.guard : level.jobs[j]);
+    $("jobs").innerHTML = tools.map((j, k) => `<button class="job" data-job="${j}" title="${JOBS[j][1]} (key ${k + 1})"><canvas width="112" height="112"></canvas><span>${JOBS[j][0]}</span><i></i></button>`).join("");
+  }
+  function icons() {
+    for (const b of document.querySelectorAll(".job")) {
+      const c = b.firstElementChild, q = c.getContext("2d");
+      const job = b.dataset.job, on = job === tool;
+      q.setTransform(1, 0, 0, 1, 0, 0);
+      q.clearRect(0, 0, 112, 112);
+      const k = job === "balloon" ? 2.7 : 5;
+      q.setTransform(k, 0, 0, k, 50, 104);
+      jobIcon(q, job, FINS[ORDER.indexOf(job) % FINS.length], on && !still ? ticker : 8);
+    }
+  }
+  function hud() {
+    if (!sim) return;
+    const l = sim.level;
+    $("home").textContent = `${sim.home}/${l.goal}`;
+    $("home").parentElement.classList.toggle("met", sim.home >= l.goal);
+    $("out").textContent = String(l.count - sim.home - sim.gone);
+    const s = Math.ceil(sim.secondsLeft);
+    $("time").textContent = sim.relaxed ? "No rush" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    $("pace").textContent = String(sim.pace);
+    for (const b of document.querySelectorAll(".job")) {
+      const j = b.dataset.job;
+      const n = j === "free" ? sim.crowd.filter((c) => c.state === "guard").length : sim.left[j];
+      b.lastElementChild.textContent = String(n);
+      b.classList.toggle("none", n === 0);
+      b.setAttribute("aria-pressed", String(j === tool));
+      b.setAttribute("aria-label", `${JOBS[j][0]}, ${n} left. ${JOBS[j][1]}`);
+    }
+    $("pause").setAttribute("aria-pressed", String(paused));
+    $("pause").querySelector("span").textContent = paused ? "Go" : "Pause";
+    $("fast").setAttribute("aria-pressed", String(fast));
+    const all = $("wake");
+    all.querySelector("span").textContent = all.dataset.sure ? "Sure?" : sim.home >= l.goal ? "Finish" : "Give up";
+    all.classList.toggle("ready", sim.home >= l.goal);
+  }
+  function command(c) {
+    if (!sim || ended || plan) return;
+    log.push(c);
+    sim.run(c);
+    drain();
+    hud();
+  }
+  function drain() {
+    if (!sim || !view) return;
+    sound.react(sim.events);
+    view.react(sim.events);
+    sim.events = [];
+  }
+  function replay(to) {
+    if (!sim) return;
+    const fresh = new Sim(sim.level, sim.relaxed);
+    log = log.filter((c) => c.t < to);
+    let i = 0;
+    while (fresh.tick < to && !fresh.over) {
+      while (log[i]?.t === fresh.tick) fresh.run(log[i++]);
+      fresh.step();
+    }
+    fresh.events = [];
+    sim = fresh;
+    target = void 0;
+  }
+  function rewind(seconds) {
+    if (!sim || plan) return;
+    replay(Math.max(0, sim.tick - seconds * TICKS));
+    ended = false;
+    $("result").hidden = true;
+    hud();
+  }
+  function finish() {
+    if (!sim) return;
+    ended = true;
+    const n = stars(sim), l = sim.level, last = index === LEVELS.length - 1;
+    if (plan) {
+      $("verdict").textContent = "Your turn!";
+      $("score").textContent = `That way saved ${sim.home} of ${l.count}. Can you find a different one?`;
+      $("won").innerHTML = "";
+    } else {
+      if (n > (saved.stars[index] ?? 0)) {
+        saved.stars[index] = n;
+        save();
+      }
+      $("verdict").textContent = n === 3 ? sim.home === l.count ? "Every single one!" : "As good as it gets!" : n ? "Splash!" : "So close!";
+      $("score").textContent = n ? `${sim.home} of ${l.count} are safe in the tide pool.` : `${sim.home} made it to the pool. You need ${l.goal}.`;
+      $("won").innerHTML = starRow(n);
+      sound.fanfare(n > 0);
+    }
+    $("next").hidden = !n || last || !!plan;
+    $("back10").hidden = n > 0 || !!plan;
+    $("again").textContent = plan ? "Try it" : "Play again";
+    $("result").hidden = false;
+    ($("next").hidden ? $("again") : $("next")).focus();
+  }
+  function nearest(px, py) {
+    if (!sim || !view || plan || ended) return void 0;
+    const x = px / view.scale + view.camera, y = (py - view.top(H)) / view.scale + 7;
+    const reach = Math.max(16, 34 / view.scale);
+    let best, bestD = reach;
+    for (const c of sim.crowd) {
+      if (!sim.can(c, tool)) continue;
+      const d = Math.hypot(c.x - x, c.y - y);
+      if (d < bestD) {
+        best = c;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+  var press = null;
+  stage.addEventListener("pointerdown", (e) => {
+    sound.wake();
+    if (press) return;
+    const x = e.offsetX, y = e.offsetY;
+    target = nearest(x, y);
+    press = { x, y, from: x, moved: false, who: target };
+    try {
+      stage.setPointerCapture(e.pointerId);
+    } catch {
+    }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!press) {
+      if (e.pointerType === "mouse") hover = [e.offsetX, e.offsetY];
+      return;
+    }
+    if (Math.abs(e.offsetX - press.from) > 12) press.moved = true;
+    if (press.moved && view) {
+      view.pan(-(e.offsetX - press.x) / view.scale, W);
+      target = void 0;
+    }
+    press.x = e.offsetX;
+  });
+  var release = (e) => {
+    if (!press) return;
+    const who = press.who;
+    if (e.type === "pointerup" && !press.moved && who && sim?.can(who, tool)) command({ t: sim.tick, do: "job", id: who.id, job: tool });
+    press = null;
+    target = void 0;
+  };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  var hover = null;
+  stage.addEventListener("pointerleave", () => {
+    hover = null;
+  });
+  function pick(j) {
+    tool = j;
+    hud();
+  }
+  function togglePause() {
+    paused = !paused;
+    hud();
+  }
+  function toggleFast() {
+    fast = !fast;
+    hud();
+  }
+  function pace(by) {
+    if (sim) command({ t: sim.tick, do: "pace", value: sim.pace + by });
+  }
+  var sureTimer = 0;
+  function wakeAll() {
+    if (!sim || ended) return;
+    const b = $("wake");
+    if (!b.dataset.sure && sim.home < sim.level.goal) {
+      b.dataset.sure = "1";
+      clearTimeout(sureTimer);
+      sureTimer = window.setTimeout(() => {
+        delete b.dataset.sure;
+        hud();
+      }, 2500);
+      return hud();
+    }
+    delete b.dataset.sure;
+    paused = false;
+    command({ t: sim.tick, do: "wake" });
+  }
+  var clicks = {
+    pause: togglePause,
+    fast: toggleFast,
+    rewind: () => rewind(5),
+    wake: wakeAll,
+    slower: () => pace(-10),
+    faster: () => pace(10),
+    menu: goMenu,
+    again: () => start(index),
+    next: () => start(index + 1),
+    show: () => start(index, true),
+    showme: () => start(index, true),
+    back10: () => rewind(10),
+    levels: goMenu,
+    stopshow: () => start(index),
+    tip: () => {
+      $("tip").hidden = true;
+    }
+  };
+  document.addEventListener("click", (e) => {
+    sound.wake();
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.level) start(Number(b.dataset.level));
+    else if (b.dataset.job) pick(b.dataset.job);
+    else clicks[b.id]?.();
+  });
+  for (const k of ["music", "effects", "relaxed"]) {
+    const box = $(k);
+    box.checked = saved[k];
+    box.addEventListener("change", () => {
+      saved[k] = box.checked;
+      sound.music = saved.music;
+      sound.effects = saved.effects;
+      save();
+    });
+  }
+  addEventListener("keydown", (e) => {
+    if (!sim || !$("result").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = Number(e.key);
+    const jobs = document.querySelectorAll(".job");
+    if (n && jobs[n - 1]) pick(jobs[n - 1].dataset.job);
+    else if (e.key === " " || e.key === "p") togglePause();
+    else if (e.key === "f") toggleFast();
+    else if (e.key === "z") rewind(5);
+    else if (e.key === "ArrowLeft") view?.pan(-40, W);
+    else if (e.key === "ArrowRight") view?.pan(40, W);
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (sim && !ended) paused = true;
+      sound.hush();
+      hud();
+    } else sound.wake();
+  });
+  var poster = $("poster");
+  var pg = poster.getContext("2d");
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    for (const c of [stage, poster]) {
+      const w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) continue;
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      }
+      if (c === stage) {
+        W = w;
+        H = h;
+        view?.resize(w, h);
+      }
+    }
+  }
+  new ResizeObserver(size).observe(stage);
+  new ResizeObserver(size).observe(poster);
+  function drawPoster(q) {
+    const w = poster.clientWidth, h = poster.clientHeight;
+    if (!w) return;
+    const t = still ? 10 : ticker;
+    q.setTransform(dpr, 0, 0, dpr, 0, 0);
+    q.clearRect(0, 0, w, h);
+    const ground = (x) => h * 0.86 - Math.sin(x / w * Math.PI) * h * 0.11;
+    sea(q, w, h * 0.5, h, w * 0.66, t);
+    const r = Math.min(w, h) * 0.075, mx = w * 0.66, my = h * 0.4;
+    const halo = q.createRadialGradient(mx, my, r * 0.7, mx, my, r * 3.4);
+    halo.addColorStop(0, "#fff3c455");
+    halo.addColorStop(1, "#fff3c400");
+    q.fillStyle = halo;
+    q.fillRect(mx - r * 4, my - r * 4, r * 8, r * 8);
+    q.fillStyle = "#fff3c4";
+    q.beginPath();
+    q.arc(mx, my, r, 0, 7);
+    q.fill();
+    const k = Math.min(h / 85, w / 125);
+    const put = (x, y, s, f) => {
+      q.save();
+      q.translate(x, y);
+      q.scale(s, s);
+      f();
+      q.restore();
+    };
+    put(w * 0.84, ground(w * 0.84) + 2, k * 0.85, () => pool(q, t));
+    q.save();
+    q.beginPath();
+    q.moveTo(0, h);
+    for (let x = 0; x <= w + 8; x += 8) q.lineTo(x, ground(x));
+    q.lineTo(w, h);
+    q.clip();
+    q.translate(0, h * 0.7);
+    q.scale(2, 2);
+    sand(q, w / 2 + 20);
+    q.restore();
+    q.strokeStyle = "#ffeec4";
+    q.lineWidth = 6;
+    q.lineCap = "round";
+    q.beginPath();
+    for (let x = -8; x <= w + 8; x += 8) q.lineTo(x, ground(x));
+    q.stroke();
+    put(w * 0.16, h * 0.5, k * 0.6, () => gull(q, t));
+    const from = w * 0.06, span = w * 0.66;
+    for (let i = 0; i < 5; i++) {
+      const x = from + (i * span / 5 + t * 0.14 * k) % span;
+      put(x, ground(x) - 1, k * (1 + i % 2 * 0.12), () => grunion(q, { state: "walk", t: t * 0.6 + i * 11, fin: FINS[i], eager: i === 2 }));
+    }
+    put(w * 0.45, h * 0.62 + Math.sin(t * 0.03) * h * 0.03, k * 0.62, () => grunion(q, { state: "fall", t, fin: FINS[5], floating: true }));
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - before) / 1e3);
+    before = now;
+    ticker += dt * TICKS;
+    if (!sim || !view) return drawPoster(pg);
+    if (!paused && !ended) {
+      owed += dt * TICKS * (fast ? 4 : 1);
+      while (owed >= 1 && !sim.over) {
+        owed--;
+        const c = plan?.next(sim);
+        if (c) {
+          if (c.do === "job") tool = c.job;
+          sim.run(c);
+        }
+        sim.step();
+      }
+      drain();
+      hud();
+      if (sim.over || plan && plan.stepIndex === sim.level.plan.length && sim.home >= sim.level.goal && sim.out === sim.crowd.filter((c) => c.state === "guard").length && sim.spawned === sim.level.count) finish();
+    }
+    const t = press ? target : hover ? nearest(hover[0], hover[1]) : void 0;
+    stage.style.cursor = t ? "pointer" : "grab";
+    view.draw(g, W, H, dpr, sim, ticker, t, still);
+    if (Math.floor(ticker) % 3 === 0) icons();
+  }
+  function boot(r = {}) {
+    goMenu();
+    if (typeof r.level === "number" && LEVELS[r.level]) start(r.level, false, r);
+    size();
+    requestAnimationFrame(frame);
+  }
+  var hot = window.claude?.hot;
+  hot?.snapshot?.(() => sim && !ended && !plan ? { level: index, log, tick: sim.tick } : {});
+  if (hot?.ready) hot.ready(boot);
+  else boot(hot?.data);
+})();
+
+</script>
+</body>
+</html>

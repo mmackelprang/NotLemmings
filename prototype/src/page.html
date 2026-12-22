@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grunion Run</title>
+<meta name="claude:search" content="Grunion Run, an original family puzzle game in the crowd-rescue genre. Guide a crowd of little silver fish across a moonlit beach to their tide pool by handing out jobs such as tunnelling, building driftwood stairs and floating on balloons. Twelve levels across beach, coral and sandcastle worlds, for mouse or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0b2545;--plum:#1c4a72;--cream:#fff1df;--ink:#0a2036;--coral:#ff6f61;--sun:#ffc145}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:600 16px/1.4 Grandstander,"Comic Sans MS","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.big{background:var(--coral);color:#2a1030;font-size:20px;font-weight:800;padding:12px 26px 9px;border-radius:18px;box-shadow:0 5px 0 #b63f45}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #b63f45}
+.soft{background:#ffffff1f;padding:12px 18px 9px;border-radius:16px;min-height:44px}
+.soft:hover{background:#ffffff33}
+
+/* Menu */
+body:not(.menu) #home-page,body.menu #game{display:none}
+#home-page{min-height:100%;background:linear-gradient(#0b2545,#1f7a8c 560px,#14566e 900px)}
+header{position:relative;height:clamp(400px,66vh,600px);overflow:hidden}
+#poster{position:absolute;inset:0;width:100%;height:100%}
+header div{position:relative;text-align:center;padding:26px 16px 0}
+h1{margin:0;font-size:clamp(44px,11vw,92px);line-height:1;font-weight:800;text-shadow:0 5px 0 #14566e}
+header p{margin:6px auto 0;max-width:36em;font-size:18px}
+header .big{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:24px;white-space:nowrap}
+header .big:active{transform:translate(-50%,4px)}
+#worlds{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));max-width:1240px;margin:0 auto;padding:26px 16px 10px}
+.world{border-radius:26px;padding:18px 14px 14px;color:var(--ink)}
+.w0{background:#ffe0a3}.w1{background:#ffb3a7}.w2{background:#a9e5dc}
+h2{margin:0 6px 10px;font-size:24px;line-height:1.1;font-weight:800}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.level{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;width:100%;min-height:54px;text-align:left;background:#fffaf2;border-radius:16px;padding:8px 12px 6px 8px;line-height:1.15}
+.level:hover{background:#fff}
+.level b{font-size:22px;font-weight:800;text-align:center}
+.level.next{box-shadow:0 0 0 4px var(--coral)}
+.stars{display:inline-flex}
+.stars svg{width:18px;fill:#0a203626}.stars .on{fill:#f29a1c}
+#options{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;padding:14px 16px 34px}
+label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+input{width:24px;height:24px;accent-color:var(--coral)}
+
+/* Game */
+#game{height:100%;display:flex;flex-direction:column;overflow:hidden}
+#top{display:flex;align-items:center;gap:6px 14px;padding:6px 12px;background:var(--ink)}
+#top strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+#top button{padding:8px 14px 6px}
+.stat{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:18px;font-weight:800}
+.stat small{font-size:13px;font-weight:600;opacity:.85}
+.met{color:#9df0a5}
+#sky{position:relative;flex:1;min-height:0}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(92%,560px);background:var(--cream);color:var(--ink);padding:9px 16px 6px;border-radius:16px;text-align:center;line-height:1.25}
+#dock{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:8px 12px 10px;background:var(--ink)}
+#jobs,#tools{display:flex;gap:6px;flex-wrap:wrap}
+#dock button{position:relative;display:grid;justify-items:center;align-content:center;min-width:58px;height:78px;border-radius:16px;background:var(--plum);font-size:13px;line-height:1;padding:4px 6px}
+#dock button:hover{background:#28628f}
+.job canvas{width:50px;height:50px}
+.job i{position:absolute;top:-4px;right:-3px;min-width:24px;height:24px;padding:5px 5px 0;border-radius:12px;background:var(--cream);color:var(--ink);font-style:normal;font-weight:800;font-size:15px;line-height:1}
+#dock button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#dock .none{opacity:.45}
+#tools svg{width:30px;height:30px;fill:currentColor;margin-bottom:6px}
+#wake.ready{background:#9df0a5;color:var(--ink)}
+#paces{display:flex;align-items:center;background:var(--plum);border-radius:16px;height:78px}
+#paces button{background:none;min-width:44px;font-size:28px;font-weight:800}
+#paces div{text-align:center;font-size:13px;line-height:1.2}#pace{display:block;font-size:20px;font-weight:800}
+#stopshow{display:none}
+.show #stopshow{display:block;background:var(--coral);color:#2a1030}.show #dock #tools>:not(#fast):not(#pause){visibility:hidden}.show #jobs{pointer-events:none}.show #show{display:none}
+#result{position:fixed;inset:0;display:grid;place-items:center;background:#04121fb8;padding:16px}
+#result>div{background:var(--cream);color:var(--ink);border-radius:30px;padding:26px 24px 22px;text-align:center;width:min(100%,440px);max-height:100%;overflow:auto}
+#result h2{font-size:36px;margin:0}
+#result p{margin:6px 0 14px;font-size:18px}
+#won svg{width:62px}
+#won:empty{display:none}
+#result nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+#result .soft{background:#0a20361c}
+@media(max-width:560px){#top{flex-wrap:wrap}#top strong{flex-basis:50%}.stat{font-size:16px}#dock{justify-content:center}#dock button,#paces{height:64px}.job canvas{width:40px;height:40px}#dock button{min-width:52px}#tools{width:100%;flex-wrap:nowrap}#tools>button{flex:1;padding:4px 2px}#tools>#paces{flex:none}#paces button{min-width:34px}#top button{padding:8px 11px 6px}}
+@media(max-height:480px){#top{padding:2px 10px}#top button{min-height:38px;padding:6px 12px 4px}#dock{padding:5px 10px;flex-wrap:nowrap}#jobs,#tools{flex-wrap:nowrap}#dock button,#paces{height:56px}#dock button{min-width:46px}.job canvas{width:34px;height:34px}#tools svg{width:22px;height:22px;margin-bottom:3px}#tip{font-size:14px}#result h2{font-size:26px}#won svg{width:40px}}
+</style>
+</head>
+<body class="menu">
+<main id="home-page">
+  <header>
+    <canvas id="poster" aria-hidden="true"></canvas>
+    <div><h1>Grunion Run</h1><p>Little fish, big moon, long walk. Help them back to the water.</p></div>
+    <button class="big" id="play" data-level="0">Play</button>
+  </header>
+  <div id="worlds"></div>
+  <div id="options">
+    <label><input type="checkbox" id="music">Music</label>
+    <label><input type="checkbox" id="effects">Sound effects</label>
+    <label><input type="checkbox" id="relaxed">No time limit</label>
+  </div>
+</main>
+<main id="game">
+  <div id="top">
+    <button class="soft" id="menu">Levels</button>
+    <strong id="title"></strong>
+    <span class="stat"><small>Safe</small><span id="home">0</span></span>
+    <span class="stat"><small>To go</small><span id="out">0</span></span>
+    <span class="stat"><small>Time</small><span id="time">0:00</span></span>
+    <button class="soft" id="show">Show me</button>
+    <button class="soft" id="stopshow">Let me try</button>
+  </div>
+  <div id="sky"><canvas id="stage" aria-label="The game. Pick a job below, then tap a Grunion."></canvas><button id="tip" aria-live="polite"></button></div>
+  <div id="dock">
+    <div id="jobs"></div>
+    <div id="tools">
+      <div id="paces"><button id="slower" aria-label="Send them slower">−</button><div><span id="pace"></span>Pace</div><button id="faster" aria-label="Send them faster">+</button></div>
+      <button id="rewind" title="Go back five seconds (Z)"><svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg><span>Undo</span></button>
+      <button id="pause" title="Space"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Pause</span></button>
+      <button id="fast" title="F"><svg viewBox="0 0 24 24"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z"/></svg><span>Fast</span></button>
+      <button id="wake" title="Everyone sneezes and the level ends"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6v5l2 3H4l2-3V9a6 6 0 0 1 6-6zM9.500 19h5a2.500 2.500 0 0 1-5 0z"/></svg><span>Give up</span></button>
+    </div>
+  </div>
+  <div id="result" role="dialog" aria-modal="true" aria-labelledby="verdict" hidden><div>
+    <div id="won"></div><h2 id="verdict"></h2><p id="score"></p>
+    <nav><button class="big" id="next">Next level</button><button class="big" id="back10">Rewind 10 seconds</button><button class="soft" id="again">Play again</button><button class="soft" id="showme">Show me</button><button class="soft" id="levels">All levels</button></nav>
+  </div></div>
+</main>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
