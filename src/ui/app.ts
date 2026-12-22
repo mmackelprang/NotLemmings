@@ -7,8 +7,13 @@ import { Game } from './game.ts';
 import { starRow } from './star-row.ts';
 import { Storage, type Settings } from './storage.ts';
 
+const SETTINGS = ['music', 'effects', 'relaxed'] as const satisfies readonly (keyof Settings)[];
+
 /** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
 const MOST_PIXELS = 2;
+
+/** Buttons can change place when a level opens. For this many milliseconds, a tap belongs to the one before. */
+const SETTLE = 500;
 
 /**
  * The start screen, and moving between it and the levels. The address says where the player is:
@@ -26,27 +31,17 @@ export class App {
   private level = 0;
   /** On the way back to the start screen. The browser takes a moment, and a second tap must not go back twice. */
   private leaving = false;
+  private opened = 0;
   private clock = 0;
 
   constructor() {
-    const settings: Record<keyof Settings, (on: boolean) => void> = {
-      music: (on) => {
-        this.sound.music = on;
-      },
-      effects: (on) => {
-        this.sound.effects = on;
-      },
-      // Used when a level is opened.
-      relaxed: () => undefined,
-    };
-    for (const name of Object.keys(settings) as (keyof Settings)[]) {
+    for (const name of SETTINGS) {
       const box = byId(name, HTMLInputElement);
-      box.checked = this.storage.settings[name];
       box.addEventListener('change', () => {
-        this.storage.set({ [name]: box.checked });
-        settings[name](box.checked);
+        this.set({ [name]: box.checked });
       });
     }
+    this.showSettings();
     for (const type of ['pointerup', 'click', 'keydown']) {
       window.addEventListener(type, () => {
         this.sound.wake();
@@ -58,10 +53,16 @@ export class App {
     });
     const actions: Record<string, () => void> = {
       play: () => {
-        this.goTo(this.next);
+        this.goTo(Math.max(0, this.next));
       },
       next: () => {
         this.goTo(this.level + 1);
+      },
+      // One switch for all sound during a level. The start screen has one for each kind.
+      sound: () => {
+        const { music, effects } = this.storage.settings;
+        const on = !music && !effects;
+        this.set({ music: on, effects: on });
       },
       levels: () => {
         this.leave();
@@ -76,7 +77,7 @@ export class App {
         this.open(this.level, true);
       },
       'let-me-try': () => {
-        this.open(this.level);
+        if (performance.now() - this.opened > SETTLE) this.open(this.level);
       },
       'try-it': () => {
         this.open(this.level);
@@ -91,6 +92,7 @@ export class App {
     // Stars earned in another tab.
     window.addEventListener('storage', () => {
       this.storage.reload();
+      this.showSettings();
       if (!this.game) this.list();
     });
     this.route();
@@ -102,19 +104,34 @@ export class App {
     else this.draw(seconds);
   }
 
-  /** The first level without a star, or else the first. */
+  /** The first level without a star, or -1 when there is none. */
   private get next(): number {
-    return Math.max(
-      0,
-      LEVELS.findIndex((_, i) => this.storage.starsFor(i) === 0),
-    );
+    return LEVELS.findIndex((_, i) => this.storage.starsFor(i) === 0);
+  }
+
+  private set(change: Partial<Settings>): void {
+    this.storage.set(change);
+    this.showSettings();
+  }
+
+  /** Brings the switches and the sound into line with what is remembered. */
+  private showSettings(): void {
+    const { settings } = this.storage;
+    for (const name of SETTINGS) byId(name, HTMLInputElement).checked = settings[name];
+    this.sound.music = settings.music;
+    this.sound.effects = settings.effects;
+    byId('sound', HTMLButtonElement).setAttribute('aria-pressed', String(settings.music || settings.effects));
   }
 
   /** Shows whatever the address says. */
   private route(): void {
     const level = Number(location.hash.slice(1)) - 1;
     if (level in LEVELS) this.open(level);
-    else this.menu();
+    else {
+      // An address that is not a level is tidied away.
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      this.menu();
+    }
   }
 
   private goTo(level: number): void {
@@ -139,6 +156,7 @@ export class App {
   private open(index: number, show = false): void {
     this.game?.dispose();
     this.level = index;
+    this.opened = performance.now();
     this.start.hidden = true;
     // Before the game is made, because it measures the space it has.
     this.stage.hidden = false;

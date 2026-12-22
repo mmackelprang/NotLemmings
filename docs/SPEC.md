@@ -95,7 +95,7 @@ Losing is gentle. The Grunion looks surprised and drifts up and away in a bubble
 - The level ends when everyone has arrived and nobody is left on the land, or when time runs out. Anyone still walking when time runs out is not saved.
 - One star: the goal. Two stars: at least halfway between the goal and the three-star number. Three stars: everyone, or the level's `best` where saving everyone is impossible.
 - Stars count from the moment they are earned, so leaving a level early does not lose them.
-- **Give up** makes everyone sneeze, 4 ticks apart, and stops new arrivals. It asks for a second tap unless the goal is met, when it reads **Finish**.
+- **Give up** makes everyone sneeze, 4 ticks apart, and stops new arrivals. It asks for a second tap, not counting a quick double tap, unless the goal is met, when it reads **Finish**.
 
 ## 4. Help for new players
 
@@ -126,7 +126,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 **Screens**
 
 1. **Start.** Title, animated beach, one large Play button, twelve levels in three groups with stars, and settings for music, effects and time limit.
-2. **Play.** Top bar: levels, title, safe and goal, still to go, time, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
+2. **Play.** Top bar: levels, title, safe and goal, still to go, time, one switch for all sound, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
 3. **Result.** Stars, one plain sentence, and Next level, Rewind, Play again, Show me and All levels as they apply.
 
 **Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide, and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
@@ -146,7 +146,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 - One original tune per world, 32 beats or longer, calm and music-box-like. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
 - Short effects for arriving, taking a job, planks, last planks, digging, clinking, sneezing, bumping, urchins, crabs and reaching the pool.
-- Sound starts only after the first tap. Music and effects switch off separately.
+- Sound starts only after the first tap. Music and effects switch off separately on the start screen, and together during a level.
 
 ## 8. Saving and privacy
 

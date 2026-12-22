@@ -43,7 +43,21 @@ test('nothing is heard before the first tap, and the switches work', async ({ pa
   await giveOne();
   await expect.poll(notes).toBeGreaterThan(before);
 
+  // One switch for all of it during a level.
+  const sound = page.getByRole('button', { name: 'Sound' });
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(100);
+  const quiet = await notes();
+  await giveOne();
+  await page.waitForTimeout(200);
+  expect(await notes()).toBe(quiet);
+  await sound.click();
+
   await page.getByRole('button', { name: 'Levels' }).click();
+  await expect(page.getByLabel('Music')).toBeChecked();
+  await page.getByLabel('Music').uncheck();
   await page.getByLabel('Sound effects').uncheck();
   await page.reload();
   await expect(page.getByLabel('Music')).not.toBeChecked();

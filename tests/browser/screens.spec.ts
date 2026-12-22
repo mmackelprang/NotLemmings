@@ -79,7 +79,11 @@ test('Show me plays by itself, earns nothing, and hands over', async ({ page }) 
   await expect(page.locator('#undo')).toBeVisible();
   expect(await page.evaluate(() => window.grunionRun.session.show)).toBe(false);
 
+  // A double tap must not start it and stop it again.
   await page.getByRole('button', { name: 'Show me' }).click();
+  await page.locator('#let-me-try').click();
+  expect(await page.evaluate(() => window.grunionRun.session.show)).toBe(true);
+  await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Let me try' }).click();
   await expect(page.locator('#tip')).toContainText('Tap Tunnel');
 });
@@ -299,7 +303,10 @@ test('a guard left alone gets a hint', async ({ page }) => {
     document.querySelector<HTMLElement>('#undo')?.click();
     // Undo makes the level again, so the extra guards have to be handed out again.
     Object.assign(session.sim.left, { guard: 20 });
-    while (session.sim.crowd.some((c) => c.state !== 'guard') || session.sim.spawned < session.level.count) {
+    while (
+      session.sim.crowd.some((c) => c.state !== 'guard' && c.state !== 'lost') ||
+      session.sim.spawned < session.level.count
+    ) {
       for (const c of session.sim.crowd) if (c.state === 'walk') session.give(c.id, 'guard');
       session.advance(1 / 30);
     }
@@ -310,6 +317,8 @@ test('a guard left alone gets a hint', async ({ page }) => {
 for (const [width, height] of [
   [360, 640],
   [390, 844],
+  [568, 320],
+  [640, 360],
   [667, 375],
   [820, 1180],
   [1440, 900],
@@ -326,6 +335,9 @@ for (const [width, height] of [
           if (r.width === 0) continue;
           const name = `${where}: ${b.id || (b.dataset.job ?? b.dataset.level ?? b.tagName)}`;
           if (r.width < 44 || r.height < 44) found.push(`${name} is ${r.width} by ${r.height}`);
+          // On the smallest phones the jobs slide sideways, inside their own row.
+          const slides = b.matches('.job') && window.innerWidth < 660 && window.innerHeight < 480;
+          if (slides) continue;
           if (r.left < 0 || r.right > window.innerWidth) found.push(`${name} is cut off`);
           if (where !== 'start' && r.bottom > window.innerHeight) found.push(`${name} is below the screen`);
         }

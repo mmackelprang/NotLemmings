@@ -254,6 +254,10 @@ test('giving up asks first, and the level can then be rewound', async ({ page })
   expect(await jobs(page)).toBe(0);
 
   await giveUp.click();
+  // The second half of a double tap is not an answer.
+  await giveUp.click();
+  expect(await jobs(page)).toBe(0);
+  await page.clock.runFor(500);
   await giveUp.click();
   await runUntil(page, () => window.grunionRun.session.over);
   await showResult(page);

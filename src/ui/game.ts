@@ -17,6 +17,8 @@ const DOUBLE_TAP_TIME = 400;
 const DOUBLE_TAP_REACH = 34;
 const PACE_STEP = 10;
 const KEY_PAN = 40;
+/** A tap this soon after "Sure?" appears, in milliseconds, is the end of a double tap and not an answer. */
+const SURE_SOON = 400;
 /** How long "Sure?" waits for a second tap, in milliseconds. */
 const SURE_TIME = 2500;
 
@@ -58,6 +60,7 @@ export class Game {
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private tool: Tool | undefined;
   private sureTimer: number | undefined;
+  private asked = 0;
   /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
   private rewinds = 0;
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
@@ -240,11 +243,13 @@ export class Game {
     const { sim } = this.session;
     if (this.session.show) return;
     if (sim.home < this.level.goal && this.sureTimer === undefined) {
+      this.asked = performance.now();
       this.sureTimer = window.setTimeout(() => {
         this.sureTimer = undefined;
       }, SURE_TIME);
       return;
     }
+    if (this.sureTimer !== undefined && performance.now() - this.asked < SURE_SOON) return;
     this.calm();
     this.session.giveUp();
   }
