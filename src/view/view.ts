@@ -18,6 +18,11 @@ const MOST_PIXELS = 2;
 /** How long a bubble takes to drift away, in ticks. */
 const BUBBLE = 80;
 
+/** How far a walker has gone since the last tick. Everyone else moves in ways that do not show. */
+function ahead(c: Grunion, part: number): number {
+  return c.state === 'walk' ? c.dir * part : 0;
+}
+
 /** Draws one level: sky, sea, land, props and the crowd. It never changes the simulation. */
 export class View {
   readonly camera: Camera;
@@ -86,8 +91,11 @@ export class View {
     this.sparks.clear();
   }
 
-  /** `seconds` since the last frame. `target` gets a ring around it. */
-  draw(sim: SimState, seconds: number, target?: Grunion): void {
+  /**
+   * `seconds` since the last frame. `part` of the next tick has gone by, so walkers are drawn that
+   * much further on, or they would stutter. `target` gets a ring around it.
+   */
+  draw(sim: SimState, seconds: number, part: number, target?: Grunion): void {
     if (this.resized) this.fit();
     const { g, camera, level } = this;
     const { width: w, height: h, scale } = camera;
@@ -116,12 +124,12 @@ export class View {
         crab(g, t, sim.crabRest[i] > 40);
       });
     });
-    for (const c of sim.crowd) this.crowdMember(c);
+    for (const c of sim.crowd) this.crowdMember(c, sim.over ? 0 : part);
     this.at(level.spawn.x, level.spawn.y - 8, () => {
       gull(g, t);
     });
     this.sparks.draw(g, ticks);
-    if (target) this.ring(target, t);
+    if (target) this.ring(target, part, t);
     this.sign(t);
   }
 
@@ -132,15 +140,15 @@ export class View {
     this.g.restore();
   }
 
-  private crowdMember(c: Grunion): void {
+  private crowdMember(c: Grunion, part: number): void {
     const age = c.t + this.ended;
     if (c.state === 'home' || (c.state === 'lost' && age > BUBBLE)) return;
-    this.at(c.x + 0.5, c.y, () => {
+    this.at(c.x + 0.5 + ahead(c, part), c.y, () => {
       if (c.state === 'lost') this.bubble(c, age);
       grunion(this.g, {
         state: c.state,
         // Out of step with each other, so a crowd does not march.
-        t: c.t + c.id * 9,
+        t: c.t + part + c.id * 9,
         fin: FINS[c.id % FINS.length],
         dir: c.dir,
         suckers: c.suckers,
@@ -168,14 +176,14 @@ export class View {
     g.stroke();
   }
 
-  private ring(c: Grunion, t: number): void {
+  private ring(c: Grunion, part: number, t: number): void {
     const { g } = this;
     g.strokeStyle = '#ffffff';
     g.lineWidth = 1.6;
     g.setLineDash([5, 3]);
     g.lineDashOffset = -t * 0.4;
     g.beginPath();
-    g.arc(c.x + 0.5, c.y - 7.5, 13, 0, Math.PI * 2);
+    g.arc(c.x + 0.5 + ahead(c, part), c.y - 7.5, 13, 0, Math.PI * 2);
     g.stroke();
     g.setLineDash([]);
   }

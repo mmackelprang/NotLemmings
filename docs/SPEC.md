@@ -132,7 +132,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 ## 6. Look
 
 - **Setting:** a moonlit beach, drawn in flat, rounded shapes with clear silhouettes. The moon crosses the sky as time passes and dawn arrives as it runs out.
-- **Grunions:** upright silver fish with a dark back, bright belly, one large moonstruck eye, a back fin, and a split tail they waddle on. Six fin colours tell them apart: coral, amber, teal, blue, pink and lime.
+- **Grunions:** upright silver fish with a dark back, bright belly, one large moonstruck eye, a back fin, a small forked tail, and two short legs with webbed feet. A planted foot stays where it is while the body moves over it. Six fin colours tell them apart: coral, amber, teal, blue, pink and lime.
 - **Props:** a gull with a striped bucket (arrival), a glowing tide pool in front of a scallop shell (goal), crabs, and purple urchins.
 - **Tools:** red beach spade, driftwood planks, surfboard, purple suckers, yellow balloon.
 - **Worlds:** Moonlight Beach (layered sand with shells and starfish), Coral Caves (rose coral), Sandcastle Bay (sand bricks with small windows).
