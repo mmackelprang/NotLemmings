@@ -117,7 +117,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels. A second tap in the same place within 0.4 seconds is ignored, so a double tap does not spend two jobs.
 
-**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. When a fish is given a job, the view goes with it, but it stays put for a job that everyone needs, such as the balloons in level 3. A player who drags the view takes charge. It follows again when they give a job, or have done nothing for 6 seconds and another fish reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
+**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. When a fish is given a job, the view goes with it, except a Guard, who stays behind. It stays put for a job that everyone needs, such as the balloons in level 3. A player who drags the view takes charge. It follows again when they give a job, or have done nothing for 6 seconds of play and another fish reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
 
 **Going back:** the address says which level is open, so the browser's Back button leaves a level for the start screen, and a reload stays on the level.
 
@@ -129,7 +129,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 2. **Play.** Top bar: levels, title, safe and goal, still to go, time, one switch for all sound, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
 3. **Result.** Stars, one plain sentence, and Next level, Rewind, Play again, Show me and All levels as they apply.
 
-**Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide, and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
+**Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide (48 on phones held sideways that are under 660 wide), and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
 
 **Accessibility:** jobs are told apart by picture and word, never by colour alone. Buttons have spoken names. Focus is visible. Motion settings are respected. No information is given by sound alone.
 

@@ -248,8 +248,8 @@ export class Game {
     const { crowd } = this.session.sim;
     const back = lost.find((id) => id < crowd.length && crowd[id].state !== 'lost');
     if (back === undefined) return;
-    this.follow.letGo();
     this.view.camera.lookAt(crowd[back].x);
+    this.follow.gave(back, false);
   }
 
   /**
@@ -257,15 +257,19 @@ export class Game {
    * before the job that led to it. More each time.
    */
   private get rewindSeconds(): number {
-    const { sim } = this.session;
+    const { sim, log } = this.session;
     const { count, goal } = this.level;
-    // When each was lost, in order.
-    const losses = sim.crowd.filter((c) => c.state === 'lost').map((c) => sim.tick - c.t);
+    // When each was lost, in order. Giving up sends the rest away, and those do not count.
+    const gaveUp = log.find((c) => c.do === 'wake')?.t ?? Infinity;
+    const losses = sim.crowd
+      .filter((c) => c.state === 'lost')
+      .map((c) => sim.tick - c.t)
+      .filter((t) => t <= gaveUp);
     losses.sort((a, b) => a - b);
-    const fatal = sim.waking ? undefined : losses.at(count - goal);
+    const fatal = losses.at(count - goal);
     if (fatal === undefined) return REWIND_SECONDS * (this.rewinds + 1);
     let to = fatal - REWIND_SECONDS * TICKS;
-    const blame = this.session.log.filter((c) => c.do === 'job' && c.t <= fatal).at(-1);
+    const blame = log.filter((c) => c.do === 'job' && c.t <= fatal).at(-1);
     if (blame && fatal - blame.t < BLAME * TICKS) to = Math.min(to, blame.t - TICKS);
     return Math.ceil((sim.tick - to) / TICKS / 5) * 5 + REWIND_SECONDS * this.rewinds;
   }

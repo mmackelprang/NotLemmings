@@ -346,6 +346,35 @@ test('a rewind takes back the job that lost the level', async ({ page }) => {
   ).toEqual({ digs: 2, lost: 0 });
 });
 
+test('a rewind after giving up goes back to where the goal can still be reached', async ({ page }) => {
+  await page.goto('/#4');
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    const { count, goal } = session.level;
+    while (count - session.sim.gone >= goal) session.advance(1 / 30);
+    for (let i = 0; i < 100; i++) session.advance(0.1);
+    session.giveUp();
+    while (!session.over) session.advance(1 / 30);
+  });
+  await page.getByRole('button', { name: /^Rewind/ }).click();
+  expect(
+    await page.evaluate(() => {
+      const { level, sim } = window.grunionRun.session;
+      return level.count - sim.gone >= level.goal;
+    }),
+  ).toBe(true);
+});
+
+test('saved nonsense is replaced', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem('grunion-run', '{not json');
+  });
+  await page.reload();
+  await page.getByLabel('No time limit').click();
+  expect(await page.evaluate(() => localStorage.getItem('grunion-run'))).toContain('"relaxed":true');
+});
+
 test('a player who is stuck is told what to do', async ({ page }) => {
   await page.goto('/#1');
   const tip = page.locator('#tip');

@@ -16,7 +16,13 @@ const VERSION = 1;
 
 /** Something saved by a later version of the game. This one cannot read it, and must not replace it. */
 function fromLater(): boolean {
-  const found: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+  let found: unknown;
+  try {
+    found = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+  } catch {
+    // Nonsense is not worth keeping. If storage is blocked, saving will fail by itself.
+    return false;
+  }
   return typeof found === 'object' && found !== null && 'version' in found && Number(found.version) > VERSION;
 }
 
