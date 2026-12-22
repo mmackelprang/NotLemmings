@@ -1,37 +1,25 @@
 import { byId } from './dom.ts';
 import { LEVELS } from './levels/index.ts';
-import { Session } from './session/session.ts';
-import { View } from './view/view.ts';
+import { Game } from './ui/game.ts';
 
 byId('build', HTMLParagraphElement).textContent = `Preview ${__COMMIT__}`;
 
-const canvas = byId('beach', HTMLCanvasElement);
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const session = new Session(LEVELS[0]);
-const view = new View(canvas, session.level, still);
-new ResizeObserver(() => {
-  view.resize();
-}).observe(canvas);
+// The start screen comes in task 4.4. Until then, the game opens on the first level.
+const game = new Game(LEVELS[0], `1. ${LEVELS[0].name}`);
 
 let before = performance.now();
 function frame(now: number): void {
   const seconds = Math.max(0, now - before) / 1000;
   before = now;
-  session.advance(seconds);
-  view.react(session.takeEvents());
-  view.draw(session.sim, seconds);
+  game.frame(seconds);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-/** Lets browser tests look inside and move time on. The game itself does not use it. */
-export interface Inside {
-  session: Session;
-  view: View;
-}
 declare global {
   interface Window {
-    grunionRun: Inside;
+    /** Lets browser tests look inside. The game itself does not use it. */
+    grunionRun: Game;
   }
 }
-window.grunionRun = { session, view };
+window.grunionRun = game;

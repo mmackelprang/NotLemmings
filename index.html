@@ -2,15 +2,81 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a2036" />
     <title>Grunion Run</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main>
-      <canvas id="beach" role="img" aria-label="An empty beach by moonlight"></canvas>
-      <p id="build"></p>
+      <header id="top">
+        <h1 id="title"></h1>
+        <dl>
+          <div id="safe">
+            <dt>Safe</dt>
+            <dd id="home"></dd>
+          </div>
+          <div>
+            <dt>Goal</dt>
+            <dd id="goal"></dd>
+          </div>
+          <div>
+            <dt>To go</dt>
+            <dd id="to-go"></dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd id="time"></dd>
+          </div>
+        </dl>
+      </header>
+      <div id="sky">
+        <canvas
+          id="beach"
+          role="img"
+          aria-label="The beach. Choose a job below, then tap a Grunion."
+        ></canvas>
+        <button id="tip" type="button"></button>
+        <p id="build"></p>
+      </div>
+      <div id="dock">
+        <div id="jobs" role="group" aria-label="Jobs"></div>
+        <div id="tools" role="group" aria-label="Game">
+          <div id="paces" role="group" aria-label="Pace">
+            <button id="slower" type="button" aria-label="Send them slower">&minus;</button>
+            <p><b id="pace"></b> Pace</p>
+            <button id="faster" type="button" aria-label="Send them faster">+</button>
+          </div>
+          <button id="undo" type="button" title="Go back 5 seconds (Z)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L2 12zM22 5v14L12 12z" /></svg>
+            <span>Undo</span>
+          </button>
+          <button id="pause" type="button" title="Pause or go (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="stop" d="M6 4h4v16H6zM14 4h4v16h-4z" />
+              <path class="go" d="M6 3l15 9-15 9z" />
+            </svg>
+            <span>Pause</span>
+          </button>
+          <button id="fast" type="button" title="4 times as fast (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z" /></svg>
+            <span>Fast</span>
+          </button>
+          <button id="give-up" type="button" title="Everyone sneezes, and the level ends">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h11l-3 4 3 4H8z" /></svg>
+            <span>Give up</span>
+          </button>
+        </div>
+      </div>
+      <dialog id="result" aria-labelledby="verdict" aria-describedby="score">
+        <h2 id="verdict"></h2>
+        <p id="score"></p>
+        <div>
+          <button id="rewind" class="main" type="button">Rewind 10 seconds</button>
+          <button id="again" class="main" type="button">Play again</button>
+        </div>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

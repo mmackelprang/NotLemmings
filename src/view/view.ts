@@ -45,7 +45,13 @@ export class View {
     this.sparks = new Sparks(this.look.rim);
     this.camera = new Camera(level.width);
     this.resize();
-    this.camera.lookAt(level.spawn.x + level.spawn.dir * 90);
+    this.showStart();
+  }
+
+  /** Moves the view to where the Grunions arrive. */
+  showStart(): void {
+    const { x, dir } = this.level.spawn;
+    this.camera.lookAt(x + dir * 90);
   }
 
   /** Call when the canvas may have changed size on the page. */
