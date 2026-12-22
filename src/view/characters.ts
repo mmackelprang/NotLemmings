@@ -1,5 +1,5 @@
 // Characters and props, drawn as shapes for this game. Units match the simulation: a Grunion
-// is about 15 tall, standing on (0, 0) and facing right.
+// is about 16 tall, standing on (0, 0) and facing right.
 import { SNEEZE_TICKS, type Dir, type Grunion, type Job } from '../sim/index.ts';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -52,17 +52,116 @@ function spade(g: Ctx, x: number, y: number, turn: number): void {
   g.restore();
 }
 
+/** Ticks for a walker to take a step with each foot. */
+const STRIDE = 12;
+/** How far a planted foot is ahead of the hips as it lands, and behind as it leaves. */
+const REACH = STRIDE / 4;
+
+interface Foot {
+  x: number;
+  /** Below 0 is off the ground. */
+  y: number;
+  /** Which way the toes tip. */
+  turn: number;
+}
+
+/**
+ * One foot of a walk. For half the time it stands still on the ground, which means it moves back
+ * under the body exactly as fast as the body moves forward. Then it swings through.
+ */
+function stepping(phase: number, reach: number, lift: number): Foot {
+  const p = phase - Math.floor(phase);
+  if (p < 0.5) return { x: reach * (1 - 4 * p), y: 0, turn: 0 };
+  const swing = (p - 0.5) * 2;
+  const smooth = swing * swing * (3 - 2 * swing);
+  return {
+    x: reach * (2 * smooth - 1),
+    y: -Math.sin(swing * Math.PI) * lift,
+    // Toes down as it leaves, up before it lands
+    turn: Math.sin(swing * Math.PI * 2) * 0.35,
+  };
+}
+
+/** Where the feet are: the far one, then the near one. */
+export function feet(p: Pose): readonly [Foot, Foot] {
+  const still = (x: number): Foot => ({ x, y: 0, turn: 0 });
+  switch (p.state) {
+    case 'walk':
+      return [stepping(p.t / STRIDE + 0.5, REACH, 2.5), stepping(p.t / STRIDE, REACH, 2.5)];
+    case 'tunnel':
+    case 'slope': {
+      // These move one unit in two ticks, so the feet take twice as long.
+      const phase = p.t / (2 * STRIDE);
+      return [stepping(phase + 0.5, REACH, 1.2), stepping(phase, REACH, 1.2)];
+    }
+    case 'climb': {
+      const kick = Math.sin(p.t * 0.2) * 1.8;
+      return [
+        { x: 3.6, y: -2.6 - kick, turn: -1.1 },
+        { x: 3.6, y: -2.6 + kick, turn: -1.1 },
+      ];
+    }
+    case 'fall':
+    case 'lost': {
+      const kick = Math.sin(p.t * (p.floating || p.state === 'lost' ? 0.12 : 0.6)) * 1.6;
+      return [
+        { x: -0.6 - kick, y: -0.6, turn: 0.5 },
+        { x: 1 + kick, y: -0.3, turn: 0.5 },
+      ];
+    }
+    case 'dig':
+      return [still(-2.8), still(2.6)];
+    default:
+      return [still(-1.6), still(1.8)];
+  }
+}
+
+/** A colour like #ff7f5c a third of the way to ink. */
+function shaded(color: string): string {
+  const part = (c: string, i: number): number => parseInt(c.slice(i, i + 2), 16);
+  const mix = [1, 3, 5].map((i) => Math.round((part(color, i) * 2 + part(INK, i)) / 3));
+  return `rgb(${mix.join(' ')})`;
+}
+
+function leg(g: Ctx, p: Pose, foot: Foot, hipX: number, hipY: number, far: boolean): void {
+  // The knee bends forward, more as the foot comes closer to the hip.
+  const kneeX = (hipX + foot.x) / 2 + 0.9 + Math.max(0, -foot.y) * 0.5;
+  const kneeY = (hipY + foot.y) / 2;
+  const color = far ? shaded(p.fin) : p.fin;
+  g.strokeStyle = color;
+  g.lineWidth = 1.5;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(hipX, hipY);
+  g.quadraticCurveTo(kneeX, kneeY, foot.x, foot.y - 0.8);
+  g.stroke();
+  // A webbed foot, flat underneath
+  g.save();
+  g.translate(foot.x, foot.y);
+  g.rotate(foot.turn);
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(-1.1, 0);
+  g.quadraticCurveTo(-1, -1.7, 0.4, -1.6);
+  g.quadraticCurveTo(2.4, -1.3, 3.1, 0);
+  g.fill();
+  g.restore();
+  if (p.suckers) blob(g, foot.x + 0.9, foot.y - 0.2, 1.8, 0.8, '#c77dff', foot.turn);
+}
+
 export function grunion(g: Ctx, p: Pose): void {
   g.save();
   g.scale(p.dir ?? 1, 1);
   const s = p.state;
-  const step = Math.sin(p.t * 0.42);
+  const step = Math.sin((p.t / STRIDE) * Math.PI * 2);
+  const sway = step * (s === 'walk' ? 0.8 : 0);
   const adrift = s === 'lost';
   let lean = 0;
   let bob = 0;
   if (s === 'walk') {
-    bob = Math.abs(step) * 0.9;
-    lean = step * 0.07;
+    // Highest as one leg passes the other, lowest with both feet down.
+    bob = Math.abs(Math.sin((p.t / STRIDE) * Math.PI * 2)) * 0.7;
+    lean = 0.05;
   }
   if (s === 'climb') {
     lean = -0.18;
@@ -85,28 +184,24 @@ export function grunion(g: Ctx, p: Pose): void {
     g.lineTo(1.6, -19.8);
     g.fill();
   }
-  g.rotate(lean);
-  g.translate(0, -bob);
-  g.scale(swell, swell);
+  // The legs reach from the body to the ground, so they do not bob with it.
+  const [far, near] = feet(p);
+  leg(g, p, far, -0.6, -4.6 - bob, true);
+  leg(g, p, near, 0.7, -4.6 - bob, false);
 
-  // The tail is a pair of flippers that they waddle on.
-  const swing =
-    s === 'walk'
-      ? step * 2.4
-      : s === 'fall'
-        ? Math.sin(p.t * 0.6) * 1.4
-        : s === 'climb'
-          ? Math.sin(p.t * 0.2) * 2
-          : 0;
-  for (const k of [-1, 1]) {
-    g.fillStyle = p.fin;
-    g.beginPath();
-    g.moveTo(0, -3.4);
-    g.quadraticCurveTo(k * 1.5 + k * swing, -2.4, k * 4.6 + k * swing * 0.6, bob);
-    g.quadraticCurveTo(k * 1.8 + k * swing, -0.4 + bob, 0, -1.4);
-    g.fill();
-    if (p.suckers) blob(g, k * 3.4 + k * swing * 0.6, -0.5 + bob, 1.5, 0.9, '#c77dff');
-  }
+  // The rest stands on the legs.
+  g.translate(0, -bob - 2.6);
+  g.rotate(lean);
+  g.scale(swell * 0.86, swell * 0.86);
+
+  // A little forked tail behind
+  g.fillStyle = p.fin;
+  g.beginPath();
+  g.moveTo(-0.6, -4.2);
+  g.quadraticCurveTo(-3.4, -4.6, -6.6, -5 + sway);
+  g.quadraticCurveTo(-5, -3.2 + sway * 0.6, -5.8, -0.9 + sway);
+  g.quadraticCurveTo(-3, -1.4, -0.6, -2);
+  g.fill();
   // Fin along the back
   g.fillStyle = p.fin;
   g.beginPath();
@@ -154,9 +249,9 @@ export function grunion(g: Ctx, p: Pose): void {
   if (s === 'guard') {
     g.fillStyle = '#ff7a59';
     g.beginPath();
-    g.ellipse(6.6, -7.4, 2.7, 8, 0, 0, 7);
+    g.ellipse(6.6, -6.2, 2.9, 9.2, 0, 0, 7);
     g.fill();
-    line(g, '#fff3d6', 0.9, 6.6, -14, 6.6, -1);
+    line(g, '#fff3d6', 0.9, 6.6, -14, 6.6, 1.6);
     flap(3.4, -5, -0.1);
   } else if (s === 'tunnel' || s === 'slope') {
     spade(g, 3, -4.6, Math.sin(p.t * 0.5) * 0.7 + (s === 'slope' ? 0.5 : 0));

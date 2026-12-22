@@ -88,7 +88,7 @@ export class Game {
     const lock = this.pointer.target;
     const target = lock && (session.sim.crowd[lock.id] as Grunion | undefined);
     this.canvas.style.cursor = target ? 'pointer' : 'grab';
-    view.draw(session.sim, seconds, target);
+    view.draw(session.sim, seconds, session.part, target);
     this.hud.update(session, this.tool, this.sureTimer !== undefined);
     if (!this.still) this.hud.animate(this.tool, seconds * TICKS);
   }

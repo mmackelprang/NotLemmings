@@ -39,6 +39,11 @@ export class Session {
     return this.current;
   }
 
+  /** How much of the next tick has gone by, from 0 to 1. Lets the view draw movement between ticks. */
+  get part(): number {
+    return this.owed;
+  }
+
   get over(): boolean {
     return this.current.over;
   }
