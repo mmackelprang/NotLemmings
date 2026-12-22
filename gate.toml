@@ -1,0 +1,18 @@
+# What `gate` runs here. https://github.com/mmackelprang/agent-gate
+[gate]
+base = "origin/main"
+
+[changed]
+steps = [
+  { name = "type-check", run = "npm run typecheck" },
+  { name = "unit tests", run = "npm test" },
+]
+
+[full]
+steps = [
+  { name = "type-check", run = "npm run typecheck" },
+  { name = "lint", run = "npm run lint" },
+  { name = "format", run = "npm run format:check" },
+  { name = "unit tests", run = "npm test" },
+  { name = "build and browser tests", run = "npm run test:browser" },
+]
