@@ -1,6 +1,7 @@
 // Sky, sea and sand, drawn for this game.
-import { HEIGHT, type Level } from '../sim/index.ts';
+import type { Level } from '../sim/index.ts';
 import type { Ctx } from './characters.ts';
+import { bricks, coral, noise, sand } from './paint.ts';
 
 /** What makes one world look different from another. */
 export interface Look {
@@ -11,24 +12,36 @@ export interface Look {
   rim: string;
   /** Fills the land with its material. */
   paint: (g: Ctx, w: number) => void;
+  /** Something of its own standing on a hill, with its foot at (0, 0) and about 1 high. `i` varies it. */
+  skyline?: (g: Ctx, i: number) => void;
 }
 
-const MOONLIGHT_BEACH: Look = {
-  sky: ['#0b2545', '#2a7f95'],
-  hills: ['#1a5a73', '#17506a', '#123f58'],
-  rim: '#ffeec4',
-  paint: sand,
-};
+/** Indexed by `Level.world`. */
+const LOOKS: readonly [Look, Look, Look] = [
+  {
+    sky: ['#0b2545', '#2a7f95'],
+    hills: ['#1a5a73', '#17506a', '#123f58'],
+    rim: '#ffeec4',
+    paint: sand,
+  },
+  {
+    sky: ['#0a1f4d', '#6a5fc0'],
+    hills: ['#30408c', '#29357a', '#212a66'],
+    rim: '#ffc9bd',
+    paint: coral,
+    skyline: seaFans,
+  },
+  {
+    sky: ['#14213d', '#d9777f'],
+    hills: ['#4e3f6b', '#43355f', '#372b52'],
+    rim: '#fff3cf',
+    paint: bricks,
+    skyline: castles,
+  },
+];
 
-/** Coral Caves and Sandcastle Bay get their own looks in task 4.1. */
-export function lookOf(_world: Level['world']): Look {
-  return MOONLIGHT_BEACH;
-}
-
-/** A fixed scatter of numbers from 0 to 1, so nothing jumps about between frames. */
-export function noise(i: number): number {
-  const v = Math.sin(i * 127.1 + 11.7) * 43758.5;
-  return v - Math.floor(v);
+export function lookOf(world: Level['world']): Look {
+  return LOOKS[world];
 }
 
 /**
@@ -75,16 +88,75 @@ export function backdrop(
   sea(g, w, h * 0.5, h, mx, t);
   look.hills.forEach((color, k) => {
     const shift = drift * (0.12 + k * 0.14);
-    g.fillStyle = color;
+    const height = (x: number): number => {
+      const u = (x + shift) / (190 + k * 55) + k * 2.1;
+      return h * (0.66 + k * 0.09) - (Math.sin(u) + Math.sin(u * 2.3 + 1) * 0.4) * h * 0.05;
+    };
+    g.fillStyle = g.strokeStyle = color;
+    if (k < 2 && look.skyline) {
+      const gap = 250 + k * 90;
+      const size = Math.min(h * 0.24, 130) * (1 - k * 0.2);
+      for (let i = Math.floor(shift / gap) - 1; i * gap - shift < w + gap; i++) {
+        const x = (i + 0.3 + noise(i * 3 + k + 900) * 0.4) * gap - shift;
+        g.save();
+        // Set into the hill a little, so no gap shows on a slope.
+        g.translate(x, height(x) + size * 0.12);
+        g.scale(size, size);
+        look.skyline(g, Math.abs(i) + k);
+        g.restore();
+      }
+    }
     g.beginPath();
     g.moveTo(0, h);
-    for (let x = 0; x <= w + 12; x += 12) {
-      const u = (x + shift) / (190 + k * 55) + k * 2.1;
-      g.lineTo(x, h * (0.66 + k * 0.09) - (Math.sin(u) + Math.sin(u * 2.3 + 1) * 0.4) * h * 0.05);
-    }
+    for (let x = 0; x <= w + 12; x += 12) g.lineTo(x, height(x));
     g.lineTo(w + 12, h);
     g.fill();
   });
+}
+
+/** Sea fans and tubes, for the Coral Caves. */
+function seaFans(g: Ctx, i: number): void {
+  if (i % 2) {
+    for (const [x, y, r] of [
+      [-0.2, 0.62, 0.075],
+      [0, 0.95, 0.09],
+      [0.2, 0.74, 0.08],
+    ] as const) {
+      g.beginPath();
+      g.roundRect(x - r, -y, r * 2, y + 0.1, [r * 0.7, r * 0.7, 0, 0]);
+      g.fill();
+    }
+    return;
+  }
+  g.lineCap = 'round';
+  for (let k = -3; k <= 3; k++) {
+    const lean = k * 0.27;
+    g.lineWidth = 0.09 - Math.abs(k) * 0.009;
+    g.beginPath();
+    g.moveTo(0, 0.1);
+    g.quadraticCurveTo(lean * 0.2, -0.45, Math.sin(lean) * 0.8, -Math.cos(lean) * 0.95);
+    g.stroke();
+  }
+}
+
+/** Sandcastle towers with little flags, for Sandcastle Bay. */
+function castles(g: Ctx, i: number): void {
+  const tower = (x: number, half: number, high: number): void => {
+    g.fillRect(x - half, -high, half * 2, high + 0.1);
+    for (const k of [-1, 0, 1])
+      g.fillRect(x + k * half * 0.92 - half * 0.28, -high - 0.07, half * 0.56, 0.08);
+  };
+  const flip = i % 2 ? -1 : 1;
+  g.fillRect(-0.42, -0.34, 0.84, 0.44);
+  tower(-0.42 * flip, 0.13, 0.56);
+  tower(0.42 * flip, 0.12, 0.46);
+  tower(0.02, 0.17, 0.78);
+  g.fillRect(0.01, -1.12, 0.022, 0.3);
+  g.beginPath();
+  g.moveTo(0.03, -1.12);
+  g.lineTo(0.25, -1.05);
+  g.lineTo(0.03, -0.98);
+  g.fill();
 }
 
 export function moon(g: Ctx, mx: number, my: number, mr: number): void {
@@ -131,68 +203,5 @@ export function sea(g: Ctx, w: number, top: number, bottom: number, moonX: numbe
     g.moveTo(x - len, y);
     g.quadraticCurveTo(x, y - 2.5, x + len, y);
     g.stroke();
-  }
-}
-
-export function sand(g: Ctx, w: number): void {
-  g.fillStyle = '#e8b973';
-  g.fillRect(0, 0, w, HEIGHT);
-  ['#f0c988', '#dda55f', '#ebc07c', '#d2965a', '#e2ae6c'].forEach((color, i) => {
-    g.fillStyle = color;
-    g.beginPath();
-    g.moveTo(0, HEIGHT);
-    for (let x = 0; x <= w + 10; x += 10)
-      g.lineTo(x, 34 + i * 56 + Math.sin(x * 0.021 + i * 2) * 9 + Math.sin(x * 0.05 + i) * 3);
-    g.lineTo(w + 10, HEIGHT);
-    g.fill();
-  });
-  for (let i = 0; i < w * 0.8; i++) {
-    g.fillStyle = i % 3 ? '#b8763d66' : '#fff0ca88';
-    g.beginPath();
-    g.arc(noise(i) * w, noise(i + 900) * HEIGHT, 0.6 + noise(i + 7) * 0.9, 0, 7);
-    g.fill();
-  }
-  // Buried treasure: shells, starfish and pebbles
-  for (let i = 0; i < w / 17; i++) {
-    const x = noise(i + 300) * w,
-      y = 12 + noise(i + 500) * (HEIGHT - 20),
-      r = 4 + noise(i + 2) * 3;
-    g.save();
-    g.translate(x, y);
-    g.rotate(noise(i + 9) * 6);
-    if (i % 3 === 0) {
-      g.fillStyle = '#fff1e4';
-      g.beginPath();
-      g.moveTo(0, r);
-      g.arc(0, 0, r, 0.35, Math.PI - 0.35, true);
-      g.fill();
-      g.strokeStyle = '#d98f86';
-      g.lineWidth = 0.7;
-      for (let k = -2; k <= 2; k++) {
-        g.beginPath();
-        g.moveTo(0, r * 0.9);
-        g.lineTo(k * r * 0.4, -r * 0.8);
-        g.stroke();
-      }
-    } else if (i % 3 === 1) {
-      g.fillStyle = '#ff7f5c';
-      g.beginPath();
-      for (let k = 0; k < 10; k++)
-        g.lineTo(
-          Math.cos((k * Math.PI) / 5) * (k % 2 ? r * 0.45 : r * 1.15),
-          Math.sin((k * Math.PI) / 5) * (k % 2 ? r * 0.45 : r * 1.15),
-        );
-      g.fill();
-    } else {
-      g.fillStyle = '#9a8478';
-      g.beginPath();
-      g.ellipse(0, 0, r, r * 0.65, 0, 0, 7);
-      g.fill();
-      g.fillStyle = '#c4b2a4';
-      g.beginPath();
-      g.ellipse(-1, -1, r * 0.5, r * 0.25, 0, 0, 7);
-      g.fill();
-    }
-    g.restore();
   }
 }

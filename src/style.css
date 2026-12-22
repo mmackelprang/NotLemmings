@@ -233,9 +233,12 @@ dd {
   color: var(--ink);
 }
 
-.job.none canvas,
-.job.none span {
+.job.none canvas {
   opacity: 0.45;
+}
+
+.job.none span {
+  opacity: 0.8;
 }
 
 #tools svg {
@@ -282,7 +285,7 @@ dd {
 }
 
 /* Only for screen readers */
-#spoken {
+.spoken {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -547,8 +550,7 @@ h2 {
 }
 
 #worlds button {
-  display: grid;
-  grid-template-columns: 40px 1fr auto auto;
+  display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -565,8 +567,14 @@ h2 {
   }
 }
 
+#worlds button > span:not(.stars) {
+  flex: 1;
+}
+
 #worlds button > b {
   display: grid;
+  flex: none;
+  width: 40px;
   height: 40px;
   border-radius: 12px;
   background: var(--world);

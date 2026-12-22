@@ -48,13 +48,17 @@ export class Hud {
       const canvas = document.createElement('canvas');
       const name = document.createElement('span');
       const count = document.createElement('b');
+      const rest = document.createElement('small');
       button.type = 'button';
       button.className = 'job';
       button.dataset.job = tool;
       button.title = `${WORDS[tool].what} (${String(i + 1)})`;
       name.textContent = WORDS[tool].name;
       canvas.width = canvas.height = ICON;
-      button.append(canvas, name, count);
+      // For screen readers, so the button is called "Stairs 4 left. Lays twelve..."
+      rest.className = 'spoken';
+      rest.textContent = ` ${tool === 'free' ? 'guards' : 'left'}. ${WORDS[tool].what}`;
+      button.append(canvas, name, ' ', count, rest);
       button.addEventListener('click', () => {
         pick(tool);
       });
@@ -88,8 +92,6 @@ export class Hud {
       write(job.count, String(left));
       job.button.classList.toggle('none', left === 0);
       mark(job.button, 'aria-pressed', String(job.tool === tool));
-      const { name, what } = WORDS[job.tool];
-      mark(job.button, 'aria-label', `${name}, ${left} ${job.tool === 'free' ? 'guards' : 'left'}. ${what}`);
     }
 
     this.pause.classList.toggle('on', session.paused);

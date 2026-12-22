@@ -1,3 +1,4 @@
+import type { Sound } from '../audio/sound.ts';
 import { byId } from '../dom.ts';
 import { Session } from '../session/session.ts';
 import { TICKS, stars, type Grunion, type Level } from '../sim/index.ts';
@@ -37,6 +38,7 @@ export interface Options {
   relaxed: boolean;
   /** Play the worked solution instead of letting the player play. */
   show: boolean;
+  sound: Sound;
   /** Called with 1 to 3 stars as soon as a level is won. */
   won: (stars: number) => void;
 }
@@ -108,7 +110,9 @@ export class Game {
   frame(seconds: number): void {
     const { session, view } = this;
     session.advance(seconds);
-    view.react(session.takeEvents());
+    const events = session.takeEvents();
+    view.react(events);
+    this.options.sound.react(events);
     if (session.over) {
       // Counted at once, so leaving before the result is shown loses nothing.
       if (this.ended === 0) this.count();
@@ -279,6 +283,7 @@ export class Game {
       button.classList.toggle('main', button === first);
     }
     this.calm();
+    this.options.sound.fanfare(won);
     this.result.showModal();
     first?.focus();
   }
