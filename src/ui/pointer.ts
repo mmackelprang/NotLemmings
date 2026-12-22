@@ -12,7 +12,7 @@ export interface Lock {
 export interface Aiming {
   /** Who would take the chosen job at this point. */
   at(x: number, y: number): Lock | undefined;
-  tap(lock: Lock): void;
+  tap(lock: Lock, x: number, y: number): void;
   drag(dx: number): void;
 }
 
@@ -65,7 +65,7 @@ export class Pointer {
     on('pointerup', (e) => {
       const press = this.presses.get(e.pointerId);
       this.presses.delete(e.pointerId);
-      if (press?.lock) aiming.tap(press.lock);
+      if (press?.lock) aiming.tap(press.lock, e.offsetX, e.offsetY);
     });
     const forget = (e: PointerEvent): void => {
       this.presses.delete(e.pointerId);

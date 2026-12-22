@@ -2,6 +2,8 @@
 
 Status: draft for the build team, 22 December 2026. Read [HANDOFF.md](HANDOFF.md), [SPEC.md](SPEC.md) and [ARCHITECTURE.md](ARCHITECTURE.md) first.
 
+**Progress:** milestones 1 and 2 are built. Next is the checkpoint: Mark plays level 1 on his own device. Milestone 3 waits for that.
+
 Work runs in five milestones. Each ends with something Mark can open. Tasks in the same milestone can run in parallel unless a dependency is listed.
 
 ## Milestone 1: foundations

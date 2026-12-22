@@ -102,7 +102,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 | Aid | Behaviour |
 |---|---|
-| Undo | Goes back 5 seconds. After a failed level, "Rewind 10 seconds" is offered. |
+| Undo | Goes back 5 seconds. After a failed level, "Rewind 10 seconds" is offered. If the level is lost again, it offers 10 seconds more each time. |
 | Show me | Plays a worked solution. It earns no stars. |
 | Pause | Jobs can be given while paused |
 | Fast | Runs at 4 times speed |
@@ -113,7 +113,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 ## 5. Controls and screens
 
-**Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels.
+**Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels. A second tap in the same place within 0.4 seconds is ignored, so a double tap does not spend two jobs.
 
 **Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it.
 

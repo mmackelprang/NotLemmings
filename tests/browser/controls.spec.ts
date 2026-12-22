@@ -112,6 +112,7 @@ test('in a crowd, a tap takes the nearest', async ({ page }) => {
     const { x, y } = await find(page, id);
     await page.mouse.click(x + 2, y);
     expect(await page.evaluate((id) => window.grunionRun.session.sim.crowd[id].eager, id)).toBe(true);
+    await page.clock.runFor(450);
   }
 });
 
@@ -257,7 +258,7 @@ test('giving up asks first, and the level can then be rewound', async ({ page })
   await runUntil(page, () => window.grunionRun.session.over);
   await showResult(page);
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('So close!');
+  await expect(dialog).toContainText('Not this time!');
   await expect(dialog).toContainText('You need 5');
 
   // Escape must not leave a finished level with nothing to do, and the game's keys must not act behind it.
@@ -269,6 +270,69 @@ test('giving up asks first, and the level can then be rewound', async ({ page })
   await page.getByRole('button', { name: 'Rewind 10 seconds' }).click();
   await expect(dialog).toBeHidden();
   expect(await page.evaluate(() => window.grunionRun.session.over)).toBe(false);
+  // Space must pause now, not press Give up again.
+  await page.keyboard.press(' ');
+  expect(await page.evaluate(() => window.grunionRun.session.paused)).toBe(true);
+});
+
+test('running out of time does not become a trap', async ({ page }) => {
+  await open(page);
+  await page.locator('#fast').click();
+  for (const seconds of [10, 20]) {
+    await runUntil(page, () => window.grunionRun.session.over);
+    // Pausing during the last look must not leave the rewound game standing still.
+    await page.keyboard.press('p');
+    await showResult(page);
+    await page.getByRole('button', { name: `Rewind ${seconds} seconds` }).click();
+    expect(await tick(page)).toBe((180 - seconds) * 30);
+    expect(await page.evaluate(() => window.grunionRun.session.fast)).toBe(false);
+    expect(await page.evaluate(() => window.grunionRun.session.paused)).toBe(false);
+  }
+  // Twenty seconds is enough to dig through and get home.
+  await runUntil(page, () => {
+    const { session } = window.grunionRun;
+    const c = session.sim.crowd.find((c) => c.dir === 1 && c.x > 240 && c.state === 'walk');
+    return session.log.length > 0 || (c !== undefined && session.give(c.id, 'tunnel'));
+  });
+  await runUntil(page, () => window.grunionRun.session.over);
+  expect(await page.evaluate(() => window.grunionRun.session.sim.home)).toBeGreaterThanOrEqual(5);
+});
+
+test('a double tap spends one job, and a later tap another', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    window.grunionRun.session.changePace(99);
+  });
+  await runUntil(
+    page,
+    () => window.grunionRun.session.sim.crowd.filter((c) => c.state === 'walk').length >= 4,
+  );
+  await page.keyboard.press('p');
+  const { x, y } = await find(page, 1);
+  await page.mouse.click(x, y);
+  await page.clock.runFor(150);
+  await page.mouse.click(x, y);
+  const left = () => page.evaluate(() => window.grunionRun.session.sim.left.tunnel);
+  expect(await left()).toBe(4);
+  await expect(page.locator('#tip')).toBeHidden();
+  await page.clock.runFor(400);
+  await page.mouse.click(x, y);
+  expect(await left()).toBe(3);
+});
+
+test('turning the phone and back keeps the place', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await open(page);
+  await page.keyboard.press('ArrowLeft');
+  const left = () => page.evaluate(() => window.grunionRun.view.camera.left);
+  const before = await left();
+  await page.setViewportSize({ width: 760, height: 360 });
+  await page.clock.runFor(100);
+  expect(await left()).not.toBeCloseTo(before, 0);
+  await page.keyboard.press('ArrowRight');
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.clock.runFor(100);
+  expect(await left()).toBeCloseTo(before, 5);
 });
 
 test('the tip can be put away', async ({ page }) => {

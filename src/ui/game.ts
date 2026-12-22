@@ -9,6 +9,9 @@ import { Pointer, type Lock } from './pointer.ts';
 
 const UNDO_SECONDS = 5;
 const REWIND_SECONDS = 10;
+/** A second tap this soon, in milliseconds, and this near, in pixels, belongs to the first. */
+const DOUBLE_TAP_TIME = 400;
+const DOUBLE_TAP_REACH = 34;
 const PACE_STEP = 10;
 const KEY_PAN = 40;
 /** How long "Sure?" waits for a second tap, in milliseconds. */
@@ -30,6 +33,9 @@ export class Game {
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private tool: Tool | undefined;
   private sureTimer: number | undefined;
+  /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
+  private rewinds = 0;
+  private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
   /** Seconds since the level ended. */
   private ended = 0;
   /** Stops every listener at once. */
@@ -49,8 +55,10 @@ export class Game {
     this.tip.textContent = level.tip;
     this.pointer = new Pointer(this.canvas, this.stop.signal, {
       at: (x, y) => this.aimAt(x, y),
-      tap: ({ id, tool }) => {
-        this.session.give(id, tool);
+      tap: ({ id, tool }, x, y) => {
+        if (!this.session.give(id, tool)) return;
+        this.lastTap = { tool, x, y, at: performance.now() };
+        this.tip.hidden = true;
       },
       drag: (dx) => {
         this.view.camera.pan(-dx / this.view.camera.scale);
@@ -86,8 +94,14 @@ export class Game {
   }
 
   private aimAt(x: number, y: number): Lock | undefined {
-    const { tool } = this;
+    const { tool, lastTap: last } = this;
     if (!tool || this.session.over) return undefined;
+    if (
+      last?.tool === tool &&
+      performance.now() - last.at < DOUBLE_TAP_TIME &&
+      Math.hypot(x - last.x, y - last.y) < DOUBLE_TAP_REACH
+    )
+      return undefined;
     const found = aim(this.session.sim, this.view.camera, tool, x, y);
     return found && { id: found.id, tool };
   }
@@ -97,7 +111,15 @@ export class Game {
     this.afterJump();
   }
 
+  private rewind(): void {
+    this.rewinds++;
+    this.session.fast = false;
+    this.session.paused = false;
+    this.undo(REWIND_SECONDS * this.rewinds);
+  }
+
   private restart(): void {
+    this.rewinds = 0;
     this.session = new Session(this.level);
     this.view.showStart();
     this.tip.hidden = false;
@@ -109,7 +131,12 @@ export class Game {
     this.pointer.cancel();
     this.view.settle();
     this.calm();
+    this.lastTap = undefined;
+    this.ended = 0;
+    if (!this.result.open) return;
     this.result.close();
+    // Closing hands the focus back to Give up, where Space would press it.
+    byId('pause', HTMLButtonElement).focus();
   }
 
   private giveUp(): void {
@@ -135,12 +162,13 @@ export class Game {
     const { count, goal } = this.level;
     const won = home >= goal;
     byId('verdict', HTMLHeadingElement).textContent =
-      home === count ? 'Every single one!' : won ? 'Splash!' : 'So close!';
+      home === count ? 'Every single one!' : won ? 'Splash!' : home > 0 ? 'So close!' : 'Not this time!';
     byId('score', HTMLParagraphElement).textContent = won
       ? `${home} of ${count} are safe in the tide pool.`
-      : `${home} made it to the pool. You need ${goal}.`;
+      : `${home === 0 ? 'Nobody' : home} made it to the pool. You need ${goal}.`;
     const rewind = byId('rewind', HTMLButtonElement);
     rewind.hidden = won;
+    rewind.textContent = `Rewind ${REWIND_SECONDS * (this.rewinds + 1)} seconds`;
     this.calm();
     this.result.showModal();
     (won ? byId('again', HTMLButtonElement) : rewind).focus();
@@ -168,7 +196,7 @@ export class Game {
         this.giveUp();
       },
       rewind: () => {
-        this.undo(REWIND_SECONDS);
+        this.rewind();
       },
       again: () => {
         this.restart();

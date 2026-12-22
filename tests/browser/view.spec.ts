@@ -138,10 +138,14 @@ test('turning the phone never shows an empty beach', async ({ page }) => {
     // Watches after the game's own observer has run, which is the last moment before the screen shows it.
     new ResizeObserver(() => seen.push(g.getImageData(5, 5, 1, 1).data[3])).observe(canvas);
   });
-  for (const width of [500, 600, 700]) await page.setViewportSize({ width, height: 600 });
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { seen: number[] }).seen.length))
-    .toBeGreaterThan(2);
+  const count = () => page.evaluate(() => (window as unknown as { seen: number[] }).seen.length);
+  await expect.poll(count).toBe(1);
+  // One at a time, because quick changes can share a frame.
+  for (const width of [500, 600, 700]) {
+    const before = await count();
+    await page.setViewportSize({ width, height: 600 });
+    await expect.poll(count).toBeGreaterThan(before);
+  }
   expect(
     await page.evaluate(() => (window as unknown as { seen: number[] }).seen.every((a) => a === 255)),
   ).toBe(true);

@@ -12,6 +12,8 @@ export class Camera {
   width = 0;
   height = 0;
   private readonly world: number;
+  /** The unit the player wants in the middle. Kept through a turn of the phone, even while it cannot be. */
+  private middle = 0;
 
   constructor(worldWidth: number) {
     this.world = worldWidth;
@@ -29,24 +31,29 @@ export class Camera {
 
   /** Fits the whole level if it can. On a small screen it zooms in, and the player drags. */
   resize(width: number, height: number): void {
-    const middle = this.left + this.seen / 2;
-    const first = this.width === 0;
     this.width = width;
     this.height = height;
     const tall = height / HEIGHT;
     this.scale = Math.max(Math.min(width / this.world, tall), Math.min(tall, SMALLEST));
-    this.lookAt(first ? 0 : middle);
+    this.settle();
   }
 
   lookAt(x: number): void {
-    this.left = x - this.seen / 2;
-    this.pan(0);
+    this.middle = x;
+    this.settle();
   }
 
   /** Moves by some units, stopping at the ends of the level. */
   pan(by: number): void {
+    // With the whole level in view there is nowhere to go, so a drag must not change the place.
+    if (this.world <= this.seen) return;
+    this.lookAt(this.left + this.seen / 2 + by);
+    this.middle = this.left + this.seen / 2;
+  }
+
+  private settle(): void {
     const spare = this.world - this.seen;
-    this.left = spare <= 0 ? spare / 2 : Math.max(0, Math.min(spare, this.left + by));
+    this.left = spare <= 0 ? spare / 2 : Math.max(0, Math.min(spare, this.middle - this.seen / 2));
   }
 
   /** The place in the level under a point on the page. */
