@@ -63,7 +63,10 @@ export class Hud {
       return { tool, button, icon, count };
     });
     byId('jobs', HTMLDivElement).replaceChildren(...this.buttons.map(({ button }) => button));
-    for (const job of this.buttons) this.paint(job, 8);
+    for (const job of this.buttons) {
+      job.button.disabled = session.show;
+      this.paint(job, 8);
+    }
   }
 
   get tools(): Tool[] {

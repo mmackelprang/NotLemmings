@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { LEVELS } from '../../src/levels/index.ts';
 import { Session } from '../../src/session/session.ts';
-import { TICKS, type Job, type Level, type SimState } from '../../src/sim/index.ts';
+import { TICKS, type Job, type Level, type SimState, stars } from '../../src/sim/index.ts';
 
 const FRAME = 1 / 60;
 
@@ -142,7 +142,7 @@ describe('undo', () => {
   });
 
   test('keeps the game free of a time limit', () => {
-    const session = new Session(LEVELS[0], true);
+    const session = new Session(LEVELS[0], { relaxed: true });
     play(session, (sim) => sim.tick === 300);
     session.undo(5);
     expect(session.sim.relaxed).toBe(true);
@@ -222,4 +222,29 @@ test('events are handed over once', () => {
   const session = solving(100);
   expect(session.takeEvents().map((e) => e.kind)).toContain('spawn');
   expect(session.takeEvents()).toEqual([]);
+});
+
+describe('show me', () => {
+  test.each(LEVELS.map((level) => [level.name, level] as const))('plays %s to its end', (_, level) => {
+    const session = new Session(level, { relaxed: true, show: true });
+    session.fast = true;
+    const most = (level.seconds * TICKS) / 4;
+    for (let i = 0; i < most && !session.over; i++) session.advance(1 / TICKS);
+    expect(session.over).toBe(true);
+    expect(stars(level, session.sim.home)).toBe(3);
+    // It does not stand about once everyone who can get home has.
+    expect(session.sim.tick).toBeLessThan(110 * TICKS);
+  });
+
+  test('takes no orders', () => {
+    const session = new Session(LEVELS[0], { show: true });
+    play(session, (sim) => sim.crowd.at(0)?.state === 'walk');
+    expect(session.give(0, 'tunnel')).toBe(false);
+    session.changePace(10);
+    session.giveUp();
+    const { tick } = session.sim;
+    session.undo(5);
+    expect(session.sim.tick).toBe(tick);
+    expect(session.log).toEqual([]);
+  });
 });

@@ -9,8 +9,25 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main>
+    <main id="start" hidden>
+      <header>
+        <canvas id="poster" aria-hidden="true"></canvas>
+        <div>
+          <h1>Grunion Run</h1>
+          <p>Little fish, big moon, long walk. Help them back to the water.</p>
+          <button id="play" class="main" type="button">Play</button>
+        </div>
+      </header>
+      <div id="worlds"></div>
+      <fieldset id="settings">
+        <legend>Settings</legend>
+        <label><input id="relaxed" type="checkbox" /> No time limit</label>
+      </fieldset>
+      <p id="build"></p>
+    </main>
+    <main id="game" hidden>
       <header id="top">
+        <button id="levels" type="button">Levels</button>
         <h1 id="title"></h1>
         <dl>
           <div id="safe">
@@ -30,6 +47,8 @@
             <dd id="time"></dd>
           </div>
         </dl>
+        <button id="show-me" type="button">Show me</button>
+        <button id="let-me-try" type="button">Let me try</button>
       </header>
       <div id="sky">
         <canvas
@@ -38,7 +57,6 @@
           aria-label="The beach. Choose a job below, then tap a Grunion."
         ></canvas>
         <button id="tip" type="button"></button>
-        <p id="build"></p>
       </div>
       <div id="dock">
         <div id="jobs" role="group" aria-label="Jobs"></div>
@@ -71,11 +89,16 @@
       </div>
       <p id="spoken" role="status"></p>
       <dialog id="result" aria-labelledby="verdict" aria-describedby="score">
+        <div id="won"></div>
         <h2 id="verdict"></h2>
         <p id="score"></p>
-        <div>
-          <button id="rewind" class="main" type="button">Rewind 10 seconds</button>
-          <button id="again" class="main" type="button">Play again</button>
+        <div id="choices">
+          <button id="next" type="button">Next level</button>
+          <button id="rewind" type="button"></button>
+          <button id="try-it" type="button">Try it</button>
+          <button id="again" type="button">Play again</button>
+          <button id="show-again" type="button">Show me</button>
+          <button id="all-levels" type="button">All levels</button>
         </div>
       </dialog>
     </main>

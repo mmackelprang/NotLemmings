@@ -1,4 +1,5 @@
 import {
+  Planner,
   Sim,
   TICKS,
   type Command,
@@ -18,10 +19,14 @@ const LONGEST_FRAME = 0.1;
  *
  * Controls call the methods. Drawing reads `sim`, which undo replaces, so ask for it every
  * frame and do not keep it, or any Grunion from it, for later.
+ *
+ * With `show`, the level's worked solution plays itself and the player's jobs, pace and undo do nothing.
  */
 export class Session {
   readonly level: Level;
   readonly relaxed: boolean;
+  readonly show: boolean;
+  private readonly planner: Planner;
   paused = false;
   fast = false;
   private current: Sim;
@@ -29,10 +34,12 @@ export class Session {
   /** Part of a tick not played yet. */
   private owed = 0;
 
-  constructor(level: Level, relaxed = false) {
+  constructor(level: Level, { relaxed = false, show = false } = {}) {
     this.level = level;
-    this.relaxed = relaxed;
-    this.current = new Sim(level, relaxed);
+    this.relaxed = relaxed && !show;
+    this.show = show;
+    this.planner = new Planner(level.plan);
+    this.current = new Sim(level, this.relaxed);
   }
 
   get sim(): SimState {
@@ -45,7 +52,23 @@ export class Session {
   }
 
   get over(): boolean {
-    return this.current.over;
+    return this.ended();
+  }
+
+  private ended(): boolean {
+    return this.current.over || this.shown;
+  }
+
+  /** The worked solution is done, and everyone who can get home has. A guard may still be standing. */
+  private get shown(): boolean {
+    const { sim } = this;
+    return (
+      this.show &&
+      this.planner.finished &&
+      sim.spawned === this.level.count &&
+      sim.home >= this.level.goal &&
+      sim.out === sim.crowd.filter((c) => c.state === 'guard').length
+    );
   }
 
   /** What the player did, in order. */
@@ -57,8 +80,10 @@ export class Session {
   advance(seconds: number): void {
     if (this.paused || this.over) return;
     this.owed += Math.min(seconds, LONGEST_FRAME) * TICKS * (this.fast ? FAST : 1);
-    while (this.owed >= 1 && !this.current.over) {
+    while (this.owed >= 1 && !this.ended()) {
       this.owed--;
+      const next = this.show ? this.planner.next(this.current) : undefined;
+      if (next) this.run(next);
       this.current.step();
     }
   }
@@ -66,7 +91,7 @@ export class Session {
   /** Works while paused too. Says whether the job was taken. */
   give(id: number, job: Job | 'free'): boolean {
     const c = this.current.crowd[id] as Grunion | undefined;
-    if (this.over || !c || !this.current.can(c, job)) return false;
+    if (this.over || this.show || !c || !this.current.can(c, job)) return false;
     this.run({ t: this.current.tick, do: 'job', id, job });
     return true;
   }
@@ -74,20 +99,21 @@ export class Session {
   changePace(by: number): void {
     const before = this.current.pace;
     const command: Command = { t: this.current.tick, do: 'pace', value: before + by };
-    if (this.over) return;
+    if (this.over || this.show) return;
     this.current.run(command);
     if (this.current.pace !== before) this.commands.push(command);
   }
 
   /** Everyone sneezes. Starts the clock again if it was paused. */
   giveUp(): void {
-    if (this.over || this.current.waking) return;
+    if (this.over || this.show || this.current.waking) return;
     this.paused = false;
     this.run({ t: this.current.tick, do: 'wake' });
   }
 
   /** Goes back in time by playing the level again up to that moment. */
   undo(seconds: number): void {
+    if (this.show) return;
     const to = Math.max(0, this.current.tick - Math.round(seconds * TICKS));
     this.commands = this.commands.filter((c) => c.t < to);
     const sim = new Sim(this.level, this.relaxed);

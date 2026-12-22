@@ -75,7 +75,7 @@ main {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2px 20px;
+  gap: 4px 16px;
   padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px
     max(14px, env(safe-area-inset-left));
   background: var(--ink);
@@ -84,6 +84,32 @@ main {
 h1 {
   font-size: 18px;
   font-weight: 800;
+}
+
+#top button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: var(--plum);
+}
+
+#top h1 {
+  margin-right: auto;
+}
+
+#game.show #let-me-try {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+#game:not(.show) #let-me-try,
+#game.show #show-me {
+  display: none;
+}
+
+/* While "Show me" plays, only Pause and Fast do anything. */
+#game.show :is(#paces, #undo, #give-up) {
+  visibility: hidden;
 }
 
 #top dl,
@@ -143,17 +169,6 @@ dd {
   background: var(--cream);
   color: var(--ink);
   transform: translateX(-50%);
-}
-
-#build {
-  position: absolute;
-  bottom: 4px;
-  left: max(8px, env(safe-area-inset-left));
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: #0a203699;
-  font-size: 11px;
-  pointer-events: none;
 }
 
 /* Jobs and tools */
@@ -302,16 +317,30 @@ h2 {
   font-size: 18px;
 }
 
-#result div {
+#choices {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
 
-.main {
+#choices button {
   min-height: 48px;
-  padding: 10px 24px;
+  padding: 10px 20px;
+  border-radius: 18px;
+  background: #0a20361f;
+}
+
+#won svg {
+  width: 62px;
+}
+
+#won .stars svg {
+  stroke: #8a5a00;
+}
+
+#start .main,
+#choices .main {
   border-radius: 18px;
   background: var(--coral);
   color: #2a1030;
@@ -333,9 +362,28 @@ h2 {
     gap: 14px;
   }
 
-  h1 {
-    width: 100%;
+  #top h1 {
+    flex: 1;
+    order: -1;
     font-size: 16px;
+  }
+
+  #levels {
+    order: -2;
+  }
+
+  #top :is(#show-me, #let-me-try) {
+    order: -1;
+  }
+
+  #top button {
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+
+  #top dl {
+    justify-content: space-around;
+    width: 100%;
   }
 
   #dock {
@@ -372,8 +420,28 @@ h2 {
     padding-block: 2px;
   }
 
-  h1 {
-    width: auto;
+  #top {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  #top h1 {
+    overflow: hidden;
+    min-width: 0;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #top button {
+    flex: none;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+
+  #top dl {
+    flex: none;
+    gap: 12px;
   }
 
   #dock {
@@ -405,5 +473,206 @@ h2 {
 
   #tip {
     font-size: 14px;
+  }
+}
+
+/* The start screen */
+
+#start {
+  display: block;
+  overflow: hidden auto;
+}
+
+#start header {
+  position: relative;
+  display: grid;
+  min-height: min(62vh, 520px);
+  place-items: start center;
+}
+
+#poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#start header div {
+  position: relative;
+  padding: max(20px, env(safe-area-inset-top)) 20px 0;
+  text-align: center;
+}
+
+#start h1 {
+  width: auto;
+  font-size: clamp(38px, 9vw, 68px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+#start header p {
+  margin: 6px 0 16px;
+  font-size: 17px;
+  text-shadow: 0 1px 4px var(--ink);
+}
+
+#play {
+  min-height: 60px;
+  padding-inline: 44px;
+  font-size: 25px;
+}
+
+#worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 22px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 22px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+}
+
+#worlds h2 {
+  margin-bottom: 10px;
+  font-size: 21px;
+}
+
+#worlds ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#worlds button {
+  display: grid;
+  grid-template-columns: 40px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 18px;
+  background: var(--plum);
+  text-align: left;
+}
+
+@media (hover: hover) {
+  #worlds button:hover {
+    background: #28628f;
+  }
+}
+
+#worlds button > b {
+  display: grid;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--world);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+  place-items: center;
+}
+
+#worlds i {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.world-0 {
+  --world: #f0c988;
+}
+
+.world-1 {
+  --world: #ff9d9d;
+}
+
+.world-2 {
+  --world: #d9b8ff;
+}
+
+.stars {
+  display: inline-flex;
+}
+
+.stars svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.stars .on {
+  fill: var(--sun);
+  stroke: var(--sun);
+}
+
+#settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 1120px;
+  margin: 18px auto 0;
+  padding: 0 16px;
+  border: 0;
+}
+
+#settings legend {
+  margin: 0 auto 8px;
+  font-size: 16px;
+}
+
+#settings label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 14px;
+  border-radius: 16px;
+  background: var(--plum);
+  cursor: pointer;
+}
+
+#settings input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--sun);
+}
+
+#build {
+  padding: 20px 16px max(20px, env(safe-area-inset-bottom));
+  font-size: 12px;
+  text-align: center;
+}
+
+/* A small phone on its side: just room for six jobs */
+@media (max-height: 480px) and (max-width: 740px) {
+  #dock {
+    gap: 4px;
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+  }
+
+  #jobs,
+  #tools {
+    gap: 4px;
+  }
+
+  #dock #tools > button {
+    min-width: 44px;
+    padding-inline: 1px;
+    font-size: 12px;
+  }
+
+  #dock .job {
+    padding-inline: 1px;
   }
 }

@@ -108,6 +108,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 | Fast | Runs at 4 times speed |
 | No time limit | A setting on the first screen |
 | Let go | Guards can be released |
+| Guard hint | When only guards are left, a tip says to let them go, or to tap Finish once the goal is met |
 | Tunnel early | A spade can be handed over before the wall is reached |
 | Open levels | Every level can be played from the start; the next unfinished one is marked |
 
@@ -115,7 +116,9 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels. A second tap in the same place within 0.4 seconds is ignored, so a double tap does not spend two jobs.
 
-**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it.
+**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. A player who moves it takes charge, until the next one reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
+
+**Going back:** the address says which level is open, so the browser's Back button leaves a level for the start screen, and a reload stays on the level.
 
 **Keyboard:** 1 to 9 choose jobs, Space or P pauses, F is fast, Z is undo, arrows move the view.
 

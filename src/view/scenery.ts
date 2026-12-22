@@ -70,6 +70,24 @@ export function backdrop(
   const mr = Math.min(w, h) * 0.085;
   // High enough to stay whole on a short, wide phone.
   const my = Math.max(mr + 6, h * 0.2 - Math.sin(late * Math.PI) * h * 0.09 + 14);
+  moon(g, mx, my, mr);
+
+  sea(g, w, h * 0.5, h, mx, t);
+  look.hills.forEach((color, k) => {
+    const shift = drift * (0.12 + k * 0.14);
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, h);
+    for (let x = 0; x <= w + 12; x += 12) {
+      const u = (x + shift) / (190 + k * 55) + k * 2.1;
+      g.lineTo(x, h * (0.66 + k * 0.09) - (Math.sin(u) + Math.sin(u * 2.3 + 1) * 0.4) * h * 0.05);
+    }
+    g.lineTo(w + 12, h);
+    g.fill();
+  });
+}
+
+export function moon(g: Ctx, mx: number, my: number, mr: number): void {
   const halo = g.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 3.2);
   halo.addColorStop(0, '#fff3c455');
   halo.addColorStop(1, '#fff3c400');
@@ -89,24 +107,10 @@ export function backdrop(
     g.arc(mx + x * mr, my + y * mr, r * mr, 0, Math.PI * 2);
     g.fill();
   }
-
-  sea(g, w, h * 0.5, h, mx, t);
-  look.hills.forEach((color, k) => {
-    const shift = drift * (0.12 + k * 0.14);
-    g.fillStyle = color;
-    g.beginPath();
-    g.moveTo(0, h);
-    for (let x = 0; x <= w + 12; x += 12) {
-      const u = (x + shift) / (190 + k * 55) + k * 2.1;
-      g.lineTo(x, h * (0.66 + k * 0.09) - (Math.sin(u) + Math.sin(u * 2.3 + 1) * 0.4) * h * 0.05);
-    }
-    g.lineTo(w + 12, h);
-    g.fill();
-  });
 }
 
 /** The sea at night, with the moon's path across it. */
-function sea(g: Ctx, w: number, top: number, bottom: number, moonX: number, t: number): void {
+export function sea(g: Ctx, w: number, top: number, bottom: number, moonX: number, t: number): void {
   const deep = g.createLinearGradient(0, top, 0, bottom);
   deep.addColorStop(0, '#2f9fb0');
   deep.addColorStop(1, '#0f4666');
@@ -130,7 +134,7 @@ function sea(g: Ctx, w: number, top: number, bottom: number, moonX: number, t: n
   }
 }
 
-function sand(g: Ctx, w: number): void {
+export function sand(g: Ctx, w: number): void {
   g.fillStyle = '#e8b973';
   g.fillRect(0, 0, w, HEIGHT);
   ['#f0c988', '#dda55f', '#ebc07c', '#d2965a', '#e2ae6c'].forEach((color, i) => {

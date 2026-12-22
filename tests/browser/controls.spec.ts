@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Opens the game with the clock in the test's hands. */
 async function open(page: Page): Promise<void> {
   await page.clock.install({ time: 0 });
-  await page.goto('/');
+  await page.goto('/#1');
   await page.waitForFunction(() => 'grunionRun' in window);
   // Later than any page could take to open. The game does not try to catch up.
   await page.clock.pauseAt(60_000);

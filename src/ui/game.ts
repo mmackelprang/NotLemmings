@@ -1,11 +1,13 @@
 import { byId } from '../dom.ts';
 import { Session } from '../session/session.ts';
-import { TICKS, type Grunion, type Level } from '../sim/index.ts';
+import { TICKS, stars, type Grunion, type Level } from '../sim/index.ts';
+import { Follow } from '../view/follow.ts';
 import { View } from '../view/view.ts';
 import { aim } from './aim.ts';
 import { Hud } from './hud.ts';
 import type { Tool } from './jobs.ts';
 import { Pointer, type Lock } from './pointer.ts';
+import { starRow } from './star-row.ts';
 
 const UNDO_SECONDS = 5;
 const REWIND_SECONDS = 10;
@@ -20,11 +22,32 @@ const SURE_TIME = 2500;
 /** Seconds between the last Grunion leaving and the result, long enough to see what happened. */
 const LAST_LOOK = 1.2;
 
+/** In "Show me", the Grunion that has just been given a job is ringed for this many ticks. */
+const POINT_OUT = 36;
+
+const WATCH = 'Watch how it can be done. There are other ways too!';
+const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
+const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
+
+export interface Options {
+  title: string;
+  /** Nothing comes after this level. */
+  last: boolean;
+  /** No time limit. */
+  relaxed: boolean;
+  /** Play the worked solution instead of letting the player play. */
+  show: boolean;
+  /** Called with 1 to 3 stars as soon as a level is won. */
+  won: (stars: number) => void;
+}
+
 /** One level on the screen, from the first arrival to the result. */
 export class Game {
   session: Session;
   readonly view: View;
   private readonly level: Level;
+  private readonly options: Options;
+  private readonly follow = new Follow();
   private readonly canvas = byId('beach', HTMLCanvasElement);
   private readonly result = byId('result', HTMLDialogElement);
   private readonly tip = byId('tip', HTMLButtonElement);
@@ -36,6 +59,8 @@ export class Game {
   /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
   private rewinds = 0;
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
+  /** The hint about a guard left standing has been given. */
+  private hinted = false;
   /** Seconds since the level ended. */
   private ended = 0;
   /** Stops every listener at once. */
@@ -44,15 +69,17 @@ export class Game {
     this.view.resize();
   });
 
-  constructor(level: Level, title: string) {
+  constructor(level: Level, options: Options) {
     this.level = level;
-    this.session = new Session(level);
+    this.options = options;
+    this.session = new Session(level, options);
     this.view = new View(this.canvas, level, this.still);
-    this.hud = new Hud(this.session, title, (tool) => {
+    this.hud = new Hud(this.session, options.title, (tool) => {
       this.tool = tool;
     });
     this.tool = this.hud.tools[0];
-    this.tip.textContent = level.tip;
+    this.say(options.show ? WATCH : level.tip);
+    byId('game', HTMLElement).classList.toggle('show', options.show);
     this.pointer = new Pointer(this.canvas, this.stop.signal, {
       at: (x, y) => this.aimAt(x, y),
       tap: ({ id, tool }, x, y) => {
@@ -61,7 +88,7 @@ export class Game {
         this.tip.hidden = true;
       },
       drag: (dx) => {
-        this.view.camera.pan(-dx / this.view.camera.scale);
+        this.pan(-dx / this.view.camera.scale);
       },
     });
     this.sizes.observe(this.canvas);
@@ -82,20 +109,67 @@ export class Game {
     const { session, view } = this;
     session.advance(seconds);
     view.react(session.takeEvents());
-    this.ended = session.over ? this.ended + seconds : 0;
+    if (session.over) {
+      // Counted at once, so leaving before the result is shown loses nothing.
+      if (this.ended === 0) this.count();
+      this.ended += seconds;
+    } else this.ended = 0;
     if (this.ended >= LAST_LOOK && !this.result.open) this.finish();
+    this.hint();
 
-    const lock = this.pointer.target;
+    if (session.show) this.pointOut();
+    const lock = session.show ? this.shown : this.pointer.target;
     const target = lock && (session.sim.crowd[lock.id] as Grunion | undefined);
+    // Holding still under a finger, and while paused, makes the fish easier to tap.
+    if (!session.paused && !this.pointer.busy && (!this.still || session.show))
+      this.follow.update(view.camera, session.sim, seconds);
     this.canvas.style.cursor = target ? 'pointer' : 'grab';
     view.draw(session.sim, seconds, session.part, target);
     this.hud.update(session, this.tool, this.sureTimer !== undefined);
     if (!this.still) this.hud.animate(this.tool, seconds * TICKS);
   }
 
+  private say(text: string): void {
+    this.tip.textContent = text;
+    this.tip.hidden = false;
+  }
+
+  /** The player moves the view by some units. */
+  private pan(by: number): void {
+    this.follow.letGo();
+    this.view.camera.pan(by);
+  }
+
+  /** In "Show me", who has just been given a job. */
+  private get shown(): Lock | undefined {
+    const last = this.session.log.at(-1);
+    if (last?.do !== 'job' || this.session.sim.tick - last.t > POINT_OUT) return undefined;
+    return { id: last.id, tool: last.job };
+  }
+
+  /** In "Show me", chooses each job as it is given. */
+  private pointOut(): void {
+    this.tool = this.shown?.tool ?? this.tool;
+  }
+
+  /** A guard left alone keeps the level going until the time runs out, which is a long wait. */
+  private hint(): void {
+    const { session, level } = this;
+    const { sim } = session;
+    if (this.hinted || session.show || session.over || sim.spawned < level.count || sim.out === 0) return;
+    if (sim.crowd.filter((c) => c.state === 'guard').length < sim.out) return;
+    this.hinted = true;
+    this.say(sim.home >= level.goal ? ONLY_GUARDS_WON : ONLY_GUARDS);
+  }
+
+  private count(): void {
+    const earned = stars(this.level, this.session.sim.home);
+    if (earned > 0 && !this.session.show) this.options.won(earned);
+  }
+
   private aimAt(x: number, y: number): Lock | undefined {
     const { tool, lastTap: last } = this;
-    if (!tool || this.session.over) return undefined;
+    if (!tool || this.session.over || this.session.show) return undefined;
     if (
       last?.tool === tool &&
       performance.now() - last.at < DOUBLE_TAP_TIME &&
@@ -120,9 +194,9 @@ export class Game {
 
   private restart(): void {
     this.rewinds = 0;
-    this.session = new Session(this.level);
+    this.session = new Session(this.level, this.options);
     this.view.showStart();
-    this.tip.hidden = false;
+    this.say(this.level.tip);
     this.afterJump();
   }
 
@@ -130,6 +204,8 @@ export class Game {
   private afterJump(): void {
     this.pointer.cancel();
     this.view.settle();
+    this.follow.reset();
+    this.hinted = false;
     this.calm();
     this.lastTap = undefined;
     this.ended = 0;
@@ -141,6 +217,7 @@ export class Game {
 
   private giveUp(): void {
     const { sim } = this.session;
+    if (this.session.show) return;
     if (sim.home < this.level.goal && this.sureTimer === undefined) {
       this.sureTimer = window.setTimeout(() => {
         this.sureTimer = undefined;
@@ -160,18 +237,50 @@ export class Game {
   private finish(): void {
     const { home } = this.session.sim;
     const { count, goal } = this.level;
-    const won = home >= goal;
-    byId('verdict', HTMLHeadingElement).textContent =
-      home === count ? 'Every single one!' : won ? 'Splash!' : home > 0 ? 'So close!' : 'Not this time!';
-    byId('score', HTMLParagraphElement).textContent = won
-      ? `${home} of ${count} are safe in the tide pool.`
-      : `${home === 0 ? 'Nobody' : home} made it to the pool. You need ${goal}.`;
-    const rewind = byId('rewind', HTMLButtonElement);
-    rewind.hidden = won;
-    rewind.textContent = `Rewind ${REWIND_SECONDS * (this.rewinds + 1)} seconds`;
+    const { show, last } = this.options;
+    const earned = stars(this.level, home);
+    const won = earned > 0;
+    byId('verdict', HTMLHeadingElement).textContent = show
+      ? 'Your turn!'
+      : home === count
+        ? 'Every single one!'
+        : earned === 3
+          ? 'As good as it gets!'
+          : won
+            ? 'Splash!'
+            : home > 0
+              ? 'So close!'
+              : 'Not this time!';
+    byId('score', HTMLParagraphElement).textContent = show
+      ? `That way saved ${home} of ${count}. Can you find a different one?`
+      : won
+        ? `${home} of ${count} are safe in the tide pool.`
+        : `${home === 0 ? 'Nobody' : home} made it to the pool. You need ${goal}.`;
+    const row = byId('won', HTMLDivElement);
+    row.hidden = show;
+    row.replaceChildren(starRow(earned));
+
+    // The first button shown is the one most likely wanted, so it stands out and takes the focus.
+    const choices: [id: string, wanted: boolean][] = [
+      ['next', won && !last && !show],
+      ['rewind', !won && !show],
+      ['try-it', show],
+      ['again', !show],
+      ['show-again', true],
+      ['all-levels', true],
+    ];
+    byId('rewind', HTMLButtonElement).textContent = `Rewind ${REWIND_SECONDS * (this.rewinds + 1)} seconds`;
+    byId('show-again', HTMLButtonElement).textContent = show ? 'Show me again' : 'Show me';
+    let first: HTMLButtonElement | undefined;
+    for (const [id, wanted] of choices) {
+      const button = byId(id, HTMLButtonElement);
+      button.hidden = !wanted;
+      if (wanted) first ??= button;
+      button.classList.toggle('main', button === first);
+    }
     this.calm();
     this.result.showModal();
-    (won ? byId('again', HTMLButtonElement) : rewind).focus();
+    first?.focus();
   }
 
   private listen(): void {
@@ -246,11 +355,11 @@ export class Game {
     if (this.result.open || e.ctrlKey || e.metaKey || e.altKey) return;
     // Space and Enter press the button that has the focus.
     if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
-    const { camera } = this.view;
-    if (e.key === 'ArrowLeft') camera.pan(-KEY_PAN);
-    else if (e.key === 'ArrowRight') camera.pan(KEY_PAN);
+    if (e.key === 'ArrowLeft') this.pan(-KEY_PAN);
+    else if (e.key === 'ArrowRight') this.pan(KEY_PAN);
     else if (e.repeat) return;
-    else if (e.key >= '1' && e.key <= '9') this.tool = this.hud.tools.at(Number(e.key) - 1) ?? this.tool;
+    else if (e.key >= '1' && e.key <= '9' && !this.session.show)
+      this.tool = this.hud.tools.at(Number(e.key) - 1) ?? this.tool;
     else {
       switch (e.key.toLowerCase()) {
         case ' ':
