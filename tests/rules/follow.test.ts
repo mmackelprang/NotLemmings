@@ -76,3 +76,15 @@ test('for a job that everyone needs, it stays for the next one', () => {
   watch(3, crowd([600], [50]));
   expect(sees(600)).toBe(true);
 });
+
+test('shows the pool once everyone is home, and rests sooner at a faster speed', () => {
+  watch(2, crowd([550, 'home'], [550, 'home']));
+  expect(sees(550)).toBe(true);
+
+  camera.lookAt(0);
+  follow.letGo();
+  const sim = (home: number) => ({ crowd: crowd([500]), home, level: LEVELS[0] }) as unknown as SimState;
+  for (let i = 0; i < 60; i++) follow.update(camera, sim(2), 1 / 30, 4);
+  for (let i = 0; i < 60; i++) follow.update(camera, sim(3), 1 / 30, 4);
+  expect(sees(550)).toBe(true);
+});

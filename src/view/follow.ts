@@ -46,19 +46,22 @@ export class Follow {
     this.who = undefined;
   }
 
-  update(camera: Camera, sim: SimState, seconds: number): void {
-    this.idle += seconds;
+  /** `speed` is how many times faster than normal the game is running. */
+  update(camera: Camera, sim: SimState, seconds: number, speed = 1): void {
+    this.idle += seconds * speed;
     if (sim.home > this.home && this.idle > HANDS_OFF) this.leading = true;
     this.home = sim.home;
     // The first to arrive leads. Guards stay behind, so they never do.
     const going = sim.crowd.filter(({ state }) => state !== 'home' && state !== 'lost' && state !== 'guard');
-    if (going.length === 0) return;
-    if (!this.leading) return;
+    if (!this.leading || (going.length === 0 && sim.home === 0)) return;
     const chosen = going.find((c) => c.id === this.who);
     if (!chosen) this.who = undefined;
     // Once the way is open, watch the pool while anyone is near it. The next in line may be far behind.
     const { pool } = sim.level;
-    const arriving = !chosen && sim.home > 0 && going.some((c) => Math.abs(c.x - pool.x) < camera.seen / 2);
+    const arriving =
+      !chosen &&
+      sim.home > 0 &&
+      (going.length === 0 || going.some((c) => Math.abs(c.x - pool.x) < camera.seen / 2));
     const at = (arriving ? pool.x : (chosen ?? going[0]).x) - camera.left;
     const past = Math.min(0, at - camera.seen * NEAR) + Math.max(0, at - camera.seen * FAR);
     if (past !== 0) camera.pan(past * (1 - Math.exp(-EAGER * seconds)));

@@ -12,6 +12,8 @@ import { starRow } from './star-row.ts';
 
 const UNDO_SECONDS = 5;
 const REWIND_SECONDS = 10;
+/** A job given no more than this many seconds before the loss that settled it is probably the cause. */
+const BLAME = 20;
 /** A second tap this soon, in milliseconds, and this near, in pixels, belongs to the first. */
 const DOUBLE_TAP_TIME = 400;
 const DOUBLE_TAP_REACH = 34;
@@ -143,7 +145,7 @@ export class Game {
     const target = lock && (session.sim.crowd[lock.id] as Grunion | undefined);
     // Holding still under a finger, and while paused, makes the fish easier to tap.
     if (!session.paused && !this.pointer.busy && (!this.still || session.show))
-      this.follow.update(view.camera, session.sim, seconds);
+      this.follow.update(view.camera, session.sim, seconds, session.speed);
     this.canvas.style.cursor = target ? 'pointer' : 'grab';
     view.draw(session.sim, seconds, session.part, target);
     this.hud.update(session, this.tool, this.sureTimer !== undefined);
@@ -181,7 +183,7 @@ export class Game {
 
   private followJob(id: number, tool: Tool): void {
     const { jobs, count } = this.level;
-    this.follow.gave(id, tool !== 'free' && (jobs[tool] ?? 0) >= count);
+    this.follow.gave(id, tool !== 'free' && (jobs[tool] ?? 0) >= count && this.session.sim.left[tool] > 0);
   }
 
   /** Speaks up when waiting will not help, once for each reason. */
@@ -250,7 +252,10 @@ export class Game {
     this.view.camera.lookAt(crowd[back].x);
   }
 
-  /** At least 10 seconds, and to 10 before the loss that put the goal out of reach. More each time. */
+  /**
+   * At least 10 seconds. If the goal went out of reach, to 10 seconds before that loss, or to just
+   * before the job that led to it. More each time.
+   */
   private get rewindSeconds(): number {
     const { sim } = this.session;
     const { count, goal } = this.level;
@@ -258,8 +263,11 @@ export class Game {
     const losses = sim.crowd.filter((c) => c.state === 'lost').map((c) => sim.tick - c.t);
     losses.sort((a, b) => a - b);
     const fatal = sim.waking ? undefined : losses.at(count - goal);
-    const since = fatal === undefined ? 0 : (sim.tick - fatal) / TICKS;
-    return REWIND_SECONDS * (this.rewinds + 1) + Math.ceil(since / 5) * 5;
+    if (fatal === undefined) return REWIND_SECONDS * (this.rewinds + 1);
+    let to = fatal - REWIND_SECONDS * TICKS;
+    const blame = this.session.log.filter((c) => c.do === 'job' && c.t <= fatal).at(-1);
+    if (blame && fatal - blame.t < BLAME * TICKS) to = Math.min(to, blame.t - TICKS);
+    return Math.ceil((sim.tick - to) / TICKS / 5) * 5 + REWIND_SECONDS * this.rewinds;
   }
 
   private restart(): void {
@@ -275,6 +283,8 @@ export class Game {
   private afterJump(): void {
     this.pointer.cancel();
     this.view.settle();
+    // A warning belongs to the moment that has been taken back.
+    if (this.hinted.has(this.tip.textContent)) this.tip.hidden = true;
     this.hinted.clear();
     this.news = '';
     this.calm();

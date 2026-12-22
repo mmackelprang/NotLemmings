@@ -51,6 +51,11 @@ export class Session {
     return this.owed;
   }
 
+  /** How many times faster than normal the game runs. */
+  get speed(): number {
+    return this.fast ? FAST : 1;
+  }
+
   get over(): boolean {
     return this.ended();
   }
@@ -79,7 +84,7 @@ export class Session {
   /** Lets `seconds` of real time go by. */
   advance(seconds: number): void {
     if (this.paused || this.over) return;
-    this.owed += Math.min(seconds, LONGEST_FRAME) * TICKS * (this.fast ? FAST : 1);
+    this.owed += Math.min(seconds, LONGEST_FRAME) * TICKS * this.speed;
     while (this.owed >= 1 && !this.ended()) {
       this.owed--;
       const next = this.show ? this.planner.next(this.current) : undefined;

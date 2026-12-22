@@ -291,6 +291,16 @@ test('on a narrow screen, fish that still need a job stay in view', async ({ pag
   }
   expect(missed).toEqual([]);
   expect(await page.evaluate(() => window.grunionRun.session.sim.left.balloon)).toBe(0);
+  // Even at Fast, the ending is in view.
+  await page.keyboard.press('f');
+  const pool = await page.evaluate(() => {
+    const game = window.grunionRun;
+    for (let i = 0; i < 1000 && !game.session.over; i++) game.frame(0.1);
+    const { left, seen } = game.view.camera;
+    return { x: game.session.level.pool.x, left, right: left + seen };
+  });
+  expect(pool.x).toBeGreaterThan(pool.left);
+  expect(pool.x).toBeLessThan(pool.right);
 });
 
 test('a rewind goes back to where the goal can still be reached, and looks there', async ({ page }) => {
@@ -316,6 +326,26 @@ test('a rewind goes back to where the goal can still be reached, and looks there
   expect(now).toEqual({ canWin: true, near: true });
 });
 
+test('a rewind takes back the job that lost the level', async ({ page }) => {
+  await page.goto('/#11');
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    // Too far along: everyone who follows falls the whole way.
+    while (!session.over) {
+      const c = session.sim.crowd.find((c) => c.x === 360 && c.state === 'walk');
+      if (c && session.log.length === 0) session.give(c.id, 'dig');
+      session.advance(1 / 30);
+    }
+  });
+  await page.getByRole('button', { name: /^Rewind/ }).click();
+  expect(
+    await page.evaluate(() => {
+      const { sim } = window.grunionRun.session;
+      return { digs: sim.left.dig, lost: sim.gone };
+    }),
+  ).toEqual({ digs: 2, lost: 0 });
+});
+
 test('a player who is stuck is told what to do', async ({ page }) => {
   await page.goto('/#1');
   const tip = page.locator('#tip');
@@ -327,6 +357,8 @@ test('a player who is stuck is told what to do', async ({ page }) => {
   await expect(tip).toContainText('Tap Tunnel');
   await play(45);
   await expect(tip).toContainText('Stuck?');
+  await page.keyboard.press('z');
+  await expect(tip).toBeHidden();
   await page.goto('/#4');
   await page.waitForFunction(() => window.grunionRun.session.level.count === 12);
   await play(25);

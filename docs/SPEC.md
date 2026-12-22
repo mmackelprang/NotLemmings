@@ -103,7 +103,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 | Aid | Behaviour |
 |---|---|
-| Undo | Goes back 5 seconds. After a failed level, a rewind is offered. It goes back 10 seconds, or to 10 seconds before the loss that put the goal out of reach. If the level is lost again, it offers 10 seconds more each time. |
+| Undo | Goes back 5 seconds. After a failed level, a rewind is offered. It goes back 10 seconds, or to 10 seconds before the loss that put the goal out of reach, or to just before the job that caused it. If the level is lost again, it offers 10 seconds more each time. |
 | Show me | Plays a worked solution. It earns no stars. |
 | Pause | Jobs can be given while paused |
 | Fast | Runs at 4 times speed |
