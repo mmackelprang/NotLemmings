@@ -24,6 +24,8 @@ export class App {
   private game: Game | undefined;
   /** Index of the level being played, or the last one that was. */
   private level = 0;
+  /** On the way back to the start screen. The browser takes a moment, and a second tap must not go back twice. */
+  private leaving = false;
   private clock = 0;
 
   constructor() {
@@ -83,7 +85,13 @@ export class App {
     for (const [id, act] of Object.entries(actions))
       byId(id, HTMLButtonElement).addEventListener('click', act);
     window.addEventListener('popstate', () => {
+      this.leaving = false;
       this.route();
+    });
+    // Stars earned in another tab.
+    window.addEventListener('storage', () => {
+      this.storage.reload();
+      if (!this.game) this.list();
     });
     this.route();
   }
@@ -117,9 +125,12 @@ export class App {
   }
 
   private leave(): void {
+    if (this.leaving || !this.game) return;
     const { fromStart } = (history.state ?? {}) as { fromStart?: boolean };
-    if (fromStart) history.back();
-    else {
+    if (fromStart) {
+      this.leaving = true;
+      history.back();
+    } else {
       history.replaceState(null, '', location.pathname + location.search);
       this.menu();
     }

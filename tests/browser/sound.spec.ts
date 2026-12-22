@@ -65,3 +65,46 @@ test('plays on without sound where the browser has none', async ({ page }) => {
   await page.waitForFunction(() => window.grunionRun.session.sim.tick > 50);
   expect(errors).toEqual([]);
 });
+
+test('falls silent while the page is hidden, and each world has its tune', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() {
+        super();
+        Object.assign(window, { audio: this });
+      }
+      override createOscillator(): OscillatorNode {
+        const made = super.createOscillator();
+        const set = made.frequency.setValueAtTime.bind(made.frequency);
+        made.frequency.setValueAtTime = (pitch, at) => {
+          const played = ((window as unknown as { played?: number[] }).played ??= []);
+          played.push(Math.round(pitch));
+          return set(pitch, at);
+        };
+        return made;
+      }
+    };
+  });
+  const state = () =>
+    page.evaluate(() => (window as unknown as { audio?: AudioContext }).audio?.state ?? 'none');
+  await page.goto('/#1');
+  await page.locator('#fast').click();
+  await expect.poll(state).toBe('running');
+  const hide = (hidden: boolean) =>
+    page.evaluate((hidden) => {
+      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await hide(true);
+  await expect.poll(state).toBe('suspended');
+  await hide(false);
+  await expect.poll(state).toBe('running');
+
+  // The lowest note of the first chord in Coral Caves: half of 294.
+  await page.getByRole('button', { name: 'Levels' }).click();
+  await page.locator('[data-level="4"]').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.includes(147)))
+    .toBe(true);
+});

@@ -97,6 +97,92 @@ test('Back leaves a level, however many were played', async ({ page }) => {
   await expect(page.locator('#title')).toHaveText('2. One step up');
 });
 
+test('a double tap on Levels goes back only once', async ({ page }) => {
+  await page.goto('/#5');
+  await page.goto('/');
+  await level(page, 1).click();
+  await page.evaluate(() => {
+    const levels = document.querySelector<HTMLElement>('#levels');
+    levels?.click();
+    levels?.click();
+  });
+  await expect(page.locator('#start')).toBeVisible();
+  await page.waitForTimeout(200);
+  expect(new URL(page.url()).hash).toBe('');
+});
+
+test('stars count from the moment they are earned, and a worse result does not replace them', async ({
+  page,
+}) => {
+  await page.goto('/#1');
+  /** Plays until this many are home, and leaves. */
+  const leaveWith = async (home: number) => {
+    await page.evaluate((home) => {
+      const { session } = window.grunionRun;
+      while (session.sim.home < home) {
+        const c = session.sim.crowd.find((c) => c.x === 160 && c.state === 'walk');
+        if (c && session.log.length === 0) session.give(c.id, 'tunnel');
+        session.advance(1 / 30);
+      }
+      window.grunionRun.frame(0);
+    }, home);
+    await page.getByRole('button', { name: 'Levels' }).click();
+  };
+  await leaveWith(8);
+  await expect(level(page, 1)).toHaveAccessibleName(/2 of 3 stars/);
+  await level(page, 1).click();
+  await leaveWith(5);
+  await expect(level(page, 1)).toHaveAccessibleName(/2 of 3 stars/);
+  await page.reload();
+  await expect(level(page, 1)).toHaveAccessibleName(/2 of 3 stars/);
+});
+
+test('two tabs add to each other, and a later version is left alone', async ({ page, context }) => {
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/#1');
+  await solve(other);
+  await expect(level(page, 1)).toHaveAccessibleName(/3 of 3 stars/);
+  await page.getByLabel('No time limit').check();
+  expect(await stored(other)).toContain('"stars":[3]');
+
+  const later = '{"version":2,"stars":[3,3,3]}';
+  await page.evaluate((later) => {
+    localStorage.setItem('grunion-run', later);
+  }, later);
+  await page.reload();
+  await page.getByLabel('Music').uncheck();
+  expect(await stored(page)).toBe(later);
+});
+
+test('the last level has no next, and the result opens again after Escape without a fuss', async ({
+  page,
+}) => {
+  await page.goto('/#12');
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    Object.assign(session.level, { goal: 0 });
+    session.giveUp();
+    while (!session.over) session.advance(1 / 30);
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next level' })).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+});
+
+test('after Next by keyboard, Space pauses', async ({ page }) => {
+  await page.goto('/#1');
+  await page.locator('#give-up').focus();
+  await solve(page);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#title')).toHaveText('2. One step up');
+  await page.keyboard.press(' ');
+  expect(await page.evaluate(() => window.grunionRun.session.paused)).toBe(true);
+  await expect(page.locator('#give-up')).toHaveText(/Give up/);
+});
+
 test('No time limit is remembered', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('No time limit').check();
@@ -156,7 +242,7 @@ test('on a narrow screen the view follows the fish to the pool, unless the playe
   // The player looks back, and the view stays there.
   for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowLeft');
   expect(await left()).toBe(0);
-  await watch(3.1);
+  await watch(6.5);
   expect(await left()).toBe(0);
   // Until someone gets home.
   await page.evaluate(() => {
@@ -169,6 +255,24 @@ test('on a narrow screen the view follows the fish to the pool, unless the playe
     return camera.left + camera.seen > 550;
   });
   expect(shown).toBe(true);
+});
+
+test('undo leaves the view where the player put it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/#12');
+  const left = () => page.evaluate(() => window.grunionRun.view.camera.left);
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (session.sim.tick < 600) session.advance(1 / 30);
+  });
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  const before = await left();
+  expect(before).toBeGreaterThan(300);
+  await page.keyboard.press('z');
+  await page.evaluate(() => {
+    for (let i = 0; i < 40; i++) window.grunionRun.frame(0.1);
+  });
+  expect(await left()).toBe(before);
 });
 
 test('a guard left alone gets a hint', async ({ page }) => {
@@ -186,6 +290,21 @@ test('a guard left alone gets a hint', async ({ page }) => {
     }
   });
   await expect(page.locator('#tip')).toContainText('Let go');
+
+  // With the goal met it says to finish instead.
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    session.undo(1 / 30);
+    Object.assign(session.level, { goal: 0 });
+    document.querySelector<HTMLElement>('#undo')?.click();
+    // Undo makes the level again, so the extra guards have to be handed out again.
+    Object.assign(session.sim.left, { guard: 20 });
+    while (session.sim.crowd.some((c) => c.state !== 'guard') || session.sim.spawned < session.level.count) {
+      for (const c of session.sim.crowd) if (c.state === 'walk') session.give(c.id, 'guard');
+      session.advance(1 / 30);
+    }
+  });
+  await expect(page.locator('#tip')).toContainText('Finish');
 });
 
 for (const [width, height] of [

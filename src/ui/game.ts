@@ -63,6 +63,10 @@ export class Game {
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
   /** The hint about a guard left standing has been given. */
   private hinted = false;
+  /** The best result reached so far, which counts even if the player then leaves. */
+  private earned = 0;
+  /** The result has been announced. */
+  private announced = false;
   /** Seconds since the level ended. */
   private ended = 0;
   /** Stops every listener at once. */
@@ -87,6 +91,7 @@ export class Game {
       tap: ({ id, tool }, x, y) => {
         if (!this.session.give(id, tool)) return;
         this.lastTap = { tool, x, y, at: performance.now() };
+        this.follow.gave(id);
         this.tip.hidden = true;
       },
       drag: (dx) => {
@@ -103,6 +108,8 @@ export class Game {
     this.sizes.disconnect();
     this.calm();
     this.result.close();
+    // Closing hands the focus back to whatever had it, and Space must not press that in the next level.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     this.view.dispose();
   }
 
@@ -113,11 +120,8 @@ export class Game {
     const events = session.takeEvents();
     view.react(events);
     this.options.sound.react(events);
-    if (session.over) {
-      // Counted at once, so leaving before the result is shown loses nothing.
-      if (this.ended === 0) this.count();
-      this.ended += seconds;
-    } else this.ended = 0;
+    this.count();
+    this.ended = session.over ? this.ended + seconds : 0;
     if (this.ended >= LAST_LOOK && !this.result.open) this.finish();
     this.hint();
 
@@ -160,15 +164,26 @@ export class Game {
   private hint(): void {
     const { session, level } = this;
     const { sim } = session;
-    if (this.hinted || session.show || session.over || sim.spawned < level.count || sim.out === 0) return;
+    if (
+      this.hinted ||
+      session.show ||
+      session.over ||
+      sim.waking ||
+      sim.spawned < level.count ||
+      sim.out === 0
+    )
+      return;
     if (sim.crowd.filter((c) => c.state === 'guard').length < sim.out) return;
     this.hinted = true;
     this.say(sim.home >= level.goal ? ONLY_GUARDS_WON : ONLY_GUARDS);
   }
 
+  /** Stars count from the moment they are earned. */
   private count(): void {
+    if (this.session.show) return;
     const earned = stars(this.level, this.session.sim.home);
-    if (earned > 0 && !this.session.show) this.options.won(earned);
+    if (earned > this.earned) this.options.won(earned);
+    this.earned = Math.max(this.earned, earned);
   }
 
   private aimAt(x: number, y: number): Lock | undefined {
@@ -185,6 +200,7 @@ export class Game {
   }
 
   private undo(seconds: number): void {
+    if (this.session.show) return;
     this.session.undo(seconds);
     this.afterJump();
   }
@@ -199,6 +215,7 @@ export class Game {
   private restart(): void {
     this.rewinds = 0;
     this.session = new Session(this.level, this.options);
+    this.follow.reset();
     this.view.showStart();
     this.say(this.level.tip);
     this.afterJump();
@@ -208,11 +225,11 @@ export class Game {
   private afterJump(): void {
     this.pointer.cancel();
     this.view.settle();
-    this.follow.reset();
     this.hinted = false;
     this.calm();
     this.lastTap = undefined;
     this.ended = 0;
+    this.announced = false;
     if (!this.result.open) return;
     this.result.close();
     // Closing hands the focus back to Give up, where Space would press it.
@@ -283,7 +300,9 @@ export class Game {
       button.classList.toggle('main', button === first);
     }
     this.calm();
-    this.options.sound.fanfare(won);
+    // Escape closes the result, and it opens again because there is nothing else to do. Once is enough.
+    if (!this.announced) this.options.sound.fanfare(won);
+    this.announced = true;
     this.result.showModal();
     first?.focus();
   }

@@ -94,6 +94,7 @@ Losing is gentle. The Grunion looks surprised and drifts up and away in a bubble
 - A Grunion is safe when it comes within 4 units across and 6 up or down of the pool point. Guards do not count until they are let go.
 - The level ends when everyone has arrived and nobody is left on the land, or when time runs out. Anyone still walking when time runs out is not saved.
 - One star: the goal. Two stars: at least halfway between the goal and the three-star number. Three stars: everyone, or the level's `best` where saving everyone is impossible.
+- Stars count from the moment they are earned, so leaving a level early does not lose them.
 - **Give up** makes everyone sneeze, 4 ticks apart, and stops new arrivals. It asks for a second tap unless the goal is met, when it reads **Finish**.
 
 ## 4. Help for new players
@@ -116,7 +117,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels. A second tap in the same place within 0.4 seconds is ignored, so a double tap does not spend two jobs.
 
-**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. A player who moves it takes charge, until the next one reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
+**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. A player who moves it, or gives a job to a fish further back, takes charge. The view follows again when they have done nothing for 6 seconds and another fish reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
 
 **Going back:** the address says which level is open, so the browser's Back button leaves a level for the start screen, and a reload stays on the level.
 

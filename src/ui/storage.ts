@@ -14,6 +14,12 @@ const KEY = 'grunion-run';
 /** Raise this when the shape changes, and say here how to read the older one. */
 const VERSION = 1;
 
+/** Something saved by a later version of the game. This one cannot read it, and must not replace it. */
+function fromLater(): boolean {
+  const found: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+  return typeof found === 'object' && found !== null && 'version' in found && Number(found.version) > VERSION;
+}
+
 function read(): Saved {
   const saved: Saved = { stars: [], relaxed: false, music: true, effects: true };
   try {
@@ -44,6 +50,11 @@ export class Storage {
     return this.saved.stars.at(level) ?? 0;
   }
 
+  /** Looks again at what is kept. */
+  reload(): void {
+    this.saved = read();
+  }
+
   /** Keeps the better result. */
   won(level: number, stars: number): void {
     if (stars <= this.starsFor(level)) return;
@@ -60,6 +71,7 @@ export class Storage {
   private change(edit: (saved: Saved) => void): void {
     edit(this.saved);
     try {
+      if (fromLater()) return;
       // Another tab may have saved since, so add to what is there now.
       const latest = read();
       edit(latest);
