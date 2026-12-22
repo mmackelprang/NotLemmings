@@ -57,11 +57,12 @@ To run it: `cd prototype`, then `npm install`, `npm test`, `npm run check` and `
 
 ## Questions for Mark
 
-1. Which GitHub repository should this live in, and should it be public or private?
-2. Is it fine for anyone with the link to be able to play?
-3. Which devices do the grandkids use, and how old are they?
+1. Which devices do the grandkids use, and how old are they?
 
-Work on milestone 1 can start before 2 and 3 are answered.
+Answered on 22 December 2026:
+
+- The repository is `mmackelprang/grunion-run`, public, under the MIT license.
+- The preview is on GitHub Pages, open to anyone with the link: https://mmackelprang.github.io/grunion-run/
 
 ## About the name
 
