@@ -4,23 +4,29 @@ export interface Saved {
   stars: number[];
   /** The "No time limit" setting. */
   relaxed: boolean;
+  music: boolean;
+  effects: boolean;
 }
+
+export type Settings = Omit<Saved, 'stars'>;
 
 const KEY = 'grunion-run';
 /** Raise this when the shape changes, and say here how to read the older one. */
 const VERSION = 1;
 
 function read(): Saved {
-  const saved: Saved = { stars: [], relaxed: false };
+  const saved: Saved = { stars: [], relaxed: false, music: true, effects: true };
   try {
     const found: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (typeof found !== 'object' || found === null) return saved;
-    const { version, stars, relaxed } = found as Record<string, unknown>;
+    const { version, stars, relaxed, music, effects } = found as Record<string, unknown>;
     if (version !== VERSION) return saved;
     if (Array.isArray(stars)) {
       saved.stars = stars.map((n: unknown) => (n === 1 || n === 2 || n === 3 ? n : 0));
     }
     saved.relaxed = relaxed === true;
+    saved.music = music !== false;
+    saved.effects = effects !== false;
   } catch {
     // Storage is blocked or holds nonsense. The game plays all the same.
   }
@@ -30,8 +36,8 @@ function read(): Saved {
 export class Storage {
   private saved = read();
 
-  get relaxed(): boolean {
-    return this.saved.relaxed;
+  get settings(): Readonly<Settings> {
+    return this.saved;
   }
 
   starsFor(level: number): number {
@@ -47,7 +53,7 @@ export class Storage {
     });
   }
 
-  set(settings: Partial<Omit<Saved, 'stars'>>): void {
+  set(settings: Partial<Settings>): void {
     this.change((saved) => Object.assign(saved, settings));
   }
 

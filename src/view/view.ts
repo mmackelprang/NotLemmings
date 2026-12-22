@@ -125,6 +125,7 @@ export class View {
       });
     });
     for (const c of sim.crowd) this.crowdMember(c, sim.over ? 0 : part);
+    this.cliffs();
     this.at(level.spawn.x, level.spawn.y - 8, () => {
       gull(g, t);
     });
@@ -158,6 +159,31 @@ export class View {
         sneeze: c.sneeze,
       });
     });
+  }
+
+  /** On a wide screen, rock frames the level, so it is plain why the crowd turns round at the ends. */
+  private cliffs(): void {
+    const { g, camera, level } = this;
+    const spare = -camera.left;
+    if (spare <= 0) return;
+    const top = -camera.top / camera.scale;
+    for (const [edge, out] of [
+      [0, -1],
+      [level.width, 1],
+    ]) {
+      this.look.hills.forEach((color, k) => {
+        g.fillStyle = color;
+        g.beginPath();
+        g.moveTo(edge + out * (spare + 2), HEIGHT);
+        // The nearest rock stands right on the edge. The ones behind lean in a little further up.
+        for (let y = HEIGHT; y >= top - 10; y -= 10) {
+          const rough = Math.sin(y * 0.043 + k * 2 + edge) * 5 + Math.sin(y * 0.11 + k) * 2.5;
+          g.lineTo(edge + out * Math.max(0, 7 + rough - (2 - k) * 3), y);
+        }
+        g.lineTo(edge + out * (spare + 2), top - 10);
+        g.fill();
+      });
+    }
   }
 
   /** Lost, gently: up and away. */

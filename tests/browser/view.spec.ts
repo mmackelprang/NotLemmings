@@ -174,3 +174,23 @@ test('fills its space, and follows it when a phone is turned', async ({ page }) 
       .toEqual({ fills: true, tallEnough: true, inside: true, scrolls: false });
   }
 });
+
+test('each world has a look of its own', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const colours: string[] = [];
+  for (const level of [1, 5, 9]) {
+    await page.goto('about:blank');
+    await page.goto(`/#${level}`);
+    await page.waitForFunction(() => window.grunionRun.session.sim.tick > 2);
+    // The middle of the sky, clear of the moon.
+    colours.push(
+      await page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('#beach');
+        const g = canvas?.getContext('2d');
+        if (!canvas || !g) throw new Error('no canvas');
+        return [...g.getImageData(canvas.width - 9, canvas.height * 0.45, 1, 1).data].join();
+      }),
+    );
+  }
+  expect(new Set(colours).size).toBe(3);
+});

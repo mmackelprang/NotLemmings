@@ -21,6 +21,8 @@
       <div id="worlds"></div>
       <fieldset id="settings">
         <legend>Settings</legend>
+        <label><input id="music" type="checkbox" /> Music</label>
+        <label><input id="effects" type="checkbox" /> Sound effects</label>
         <label><input id="relaxed" type="checkbox" /> No time limit</label>
       </fieldset>
       <p id="build"></p>
@@ -87,7 +89,7 @@
           </button>
         </div>
       </div>
-      <p id="spoken" role="status"></p>
+      <p id="spoken" class="spoken" role="status"></p>
       <dialog id="result" aria-labelledby="verdict" aria-describedby="score">
         <div id="won"></div>
         <h2 id="verdict"></h2>

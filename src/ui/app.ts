@@ -1,10 +1,11 @@
+import { Sound } from '../audio/sound.ts';
 import { byId } from '../dom.ts';
 import { LEVELS, WORLDS } from '../levels/index.ts';
 import { TICKS } from '../sim/index.ts';
 import { poster } from '../view/poster.ts';
 import { Game } from './game.ts';
 import { starRow } from './star-row.ts';
-import { Storage } from './storage.ts';
+import { Storage, type Settings } from './storage.ts';
 
 /** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
 const MOST_PIXELS = 2;
@@ -15,6 +16,7 @@ const MOST_PIXELS = 2;
  */
 export class App {
   private readonly storage = new Storage();
+  private readonly sound = new Sound(this.storage.settings);
   private readonly start = byId('start', HTMLElement);
   private readonly stage = byId('game', HTMLElement);
   private readonly picture = byId('poster', HTMLCanvasElement);
@@ -25,11 +27,32 @@ export class App {
   private clock = 0;
 
   constructor() {
-    const { relaxed } = this.storage;
-    const box = byId('relaxed', HTMLInputElement);
-    box.checked = relaxed;
-    box.addEventListener('change', () => {
-      this.storage.set({ relaxed: box.checked });
+    const settings: Record<keyof Settings, (on: boolean) => void> = {
+      music: (on) => {
+        this.sound.music = on;
+      },
+      effects: (on) => {
+        this.sound.effects = on;
+      },
+      // Used when a level is opened.
+      relaxed: () => undefined,
+    };
+    for (const name of Object.keys(settings) as (keyof Settings)[]) {
+      const box = byId(name, HTMLInputElement);
+      box.checked = this.storage.settings[name];
+      box.addEventListener('change', () => {
+        this.storage.set({ [name]: box.checked });
+        settings[name](box.checked);
+      });
+    }
+    for (const type of ['pointerup', 'click', 'keydown']) {
+      window.addEventListener(type, () => {
+        this.sound.wake();
+      });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.sound.hush();
+      else this.sound.unhush();
     });
     const actions: Record<string, () => void> = {
       play: () => {
@@ -111,12 +134,14 @@ export class App {
     this.game = new Game(LEVELS[index], {
       title: `${index + 1}. ${LEVELS[index].name}`,
       last: index === LEVELS.length - 1,
-      relaxed: this.storage.relaxed,
+      relaxed: this.storage.settings.relaxed,
+      sound: this.sound,
       show,
       won: (stars) => {
         this.storage.won(index, stars);
       },
     });
+    this.sound.play(LEVELS[index].world);
     window.grunionRun = this.game;
   }
 
@@ -127,6 +152,7 @@ export class App {
     this.stage.hidden = true;
     this.start.hidden = false;
     this.list();
+    this.sound.play(0);
     if (played) document.querySelector<HTMLElement>(`[data-level="${this.level}"]`)?.focus();
   }
 

@@ -1,5 +1,6 @@
 import { FINS, grunion, gull, pool, type Ctx } from './characters.ts';
-import { moon, sand, sea } from './scenery.ts';
+import { sand } from './paint.ts';
+import { moon, sea } from './scenery.ts';
 
 /** Walks across this much of the width, over and over. */
 const FROM = 0.04;

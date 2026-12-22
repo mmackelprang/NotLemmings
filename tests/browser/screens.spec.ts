@@ -134,6 +134,11 @@ test('on a narrow screen the view follows the fish to the pool, unless the playe
   await page.goto('/#1');
   await page.waitForFunction(() => 'grunionRun' in window);
   await page.clock.pauseAt(60_000);
+  // Draws ten frames a second, which is plenty to see where the view goes.
+  const watch = (seconds: number) =>
+    page.evaluate((frames) => {
+      for (let i = 0; i < frames; i++) window.grunionRun.frame(0.1);
+    }, seconds * 10);
   const left = () => page.evaluate(() => window.grunionRun.view.camera.left);
   const to = (x: number) =>
     page.evaluate((x) => {
@@ -145,20 +150,20 @@ test('on a narrow screen the view follows the fish to the pool, unless the playe
       }
     }, x);
   await to(320);
-  await page.clock.runFor(1500);
+  await watch(1.5);
   expect(await left()).toBeGreaterThan(60);
 
   // The player looks back, and the view stays there.
   for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowLeft');
   expect(await left()).toBe(0);
-  await page.clock.runFor(3500);
+  await watch(3.1);
   expect(await left()).toBe(0);
   // Until someone gets home.
   await page.evaluate(() => {
     const { session } = window.grunionRun;
     while (session.sim.home === 0) session.advance(1 / 30);
   });
-  await page.clock.runFor(1500);
+  await watch(1.5);
   const shown = await page.evaluate(() => {
     const { camera } = window.grunionRun.view;
     return camera.left + camera.seen > 550;

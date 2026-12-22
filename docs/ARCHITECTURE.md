@@ -137,7 +137,7 @@ src/sim/      rules, land, planner
 src/levels/   one file per world
 src/session/  clock, commands, undo
 src/view/     land, scenery, characters, camera
-src/audio/    tunes, effects
+src/audio/    tunes, effects (as lists of notes), and the player
 src/ui/       screens, input, storage
 tests/        rules, levels, browser
 docs/         these four documents
