@@ -1,0 +1,226 @@
+import { expect, test, type Page } from '@playwright/test';
+import { LEVELS } from '../../src/levels/index.ts';
+
+/** Plays the level on the page with its worked solution, as if the player had done it, and waits for the result. */
+async function solve(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const { session } = window.grunionRun;
+    for (let i = 0; i < 50_000 && !session.over; i++) {
+      const c = session.sim.crowd.find((c) => c.x === 160 && c.state === 'walk');
+      if (c && session.log.length === 0) session.give(c.id, 'tunnel');
+      session.advance(1 / 30);
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  });
+}
+
+const stored = (page: Page) => page.evaluate(() => localStorage.getItem('grunion-run'));
+const level = (page: Page, n: number) => page.locator(`[data-level="${n - 1}"]`);
+
+test('a new player reaches level 1 in one tap', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grunion Run');
+  await expect(page.locator('#worlds button')).toHaveCount(12);
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#title')).toHaveText('1. The dune in the way');
+  await page.waitForFunction(() => window.grunionRun.session.sim.tick > 5);
+});
+
+test('stars are earned, shown and kept, and Next goes on', async ({ page }) => {
+  await page.goto('/#1');
+  await solve(page);
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next level' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#title')).toHaveText('2. One step up');
+  await expect(dialog).toBeHidden();
+
+  await page.reload();
+  await expect(page.locator('#title')).toHaveText('2. One step up');
+  await page.getByRole('button', { name: 'Levels' }).click();
+  await expect(level(page, 1)).toHaveAccessibleName(/3 of 3 stars/);
+  await expect(level(page, 2)).toHaveAccessibleName(/Next/);
+  await expect(level(page, 2)).toBeFocused();
+  await expect(page.locator('#play')).toHaveText('Play level 2');
+});
+
+test('leaving during the last look keeps the stars', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (!session.over) {
+      const c = session.sim.crowd.find((c) => c.x === 160 && c.state === 'walk');
+      if (c && session.log.length === 0) session.give(c.id, 'tunnel');
+      session.advance(1 / 30);
+    }
+    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+  await page.getByRole('button', { name: 'Levels' }).click();
+  await expect(level(page, 1)).toHaveAccessibleName(/3 of 3 stars/);
+});
+
+test('Show me plays by itself, earns nothing, and hands over', async ({ page }) => {
+  await page.goto('/#1');
+  await page.getByRole('button', { name: 'Show me' }).click();
+  await expect(page.locator('#tip')).toContainText('Watch how');
+  await expect(page.locator('#undo')).toBeHidden();
+  await expect(page.locator('[data-job=tunnel]')).toBeDisabled();
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (!session.over) session.advance(1 / 30);
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Your turn!');
+  await expect(dialog.getByRole('img')).toHaveCount(0);
+  expect(await stored(page)).toBeNull();
+  await page.getByRole('button', { name: 'Try it' }).click();
+  await expect(page.locator('#undo')).toBeVisible();
+  expect(await page.evaluate(() => window.grunionRun.session.show)).toBe(false);
+
+  await page.getByRole('button', { name: 'Show me' }).click();
+  await page.getByRole('button', { name: 'Let me try' }).click();
+  await expect(page.locator('#tip')).toContainText('Tap Tunnel');
+});
+
+test('Back leaves a level, however many were played', async ({ page }) => {
+  await page.goto('/');
+  await level(page, 1).click();
+  await solve(page);
+  await page.getByRole('button', { name: 'Next level' }).click();
+  await expect(page.locator('#title')).toHaveText('2. One step up');
+  await page.goBack();
+  await expect(page.locator('#start')).toBeVisible();
+  await expect(page.locator('#game')).toBeHidden();
+  await page.goForward();
+  await expect(page.locator('#title')).toHaveText('2. One step up');
+});
+
+test('No time limit is remembered', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('No time limit').check();
+  await page.reload();
+  await expect(page.getByLabel('No time limit')).toBeChecked();
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('#time')).toHaveText('No rush');
+});
+
+for (const [name, script] of [
+  ['blocked', "Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });"],
+  ['full', "Storage.prototype.setItem = () => { throw new Error('full'); };"],
+  ['nonsense', 'localStorage.setItem(\'grunion-run\', \'{"version":1,"stars":{"a":9},"relaxed":4}\');'],
+  ['garbled', "localStorage.setItem('grunion-run', '{oops');"],
+]) {
+  test(`plays with storage ${name}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(script);
+    await page.goto('/');
+    await page.getByLabel('No time limit').check();
+    await level(page, 1).click();
+    await solve(page);
+    await page.getByRole('button', { name: 'All levels' }).click();
+    await expect(level(page, 1)).toHaveAccessibleName(/3 of 3 stars/);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('on a narrow screen the view follows the fish to the pool, unless the player takes over', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.clock.install({ time: 0 });
+  await page.goto('/#1');
+  await page.waitForFunction(() => 'grunionRun' in window);
+  await page.clock.pauseAt(60_000);
+  const left = () => page.evaluate(() => window.grunionRun.view.camera.left);
+  const to = (x: number) =>
+    page.evaluate((x) => {
+      const { session } = window.grunionRun;
+      while (session.sim.crowd.every((c) => c.x < x)) {
+        const c = session.sim.crowd.find((c) => c.x === 160 && c.state === 'walk');
+        if (c && session.log.length === 0) session.give(c.id, 'tunnel');
+        session.advance(1 / 30);
+      }
+    }, x);
+  await to(320);
+  await page.clock.runFor(1500);
+  expect(await left()).toBeGreaterThan(60);
+
+  // The player looks back, and the view stays there.
+  for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowLeft');
+  expect(await left()).toBe(0);
+  await page.clock.runFor(3500);
+  expect(await left()).toBe(0);
+  // Until someone gets home.
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (session.sim.home === 0) session.advance(1 / 30);
+  });
+  await page.clock.runFor(1500);
+  const shown = await page.evaluate(() => {
+    const { camera } = window.grunionRun.view;
+    return camera.left + camera.seen > 550;
+  });
+  expect(shown).toBe(true);
+});
+
+test('a guard left alone gets a hint', async ({ page }) => {
+  await page.goto('/#4');
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    Object.assign(session.sim.left, { guard: 20 });
+    while (session.sim.spawned < session.level.count) {
+      for (const c of session.sim.crowd) if (c.state === 'walk') session.give(c.id, 'guard');
+      session.advance(1 / 30);
+    }
+    while (session.sim.crowd.some((c) => c.state !== 'guard')) {
+      for (const c of session.sim.crowd) if (c.state === 'walk') session.give(c.id, 'guard');
+      session.advance(1 / 30);
+    }
+  });
+  await expect(page.locator('#tip')).toContainText('Let go');
+});
+
+for (const [width, height] of [
+  [360, 640],
+  [390, 844],
+  [667, 375],
+  [820, 1180],
+  [1440, 900],
+]) {
+  test(`every level and the start screen fit at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const problems = await page.evaluate(async (count) => {
+      const found: string[] = [];
+      const check = (where: string, selector: string) => {
+        if (document.documentElement.scrollWidth > window.innerWidth) found.push(`${where} scrolls sideways`);
+        for (const b of document.querySelectorAll<HTMLElement>(selector)) {
+          const r = b.getBoundingClientRect();
+          if (r.width === 0) continue;
+          const name = `${where}: ${b.id || (b.dataset.job ?? b.dataset.level ?? b.tagName)}`;
+          if (r.width < 44 || r.height < 44) found.push(`${name} is ${r.width} by ${r.height}`);
+          if (r.left < 0 || r.right > window.innerWidth) found.push(`${name} is cut off`);
+          if (where !== 'start' && r.bottom > window.innerHeight) found.push(`${name} is below the screen`);
+        }
+      };
+      check('start', '#start button, #start label');
+      const play = document.querySelector('#play')?.getBoundingClientRect();
+      if (!play || play.bottom > window.innerHeight) found.push('Play is below the screen');
+      for (let i = 0; i < count; i++) {
+        document.querySelector<HTMLElement>(`[data-level="${i}"]`)?.click();
+        check(`level ${i + 1}`, '#game button');
+        const beach = document.querySelector('#beach')?.clientHeight ?? 0;
+        if (beach < window.innerHeight * 0.5) found.push(`level ${i + 1}: the beach is only ${beach} high`);
+        history.back();
+        await new Promise((r) => {
+          window.addEventListener('popstate', r, { once: true });
+        });
+      }
+      return found;
+    }, LEVELS.length);
+    expect(problems).toEqual([]);
+  });
+}

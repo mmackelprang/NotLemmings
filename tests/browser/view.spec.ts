@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** Plays level 1 with some jobs given on the way, then stops the clock. */
 async function playSome(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/#1');
   await page.waitForFunction(() => 'grunionRun' in window);
   await page.evaluate(() => {
     const { session } = window.grunionRun;
@@ -57,7 +57,7 @@ function around(page: Page, x: number, y: number, reach: number): Promise<number
   return page.evaluate(
     ([x, y, reach]) => {
       const { camera } = window.grunionRun.view;
-      const canvas = document.querySelector('canvas');
+      const canvas = document.querySelector<HTMLCanvasElement>('#beach');
       const g = canvas?.getContext('2d');
       if (!canvas || !g) throw new Error('no canvas');
       const k = canvas.width / camera.width;
@@ -72,7 +72,7 @@ function around(page: Page, x: number, y: number, reach: number): Promise<number
 test('the crowd, the ring and the pool sign are drawn', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto('/');
+  await page.goto('/#1');
   await page.waitForFunction(() => 'grunionRun' in window);
   const { x, y } = await page.evaluate(() => {
     const { session } = window.grunionRun;
@@ -88,7 +88,7 @@ test('the crowd, the ring and the pool sign are drawn', async ({ page }) => {
   const spot = await page.evaluate(
     ([x, y]) => {
       const { camera } = window.grunionRun.view;
-      const box = document.querySelector('canvas')?.getBoundingClientRect();
+      const box = document.querySelector<HTMLCanvasElement>('#beach')?.getBoundingClientRect();
       return {
         x: (x - camera.left) * camera.scale,
         y: (box?.top ?? 0) + camera.top + (y - 7) * camera.scale,
@@ -127,10 +127,10 @@ test('the crowd, the ring and the pool sign are drawn', async ({ page }) => {
 });
 
 test('turning the phone never shows an empty beach', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#1');
   await page.waitForFunction(() => 'grunionRun' in window);
   await page.evaluate(() => {
-    const canvas = document.querySelector('canvas');
+    const canvas = document.querySelector<HTMLCanvasElement>('#beach');
     const g = canvas?.getContext('2d');
     if (!canvas || !g) throw new Error('no canvas');
     const seen: number[] = [];
@@ -157,12 +157,12 @@ test('fills its space, and follows it when a phone is turned', async ({ page }) 
     [740, 360],
   ]) {
     await page.setViewportSize({ width, height });
-    if (width === 360) await page.goto('/');
+    if (width === 360) await page.goto('/#1');
     await expect
       .poll(() =>
         page.evaluate(() => {
           const { width: w, height: h, scale, left, seen } = window.grunionRun.view.camera;
-          const canvas = document.querySelector('canvas');
+          const canvas = document.querySelector<HTMLCanvasElement>('#beach');
           return {
             fills: canvas?.clientWidth === w && canvas.clientHeight === h,
             tallEnough: scale * 320 <= h + 0.01,

@@ -62,7 +62,7 @@ class Sim {
 3. For each Grunion in id order: sneeze countdown, then its behaviour, then falling out, urchins, pool and crabs.
 4. Decide whether the level is over.
 
-**Between the controls and the clock.** `Session` in `src/session/session.ts` plays one level. Controls call `give`, `changePace`, `giveUp` and `undo`, and set `paused` and `fast`. Undo replaces `session.sim`, so read it every frame and never keep it. The main loop calls `advance`, then `takeEvents` once, and passes that list to the view and the sound.
+**Between the controls and the clock.** `Session` in `src/session/session.ts` plays one level. Controls call `give`, `changePace`, `giveUp` and `undo`, and set `paused` and `fast`. A session made with `show` plays the worked solution and ignores the player. Undo replaces `session.sim`, so read it every frame and never keep it. The main loop calls `advance`, then `takeEvents` once, and passes that list to the view and the sound.
 
 ## 4. Decisions
 

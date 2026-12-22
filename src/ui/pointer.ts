@@ -83,6 +83,11 @@ export class Pointer {
     return this.hover && this.aiming.at(this.hover.x, this.hover.y);
   }
 
+  /** A finger or button is down on the beach. */
+  get busy(): boolean {
+    return this.presses.size > 0;
+  }
+
   /** Forgets taps that have begun, because time has jumped and those they fixed on have moved. */
   cancel(): void {
     for (const press of this.presses.values()) press.lock = undefined;

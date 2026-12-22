@@ -1,0 +1,186 @@
+import { byId } from '../dom.ts';
+import { LEVELS, WORLDS } from '../levels/index.ts';
+import { TICKS } from '../sim/index.ts';
+import { poster } from '../view/poster.ts';
+import { Game } from './game.ts';
+import { starRow } from './star-row.ts';
+import { Storage } from './storage.ts';
+
+/** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
+const MOST_PIXELS = 2;
+
+/**
+ * The start screen, and moving between it and the levels. The address says where the player is:
+ * `#3` is level 3, and nothing is the start screen. So the browser's Back button leaves a level.
+ */
+export class App {
+  private readonly storage = new Storage();
+  private readonly start = byId('start', HTMLElement);
+  private readonly stage = byId('game', HTMLElement);
+  private readonly picture = byId('poster', HTMLCanvasElement);
+  private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private game: Game | undefined;
+  /** Index of the level being played, or the last one that was. */
+  private level = 0;
+  private clock = 0;
+
+  constructor() {
+    const { relaxed } = this.storage;
+    const box = byId('relaxed', HTMLInputElement);
+    box.checked = relaxed;
+    box.addEventListener('change', () => {
+      this.storage.set({ relaxed: box.checked });
+    });
+    const actions: Record<string, () => void> = {
+      play: () => {
+        this.goTo(this.next);
+      },
+      next: () => {
+        this.goTo(this.level + 1);
+      },
+      levels: () => {
+        this.leave();
+      },
+      'all-levels': () => {
+        this.leave();
+      },
+      'show-me': () => {
+        this.open(this.level, true);
+      },
+      'show-again': () => {
+        this.open(this.level, true);
+      },
+      'let-me-try': () => {
+        this.open(this.level);
+      },
+      'try-it': () => {
+        this.open(this.level);
+      },
+    };
+    for (const [id, act] of Object.entries(actions))
+      byId(id, HTMLButtonElement).addEventListener('click', act);
+    window.addEventListener('popstate', () => {
+      this.route();
+    });
+    this.route();
+  }
+
+  /** Draws one frame, `seconds` after the last. */
+  frame(seconds: number): void {
+    if (this.game) this.game.frame(seconds);
+    else this.draw(seconds);
+  }
+
+  /** The first level without a star, or else the first. */
+  private get next(): number {
+    return Math.max(
+      0,
+      LEVELS.findIndex((_, i) => this.storage.starsFor(i) === 0),
+    );
+  }
+
+  /** Shows whatever the address says. */
+  private route(): void {
+    const level = Number(location.hash.slice(1)) - 1;
+    if (level in LEVELS) this.open(level);
+    else this.menu();
+  }
+
+  private goTo(level: number): void {
+    // One step back from any level is the start screen, however many were played.
+    if (this.game) history.replaceState(history.state, '', `#${level + 1}`);
+    else history.pushState({ fromStart: true }, '', `#${level + 1}`);
+    this.open(level);
+  }
+
+  private leave(): void {
+    const { fromStart } = (history.state ?? {}) as { fromStart?: boolean };
+    if (fromStart) history.back();
+    else {
+      history.replaceState(null, '', location.pathname + location.search);
+      this.menu();
+    }
+  }
+
+  private open(index: number, show = false): void {
+    this.game?.dispose();
+    this.level = index;
+    this.start.hidden = true;
+    // Before the game is made, because it measures the space it has.
+    this.stage.hidden = false;
+    this.game = new Game(LEVELS[index], {
+      title: `${index + 1}. ${LEVELS[index].name}`,
+      last: index === LEVELS.length - 1,
+      relaxed: this.storage.relaxed,
+      show,
+      won: (stars) => {
+        this.storage.won(index, stars);
+      },
+    });
+    window.grunionRun = this.game;
+  }
+
+  private menu(): void {
+    const played = this.game !== undefined;
+    this.game?.dispose();
+    this.game = undefined;
+    this.stage.hidden = true;
+    this.start.hidden = false;
+    this.list();
+    if (played) document.querySelector<HTMLElement>(`[data-level="${this.level}"]`)?.focus();
+  }
+
+  private list(): void {
+    const { next } = this;
+    const worlds = WORLDS.map((name, world) => {
+      const section = document.createElement('section');
+      const heading = document.createElement('h2');
+      const list = document.createElement('ol');
+      section.className = `world-${world}`;
+      heading.textContent = name;
+      LEVELS.forEach((level, i) => {
+        if (level.world !== world) return;
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        const number = document.createElement('b');
+        const title = document.createElement('span');
+        button.type = 'button';
+        button.dataset.level = String(i);
+        number.textContent = String(i + 1);
+        title.textContent = level.name;
+        button.append(number, title);
+        if (i === next) {
+          const mark = document.createElement('i');
+          mark.textContent = 'Next';
+          button.append(mark);
+        }
+        button.append(starRow(this.storage.starsFor(i)));
+        button.addEventListener('click', () => {
+          this.goTo(i);
+        });
+        item.append(button);
+        list.append(item);
+      });
+      section.append(heading, list);
+      return section;
+    });
+    byId('worlds', HTMLDivElement).replaceChildren(...worlds);
+    byId('play', HTMLButtonElement).textContent = next > 0 ? `Play level ${next + 1}` : 'Play';
+  }
+
+  private draw(seconds: number): void {
+    const { picture } = this;
+    const { clientWidth: w, clientHeight: h } = picture;
+    const g = picture.getContext('2d');
+    if (!g || w === 0) return;
+    const pixels = Math.min(MOST_PIXELS, window.devicePixelRatio || 1);
+    const [across, down] = [Math.round(w * pixels), Math.round(h * pixels)];
+    if (picture.width !== across || picture.height !== down) {
+      picture.width = across;
+      picture.height = down;
+    }
+    this.clock += seconds * TICKS;
+    g.setTransform(pixels, 0, 0, pixels, 0, 0);
+    poster(g, w, h, this.still ? 10 : this.clock);
+  }
+}
