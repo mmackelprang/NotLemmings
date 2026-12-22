@@ -8,6 +8,7 @@ Found while doing milestone 1, 22 December 2026. The spec wins, so new code foll
 | First arrival (3.3) | Raising the pace before tick 45 brings it forward, to tick 8 at pace 99 | Always tick 45 |
 | Falling out of the world (3.5) | Announced as an urchin | A hazard of its own. The new contract calls it `bottom`. |
 | Balloon (3.3) | Slows after 15 units, because it checks only once per 3-unit tick | Slows after 12 |
+| Stairs up to a wall (3.4) | One start in four left an empty column one unit wide, and everyone fell down it | The last plank is a unit longer when that closes the gap |
 | Dragging (5) | Only sideways movement counts, so a long upward swipe is a tap | Any movement over 12 pixels |
 | Fonts (8) | Loads one from Google | No network calls while playing |
 

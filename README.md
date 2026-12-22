@@ -4,7 +4,17 @@ A puzzle game for the web. Little silver fish walk across a moonlit beach, and y
 
 It is an original game, with its own characters, art, levels, sounds and music. [docs/SPEC.md](docs/SPEC.md) section 2 has the rule that keeps it that way.
 
-Open the current preview: https://mmackelprang.github.io/grunion-run/
+**Play it here: https://mmackelprang.github.io/grunion-run/**
+
+## How to play
+
+1. A gull tips fish out of a bucket. They walk by themselves and turn round at walls.
+2. Choose a job at the bottom, then tap a fish. Each level gives you only a few jobs.
+3. Get enough fish to the glowing pool before the time runs out. Save more for more stars.
+
+Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twelve levels are open from the start. For little ones, switch on **No time limit** on the first screen.
+
+It runs in the browser on a phone, tablet or computer, with nothing to install. Stars are kept on that device only. There are no accounts, ads or tracking.
 
 ## Run it
 
@@ -13,7 +23,7 @@ Needs Node 22.13 or later in the 22 line, or Node 24.
 | Command                | What it does                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `npm ci`               | Install                                                                         |
-| `npm test`             | Rules tests, and level tests once they arrive                                   |
+| `npm test`             | Tests of the rules, and of every level                                          |
 | `npm run build`        | Build the static site into `dist/`                                              |
 | `npm run dev`          | Play while editing                                                              |
 | `npm run test:browser` | Build, then test in a browser. Run `npx playwright install chromium` once first |
@@ -22,7 +32,7 @@ Needs Node 22.13 or later in the 22 line, or Node 24.
 
 ## Find your way
 
-Start with [docs/HANDOFF.md](docs/HANDOFF.md). The rules of play are in [docs/SPEC.md](docs/SPEC.md), the design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the order of work is in [docs/PLAN.md](docs/PLAN.md). `prototype/` is for reference only and is not shipped.
+Start with [docs/HANDOFF.md](docs/HANDOFF.md). The rules of play are in [docs/SPEC.md](docs/SPEC.md), the design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the order of work is in [docs/PLAN.md](docs/PLAN.md). [docs/ORIGINS.md](docs/ORIGINS.md) says where every picture, sound and level came from. `prototype/` is for reference only and is not shipped.
 
 ## License
 

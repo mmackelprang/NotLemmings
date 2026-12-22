@@ -14,5 +14,7 @@ export default defineConfig({
   // Relative links, so the build works from any folder of a static host.
   base: './',
   define: { __COMMIT__: JSON.stringify(commit()) },
+  // Every browser the game supports can do this itself.
+  build: { modulePreload: { polyfill: false } },
   test: { include: ['tests/**/*.test.ts'] },
 });

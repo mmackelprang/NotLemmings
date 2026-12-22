@@ -22,8 +22,8 @@ export function poster(g: Ctx, w: number, h: number, t: number): void {
   sky.addColorStop(1, '#2a7f95');
   g.fillStyle = sky;
   g.fillRect(0, 0, w, h);
-  sea(g, w, h * 0.52, h, w * 0.72, t);
-  moon(g, w * 0.72, h * 0.34, Math.min(w, h) * 0.09);
+  sea(g, w, h * 0.52, h, w * 0.8, t);
+  moon(g, w * 0.8, h * 0.34, Math.min(w, h) * 0.09);
 
   const k = Math.min(h / 85, w / 125);
   put(w * 0.88, ground(w * 0.88) + 2, k * 0.85, () => {
@@ -59,7 +59,7 @@ export function poster(g: Ctx, w: number, h: number, t: number): void {
       grunion(g, { state: 'walk', t: steps, fin: FINS[i], eager: i === 2 });
     });
   }
-  put(w * 0.47, h * 0.6 + Math.sin(t * 0.03) * h * 0.03, k * 0.6, () => {
+  put(w * 0.34, h * 0.6 + Math.sin(t * 0.03) * h * 0.03, k * 0.6, () => {
     grunion(g, { state: 'fall', t, fin: FINS[5], floating: true });
   });
 }

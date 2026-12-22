@@ -25,7 +25,7 @@ export const MOONLIGHT_BEACH: readonly Level[] = [
   {
     name: 'One step up',
     world: 0,
-    tip: 'Tap Stairs, then a Grunion walking to the ledge. Start a little before it.',
+    tip: 'Tap Stairs, then a Grunion a little before the ledge. If the planks run out too soon, tap them again.',
     width: 640,
     spawn: { x: 80, y: 180, dir: 1 },
     pool: { x: 560, y: 218 },
@@ -55,7 +55,7 @@ export const MOONLIGHT_BEACH: readonly Level[] = [
   {
     name: 'Boardwalk builders',
     world: 0,
-    tip: 'A Guard holds everyone back while the boardwalk goes up. Let go when it is ready.',
+    tip: 'Stairs from the edge, then a Guard to hold the rest. Tap the builder again for more planks, then Let go.',
     width: 640,
     spawn: { x: 60, y: 140, dir: 1 },
     pool: { x: 570, y: 200 },

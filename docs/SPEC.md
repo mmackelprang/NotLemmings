@@ -67,7 +67,7 @@ Each level gives a fixed number of each job. A job is spent when it is assigned.
 | **Tunnel** | Digs sideways, 1 unit every 2 ticks, leaving a passage 16 high. If there is no wall yet, the Grunion shoulders a spade, keeps walking, and starts at the next soft wall. | Nothing soft lies ahead, or sea glass does |
 | **Dig** | Digs straight down, 1 unit every 2 ticks, 15 wide | It breaks through, or meets sea glass |
 | **Slope** | Digs downhill, 2 across for each 1 down, 1 across every 2 ticks | It breaks through, or meets sea glass |
-| **Stairs** | Lays 12 driftwood planks, one every 14 ticks. Each is 8 wide and 2 high, 4 further on and 2 higher than the last: 48 across and 24 up in total. The last two make a warning sound. | The planks run out, then a 40-tick shrug during which it can be told to carry on. It stops early at a wall, and turns around under a low ceiling. |
+| **Stairs** | Lays 12 driftwood planks, one every 14 ticks. Each is 8 wide and 2 high, 4 further on and 2 higher than the last: 48 across and 24 up in total. The last two make a warning sound. | The planks run out, then a 40-tick shrug during which it can be told to carry on. The last plank before land is a unit longer if that closes a gap. It stops early at a wall, and turns around under a low ceiling. |
 | **Guard** | Stands still with a surfboard. Walkers coming towards it turn around. | The ground goes, it is let go, or it sneezes |
 | **Suckers** | Permanent. Climbs walls at 1 unit every 2 ticks. | Never. An overhang knocks it off, facing the other way. |
 | **Balloon** | Permanent. Floats down from any height. | Never |
@@ -94,7 +94,8 @@ Losing is gentle. The Grunion looks surprised and drifts up and away in a bubble
 - A Grunion is safe when it comes within 4 units across and 6 up or down of the pool point. Guards do not count until they are let go.
 - The level ends when everyone has arrived and nobody is left on the land, or when time runs out. Anyone still walking when time runs out is not saved.
 - One star: the goal. Two stars: at least halfway between the goal and the three-star number. Three stars: everyone, or the level's `best` where saving everyone is impossible.
-- **Give up** makes everyone sneeze, 4 ticks apart, and stops new arrivals. It asks for a second tap unless the goal is met, when it reads **Finish**.
+- Stars count from the moment they are earned, so leaving a level early does not lose them.
+- **Give up** makes everyone sneeze, 4 ticks apart, and stops new arrivals. It asks for a second tap, not counting a quick double tap, unless the goal is met, when it reads **Finish**.
 
 ## 4. Help for new players
 
@@ -102,13 +103,13 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 | Aid | Behaviour |
 |---|---|
-| Undo | Goes back 5 seconds. After a failed level, "Rewind 10 seconds" is offered. If the level is lost again, it offers 10 seconds more each time. |
+| Undo | Goes back 5 seconds. After a failed level, a rewind is offered. It goes back 10 seconds, or to 10 seconds before the loss that put the goal out of reach, or to just before the job that caused it. If the level is lost again, it offers 10 seconds more each time. |
 | Show me | Plays a worked solution. It earns no stars. |
 | Pause | Jobs can be given while paused |
 | Fast | Runs at 4 times speed |
 | No time limit | A setting on the first screen |
 | Let go | Guards can be released |
-| Guard hint | When only guards are left, a tip says to let them go, or to tap Finish once the goal is met |
+| Hints | A tip appears when only guards are left, when too many are lost to reach the goal, and when nothing has happened for 40 seconds |
 | Tunnel early | A spade can be handed over before the wall is reached |
 | Open levels | Every level can be played from the start; the next unfinished one is marked |
 
@@ -116,7 +117,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Giving a job:** choose the job, then tap a Grunion. On press, the nearest one that can take the job is locked and ringed, so it cannot slip away before release. The search radius is the larger of 16 units and 34 screen pixels. A second tap in the same place within 0.4 seconds is ignored, so a double tap does not spend two jobs.
 
-**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. A player who moves it takes charge, until the next one reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
+**Moving the view:** drag. More than 12 pixels of movement is a drag, not a tap. If the tide pool is off screen, a small sign at the edge points to it. When the level is wider than the screen, the view follows the first fish by itself, and stays with the pool while others are arriving. When a fish is given a job, the view goes with it, except a Guard, who stays behind. It stays put for a job that everyone needs, such as the balloons in level 3. A player who drags the view takes charge. It follows again when they give a job, or have done nothing for 6 seconds of play and another fish reaches the pool. It holds still while paused and under a finger, and does not follow by itself for players who ask for reduced motion, except in Show me.
 
 **Going back:** the address says which level is open, so the browser's Back button leaves a level for the start screen, and a reload stays on the level.
 
@@ -125,10 +126,10 @@ These go beyond the classic style. They are there for young children, and Mark c
 **Screens**
 
 1. **Start.** Title, animated beach, one large Play button, twelve levels in three groups with stars, and settings for music, effects and time limit.
-2. **Play.** Top bar: levels, title, safe and goal, still to go, time, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
+2. **Play.** Top bar: levels, title, safe and goal, still to go, time, one switch for all sound, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
 3. **Result.** Stars, one plain sentence, and Next level, Rewind, Play again, Show me and All levels as they apply.
 
-**Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide, and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
+**Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide (48 on phones held sideways that are under 660 wide), and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
 
 **Accessibility:** jobs are told apart by picture and word, never by colour alone. Buttons have spoken names. Focus is visible. Motion settings are respected. No information is given by sound alone.
 
@@ -145,7 +146,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 - One original tune per world, 32 beats or longer, calm and music-box-like. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
 - Short effects for arriving, taking a job, planks, last planks, digging, clinking, sneezing, bumping, urchins, crabs and reaching the pool.
-- Sound starts only after the first tap. Music and effects switch off separately.
+- Sound starts only after the first tap. Music and effects switch off separately on the start screen, and together during a level.
 
 ## 8. Saving and privacy
 
@@ -176,7 +177,7 @@ Teaches Stairs. A ledge too high to step onto. Starting too close wastes a job b
 - Crowd 10, goal 6, three stars at 10, time 180 s, starting pace 40
 - Jobs: stairs 5
 - Terrain, in paint order: soft rect [0, 240, 390, 80]; soft rect [380, 218, 260, 102]; soft oval [470, 222, 50, 10]
-- Tip: "Tap Stairs, then a Grunion walking to the ledge. Start a little before it."
+- Tip: "Tap Stairs, then a Grunion a little before the ledge. If the planks run out too soon, tap them again."
 - Worked solution: stairs at x 334 heading right
 
 #### 3. Off the high dune
@@ -199,7 +200,7 @@ Teaches Guard and Let go. A gap over urchins needs two flights of stairs while t
 - Jobs: stairs 4, guard 2
 - Terrain, in paint order: soft rect [0, 200, 280, 120]; soft rect [350, 200, 290, 120]; soft oval [60, 202, 60, 8]
 - Urchin beds [x, y, w, h]: [280, 285, 70, 35]
-- Tip: "A Guard holds everyone back while the boardwalk goes up. Let go when it is ready."
+- Tip: "Stairs from the edge, then a Guard to hold the rest. Tap the builder again for more planks, then Let go."
 - Worked solution: stairs at x 272 heading right; then guard at x 225 heading right; then stairs to the builder who has just run out of planks; then free after waiting 230 ticks
 
 ### World 2: Coral Caves

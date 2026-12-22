@@ -12,11 +12,15 @@ import { starRow } from './star-row.ts';
 
 const UNDO_SECONDS = 5;
 const REWIND_SECONDS = 10;
+/** A job given no more than this many seconds before the loss that settled it is probably the cause. */
+const BLAME = 20;
 /** A second tap this soon, in milliseconds, and this near, in pixels, belongs to the first. */
 const DOUBLE_TAP_TIME = 400;
 const DOUBLE_TAP_REACH = 34;
 const PACE_STEP = 10;
 const KEY_PAN = 40;
+/** A tap this soon after "Sure?" appears, in milliseconds, is the end of a double tap and not an answer. */
+const SURE_SOON = 400;
 /** How long "Sure?" waits for a second tap, in milliseconds. */
 const SURE_TIME = 2500;
 
@@ -27,6 +31,12 @@ const LAST_LOOK = 1.2;
 const POINT_OUT = 36;
 
 const WATCH = 'Watch how it can be done. There are other ways too!';
+/** Seconds of play in which nothing happens, before a hint. The longest walk to a pool takes about 30. */
+const QUIET = 40;
+const TOO_FEW = 'Too many have drifted off to reach the goal. Undo goes back, or Give up to start again.';
+const STUCK = 'Stuck? Undo goes back, and Show me plays one way to do it.';
+const STUCK_GUARD = 'Is everyone waiting behind a Guard? Choose Let go, then tap the Guard.';
+const STUCK_WON = 'You have enough! Tap Finish to end the level.';
 const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
 const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
 
@@ -58,11 +68,21 @@ export class Game {
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private tool: Tool | undefined;
   private sureTimer: number | undefined;
+  private asked = 0;
+  /** How many jobs "Show me" has pointed out. */
+  private pointed = 0;
   /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
   private rewinds = 0;
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
-  /** The hint about a guard left standing has been given. */
-  private hinted = false;
+  /** Hints given since the level started or time jumped. */
+  private readonly hinted = new Set<string>();
+  /** What has happened so far, and the tick when that last changed. */
+  private news = '';
+  private newsAt = 0;
+  /** The best result reached so far, which counts even if the player then leaves. */
+  private earned = 0;
+  /** The result has been announced. */
+  private announced = false;
   /** Seconds since the level ended. */
   private ended = 0;
   /** Stops every listener at once. */
@@ -87,6 +107,7 @@ export class Game {
       tap: ({ id, tool }, x, y) => {
         if (!this.session.give(id, tool)) return;
         this.lastTap = { tool, x, y, at: performance.now() };
+        this.followJob(id, tool);
         this.tip.hidden = true;
       },
       drag: (dx) => {
@@ -103,6 +124,7 @@ export class Game {
     this.sizes.disconnect();
     this.calm();
     this.result.close();
+    this.dropFocus();
     this.view.dispose();
   }
 
@@ -113,11 +135,8 @@ export class Game {
     const events = session.takeEvents();
     view.react(events);
     this.options.sound.react(events);
-    if (session.over) {
-      // Counted at once, so leaving before the result is shown loses nothing.
-      if (this.ended === 0) this.count();
-      this.ended += seconds;
-    } else this.ended = 0;
+    this.count();
+    this.ended = session.over ? this.ended + seconds : 0;
     if (this.ended >= LAST_LOOK && !this.result.open) this.finish();
     this.hint();
 
@@ -126,7 +145,7 @@ export class Game {
     const target = lock && (session.sim.crowd[lock.id] as Grunion | undefined);
     // Holding still under a finger, and while paused, makes the fish easier to tap.
     if (!session.paused && !this.pointer.busy && (!this.still || session.show))
-      this.follow.update(view.camera, session.sim, seconds);
+      this.follow.update(view.camera, session.sim, seconds, session.speed);
     this.canvas.style.cursor = target ? 'pointer' : 'grab';
     view.draw(session.sim, seconds, session.part, target);
     this.hud.update(session, this.tool, this.sureTimer !== undefined);
@@ -153,22 +172,50 @@ export class Game {
 
   /** In "Show me", chooses each job as it is given. */
   private pointOut(): void {
-    this.tool = this.shown?.tool ?? this.tool;
+    const { shown } = this;
+    if (!shown) return;
+    this.tool = shown.tool;
+    const given = this.session.log.length;
+    if (given === this.pointed) return;
+    this.pointed = given;
+    this.followJob(shown.id, shown.tool);
   }
 
-  /** A guard left alone keeps the level going until the time runs out, which is a long wait. */
+  private followJob(id: number, tool: Tool): void {
+    const { jobs, count } = this.level;
+    this.follow.gave(id, tool !== 'free' && (jobs[tool] ?? 0) >= count && this.session.sim.left[tool] > 0);
+  }
+
+  /** Speaks up when waiting will not help, once for each reason. */
   private hint(): void {
     const { session, level } = this;
     const { sim } = session;
-    if (this.hinted || session.show || session.over || sim.spawned < level.count || sim.out === 0) return;
-    if (sim.crowd.filter((c) => c.state === 'guard').length < sim.out) return;
-    this.hinted = true;
-    this.say(sim.home >= level.goal ? ONLY_GUARDS_WON : ONLY_GUARDS);
+    if (session.show || session.over || sim.waking) return;
+    const news = [sim.spawned, sim.home, sim.gone, session.log.length].join();
+    if (news !== this.news) {
+      this.news = news;
+      this.newsAt = sim.tick;
+    }
+    const won = sim.home >= level.goal;
+    const guards = sim.crowd.filter((c) => c.state === 'guard').length;
+    const allOut = sim.spawned === level.count;
+    let text: string | undefined;
+    if (level.count - sim.gone < level.goal) text = TOO_FEW;
+    // A guard left alone keeps the level going until the time runs out, which is a long wait.
+    else if (allOut && sim.out > 0 && guards === sim.out) text = won ? ONLY_GUARDS_WON : ONLY_GUARDS;
+    else if (allOut && sim.tick - this.newsAt > QUIET * TICKS)
+      text = won ? STUCK_WON : guards > 0 ? STUCK_GUARD : STUCK;
+    if (text === undefined || this.hinted.has(text)) return;
+    this.hinted.add(text);
+    this.say(text);
   }
 
+  /** Stars count from the moment they are earned. */
   private count(): void {
+    if (this.session.show) return;
     const earned = stars(this.level, this.session.sim.home);
-    if (earned > 0 && !this.session.show) this.options.won(earned);
+    if (earned > this.earned) this.options.won(earned);
+    this.earned = Math.max(this.earned, earned);
   }
 
   private aimAt(x: number, y: number): Lock | undefined {
@@ -185,20 +232,52 @@ export class Game {
   }
 
   private undo(seconds: number): void {
+    if (this.session.show) return;
     this.session.undo(seconds);
     this.afterJump();
   }
 
   private rewind(): void {
+    const seconds = this.rewindSeconds;
+    const lost = this.session.sim.crowd.filter((c) => c.state === 'lost').map((c) => c.id);
     this.rewinds++;
     this.session.fast = false;
     this.session.paused = false;
-    this.undo(REWIND_SECONDS * this.rewinds);
+    this.undo(seconds);
+    // Look at someone who can now be saved, who may be far from where the level ended.
+    const { crowd } = this.session.sim;
+    const back = lost.find((id) => id < crowd.length && crowd[id].state !== 'lost');
+    if (back === undefined) return;
+    this.view.camera.lookAt(crowd[back].x);
+    this.follow.gave(back, false);
+  }
+
+  /**
+   * At least 10 seconds. If the goal went out of reach, to 10 seconds before that loss, or to just
+   * before the job that led to it. More each time.
+   */
+  private get rewindSeconds(): number {
+    const { sim, log } = this.session;
+    const { count, goal } = this.level;
+    // When each was lost, in order. Giving up sends the rest away, and those do not count.
+    const gaveUp = log.find((c) => c.do === 'wake')?.t ?? Infinity;
+    const losses = sim.crowd
+      .filter((c) => c.state === 'lost')
+      .map((c) => sim.tick - c.t)
+      .filter((t) => t <= gaveUp);
+    losses.sort((a, b) => a - b);
+    const fatal = losses.at(count - goal);
+    if (fatal === undefined) return REWIND_SECONDS * (this.rewinds + 1);
+    let to = fatal - REWIND_SECONDS * TICKS;
+    const blame = log.filter((c) => c.do === 'job' && c.t <= fatal).at(-1);
+    if (blame && fatal - blame.t < BLAME * TICKS) to = Math.min(to, blame.t - TICKS);
+    return Math.ceil((sim.tick - to) / TICKS / 5) * 5 + REWIND_SECONDS * this.rewinds;
   }
 
   private restart(): void {
     this.rewinds = 0;
     this.session = new Session(this.level, this.options);
+    this.follow.reset();
     this.view.showStart();
     this.say(this.level.tip);
     this.afterJump();
@@ -208,26 +287,35 @@ export class Game {
   private afterJump(): void {
     this.pointer.cancel();
     this.view.settle();
-    this.follow.reset();
-    this.hinted = false;
+    // A warning belongs to the moment that has been taken back.
+    if (this.hinted.has(this.tip.textContent)) this.tip.hidden = true;
+    this.hinted.clear();
+    this.news = '';
     this.calm();
     this.lastTap = undefined;
     this.ended = 0;
+    this.announced = false;
     if (!this.result.open) return;
     this.result.close();
-    // Closing hands the focus back to Give up, where Space would press it.
-    byId('pause', HTMLButtonElement).focus();
+    this.dropFocus();
+  }
+
+  /** Closing the result hands the focus back to whatever had it, such as Give up, where Space would press it. */
+  private dropFocus(): void {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
 
   private giveUp(): void {
     const { sim } = this.session;
     if (this.session.show) return;
     if (sim.home < this.level.goal && this.sureTimer === undefined) {
+      this.asked = performance.now();
       this.sureTimer = window.setTimeout(() => {
         this.sureTimer = undefined;
       }, SURE_TIME);
       return;
     }
+    if (this.sureTimer !== undefined && performance.now() - this.asked < SURE_SOON) return;
     this.calm();
     this.session.giveUp();
   }
@@ -273,7 +361,7 @@ export class Game {
       ['show-again', true],
       ['all-levels', true],
     ];
-    byId('rewind', HTMLButtonElement).textContent = `Rewind ${REWIND_SECONDS * (this.rewinds + 1)} seconds`;
+    byId('rewind', HTMLButtonElement).textContent = `Rewind ${this.rewindSeconds} seconds`;
     byId('show-again', HTMLButtonElement).textContent = show ? 'Show me again' : 'Show me';
     let first: HTMLButtonElement | undefined;
     for (const [id, wanted] of choices) {
@@ -283,7 +371,9 @@ export class Game {
       button.classList.toggle('main', button === first);
     }
     this.calm();
-    this.options.sound.fanfare(won);
+    // Escape closes the result, and it opens again because there is nothing else to do. Once is enough.
+    if (!this.announced) this.options.sound.fanfare(won);
+    this.announced = true;
     this.result.showModal();
     first?.focus();
   }

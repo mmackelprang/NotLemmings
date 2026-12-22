@@ -411,9 +411,25 @@ export class Sim {
     this.plank(c.dir > 0 ? c.x - 1 : c.x - 6, c.y - PLANK_HEIGHT, c.planks);
     c.y -= PLANK_HEIGHT;
     c.x = ahead;
+    this.closeGap(c);
     c.planks--;
     this.say(c.planks < WARNING_PLANKS ? 'lastplanks' : 'plank', c);
     if (c.planks === 0) this.become(c, 'shrug');
+  }
+
+  /**
+   * A plank reaches 2 units past the builder's new place. If land begins 4 past it, the one empty
+   * column between is too thin to see, but everyone would fall down it. So the plank is a bit longer.
+   */
+  private closeGap(c: Grunion): void {
+    const x = c.x + 3 * c.dir;
+    // Not a gap if a walker could step down onto something there.
+    for (let y = c.y; y <= c.y + STEP; y++) if (this.at(x, y)) return;
+    for (let y = c.y - TALL; y <= c.y + STEP; y++) {
+      if (!this.at(x + c.dir, y)) continue;
+      this.plank(x, c.y, c.planks, 1);
+      return;
+    }
   }
 
   private tunnel(c: Grunion): void {
@@ -537,8 +553,8 @@ export class Sim {
     this.edits.push({ kind: 'slot', x, y, w, h });
   }
 
-  private plank(x: number, y: number, n: number): void {
-    const [w, h] = [PLANK_WIDTH, PLANK_HEIGHT];
+  private plank(x: number, y: number, n: number, w = PLANK_WIDTH): void {
+    const h = PLANK_HEIGHT;
     for (let j = y; j < y + h; j++) {
       for (let i = x; i < x + w; i++) {
         if (this.inside(i, j) && !this.at(i, j)) this.land[j * this.level.width + i] = LAND.plank;

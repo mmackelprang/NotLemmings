@@ -243,6 +243,29 @@ describe('Stairs', () => {
     expect(c.dir).toBe(1);
   });
 
+  test('wherever they start, no gap is left before the wall', () => {
+    for (const dir of [1, -1] as const) {
+      for (let start = 0; start < 12; start++) {
+        // A ledge 22 high, which a full flight just reaches or stops early at.
+        const ledge = dir > 0 ? soft(400, GROUND - 22, 240, 22) : soft(0, GROUND - 22, 240, 22);
+        const sim = world({
+          shapes: [FLAT, ledge],
+          count: 4,
+          pace: 1,
+          spawn: { x: 320, y: GROUND, dir },
+        });
+        const c = walker(sim);
+        const from = dir > 0 ? 348 + start : 291 - start;
+        until(sim, () => c.x === from);
+        give(sim, c, 'stairs');
+        // The fourth comes along after the stairs are finished.
+        const next = () => sim.crowd.at(3);
+        until(sim, () => next() !== undefined && Math.abs((next()?.x ?? 0) - 320) > 100);
+        expect([dir, start, next()?.y]).toEqual([dir, start, GROUND - 22]);
+      }
+    }
+  });
+
   test('turns around under a low ceiling', () => {
     const sim = world({ shapes: [FLAT, soft(0, GROUND - 30, 640, 10)] });
     const c = walker(sim);
