@@ -1,4 +1,5 @@
 // Meerkats in dry, open country, from afternoon to starlight. All drawn for this game.
+import { MEERKAT_TUNES } from '../audio/meerkats.ts';
 import { HEIGHT } from '../sim/index.ts';
 import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { noise } from '../view/paint.ts';
@@ -540,7 +541,9 @@ export const MEERKATS: Theme = {
       skyline: stacks,
     },
   ],
+  tunes: MEERKAT_TUNES,
   words: {
+    title: 'Meerkat Run',
     one: 'Meerkat',
     many: 'Meerkats',
     tagline: 'Small paws, big dreams, wrong turn. Help them back to the burrow.',

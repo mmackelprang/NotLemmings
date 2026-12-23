@@ -1,7 +1,7 @@
 import type { SimEvent } from '../sim/index.ts';
 import { EFFECTS, LOST, WON } from './effects.ts';
 import type { Note } from './notes.ts';
-import { TUNES, tuneNotes } from './tunes.ts';
+import { tuneNotes, type Tune } from './tunes.ts';
 
 /** Music stays in the background, well under the effects. */
 const MUSIC_LOUDNESS = 0.25;
@@ -19,7 +19,7 @@ export class Sound {
   private effectsBus: GainNode | undefined;
   private wantsMusic: boolean;
   private wantsEffects: boolean;
-  private tune = TUNES[0];
+  private tune: Tune | undefined;
   private halfBeat = 0;
   /** When the next half beat is due, on the audio clock. */
   private due = 0;
@@ -76,9 +76,8 @@ export class Sound {
     this.fade(this.effectsBus, on ? EFFECTS_LOUDNESS : 0);
   }
 
-  /** Changes to a world's tune. Carries on if it is already playing. */
-  play(world: number): void {
-    const tune = TUNES[world];
+  /** Changes to a tune. Carries on if it is already playing. */
+  play(tune: Tune): void {
     if (tune === this.tune) return;
     this.tune = tune;
     this.halfBeat = 0;
@@ -108,12 +107,13 @@ export class Sound {
   }
 
   private topUp(): void {
-    if (!this.musicBus || this.ctx?.state !== 'running') return;
+    const { tune } = this;
+    if (!tune || !this.musicBus || this.ctx?.state !== 'running') return;
     const now = this.ctx.currentTime;
     if (this.due < now) this.due = now + 0.05;
-    for (; this.due < now + AHEAD; this.due += this.tune.beat / 2, this.halfBeat++) {
+    for (; this.due < now + AHEAD; this.due += tune.beat / 2, this.halfBeat++) {
       if (!this.wantsMusic) continue;
-      for (const note of tuneNotes(this.tune, this.halfBeat)) sing(this.ctx, this.musicBus, note, this.due);
+      for (const note of tuneNotes(tune, this.halfBeat)) sing(this.ctx, this.musicBus, note, this.due);
     }
   }
 }

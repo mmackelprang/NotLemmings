@@ -14,7 +14,8 @@ The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset 
 | Meerkats, stork, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
 | Buttons and icons | `index.html`, `src/ui/star-row.ts` | Drawn in code. Undo, Pause, Fast and Sound are everyday symbols | Distinct |
 | Twelve level layouts | `src/levels` | Drawn for this game, listed in SPEC section 9 | No copy found. See below |
-| Three tunes | `src/audio/tunes.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and compared again, from memory, with about 100 themes. Seven notes of tune 1 matched Bach's Badinerie and were changed. See below |
+| Three tunes for the grunions | `src/audio/grunions.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and compared again, from memory, with about 100 themes. Seven notes of tune 1 matched Bach's Badinerie and were changed. See below |
+| Six tunes for the dodos and meerkats | `src/audio/dodos.ts`, `meerkats.ts` | Written for this game, 23 December 2026 | Compared by an independent agent, from memory, with 425 phrases of known tunes. Bars that came near "Alle Vögel sind schon da", the Marseillaise, a Final Fantasy theme, Tetris, "The Wheels on the Bus" and "Popcorn" were changed. See below |
 | Sound effects | `src/audio/effects.ts` | Made from plain tones and noise | Distinct |
 | Fonts | none | The player's own device | Not applicable |
 
@@ -24,5 +25,6 @@ There are no image, sound or font files, and the shipped page contains no third-
 
 - **The eight jobs, 12 planks to a staircase and a top pace of 99** follow the classic style, as the spec asks. They are rules of play, not art, but the reviewer could not settle whether every number should stay the same.
 - **Level 5**, with walled platforms to dig down through, uses an idea familiar in this kind of game. The map is its own.
-- **The tunes** need a person to listen. The first tune's opening was changed because the prototype's began like a playground chant.
+- **All nine tunes** need a person to listen. The first tune's opening was changed because the prototype's began like a playground chant.
+- **The titles** Dodo Run and Meerkat Run follow Grunion Run. A quick search on 23 December 2026 found small games already called Dodo Run on the App Store and itch.io. It found none called Meerkat Run, but Meerkatz Challenge (iOS) is a meerkat puzzle game that reviewers compared with the classic style. This was not a trademark check.
 - **Meerkats** are the best-known animal here, from a film and from adverts. Ours have a plain scarf and nothing else. Do not give them clothes, an accent or a catchphrase.

@@ -1,16 +1,34 @@
 import { expect, test } from 'vitest';
 import { EFFECTS, LOST, WON } from '../../src/audio/effects.ts';
-import { ROUND, TUNES, tuneNotes } from '../../src/audio/tunes.ts';
-import { WORLDS } from '../../src/levels/index.ts';
+import { ROUND, tuneNotes } from '../../src/audio/tunes.ts';
+import { THEMES } from '../../src/themes/index.ts';
+import { THEME_IDS } from '../../src/themes/theme.ts';
 
-test('a tune for every world, each 64 beats and none like another', () => {
-  expect(TUNES).toHaveLength(WORLDS.length);
+const TUNES = THEME_IDS.flatMap((id) => THEMES[id].tunes);
+
+test('every animal has three tunes, each 64 beats and none like another', () => {
+  expect(TUNES).toHaveLength(9);
   for (const tune of TUNES) {
     expect(tune.melody).toHaveLength(ROUND);
     expect(ROUND / 2).toBe(64);
     expect(tune.chords).toHaveLength(ROUND / 8);
   }
   expect(new Set(TUNES.map(({ melody }) => melody.join())).size).toBe(TUNES.length);
+});
+
+test('every animal has a band of its own, which plays all its tunes', () => {
+  const bands = THEME_IDS.map((id) => new Set(THEMES[id].tunes.map(({ band }) => band)));
+  for (const band of bands) expect(band.size).toBe(1);
+  expect(new Set(bands.flatMap((band) => [...band])).size).toBe(THEME_IDS.length);
+});
+
+test('the melody agrees with the chord on strong beats, but for a passing note or two', () => {
+  for (const { melody, chords } of TUNES) {
+    const clashes = melody.filter(
+      (step, k) => step !== null && k % 4 === 0 && ![0, 2, 4, 6].includes((step - chords[k >> 3] + 7) % 7),
+    );
+    expect(clashes.length).toBeLessThanOrEqual(1);
+  }
 });
 
 test('every tune drives along: brisk, with a bass that never rests', () => {

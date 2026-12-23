@@ -1,4 +1,5 @@
 // Dodos on a tropical island, by day. All drawn for this game.
+import { DODO_TUNES } from '../audio/dodos.ts';
 import { HEIGHT } from '../sim/index.ts';
 import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { noise } from '../view/paint.ts';
@@ -506,7 +507,9 @@ export const DODOS: Theme = {
       skyline: volcano,
     },
   ],
+  tunes: DODO_TUNES,
   words: {
+    title: 'Dodo Run',
     one: 'Dodo',
     many: 'Dodos',
     tagline: 'Big beaks, tiny wings, no plan at all. Help them back to the nest.',

@@ -1,4 +1,5 @@
 // The first theme, and the one the game is named after: small silver fish on a moonlit beach.
+import { GRUNION_TUNES } from '../audio/grunions.ts';
 import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { bricks, coral, sand } from '../view/paint.ts';
 import { sea, type Light } from '../view/scenery.ts';
@@ -299,7 +300,9 @@ export const GRUNIONS: Theme = {
       skyline: castles,
     },
   ],
+  tunes: GRUNION_TUNES,
   words: {
+    title: 'Grunion Run',
     one: 'Grunion',
     many: 'Grunions',
     tagline: 'Little fish, big moon, long walk. Help them back to the water.',
