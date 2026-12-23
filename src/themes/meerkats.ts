@@ -5,12 +5,13 @@ import { noise } from '../view/paint.ts';
 import type { Light } from '../view/scenery.ts';
 import type { Theme } from './theme.ts';
 
-const SUN: Light = { color: '#ffe9a0', halo: '#ffe08a' };
+const SUN: Light = { color: '#ffe9a0', halo: '#ffe08a', sets: '#ff7a3d' };
 const [FUR, PALE, DARK] = ['#d9a566', '#fbe8c6', '#5a3b2a'];
 
 const meerkat: Animal = {
   colors: ['#ff6b57', '#ffd23f', '#22c7a9', '#4f95ff', '#ff7fb8', '#a4dd4c'],
   leg: () => '#c98f52',
+  plank: '#e3b982',
   // A thin arm with a dark paw
   arm: (g, _fin, x, y, turn) => {
     blob(g, x, y, 2.7, 1.05, '#c98f52', turn);
@@ -18,11 +19,14 @@ const meerkat: Animal = {
   },
   // A tall flat stone
   shield: (g) => {
-    g.fillStyle = '#8f7f9a';
+    g.fillStyle = '#e9e0ee';
+    g.strokeStyle = '#4d3f59';
+    g.lineWidth = 0.9;
     g.beginPath();
     g.roundRect(4, -15.4, 5.8, 18.4, [3.4, 2.4, 1.2, 1.6]);
     g.fill();
-    g.fillStyle = '#c3b4cb';
+    g.stroke();
+    g.fillStyle = '#ffffff';
     g.beginPath();
     g.roundRect(4.7, -14.4, 2, 16.4, 1);
     g.fill();
@@ -105,7 +109,7 @@ function burrow(g: Ctx, t: number): void {
   g.bezierCurveTo(-21, -13, -15, -30, 0, -30);
   g.bezierCurveTo(15, -30, 21, -13, 26, 0);
   g.fill();
-  g.fillStyle = '#d08352';
+  g.fillStyle = '#dd9a66';
   g.beginPath();
   g.moveTo(-23, 0);
   g.bezierCurveTo(-19, -11, -15, -27.5, -3, -27.5);
@@ -119,7 +123,7 @@ function burrow(g: Ctx, t: number): void {
     [19, -4, 1.1],
   ])
     blob(g, x, y, r * 1.4, r, '#8a472b');
-  // The door, ringed with stones
+  // The door, with grass hanging over it
   const door = (grow: number, color: string): void => {
     g.fillStyle = color;
     g.beginPath();
@@ -139,9 +143,20 @@ function burrow(g: Ctx, t: number): void {
   g.beginPath();
   g.arc(0, -5, 9.5, Math.PI * 0.82, Math.PI * 0.18);
   g.fill();
-  for (let i = 0; i <= 8; i++) {
-    const a = Math.PI + (i / 8) * Math.PI;
-    blob(g, Math.cos(a) * 12.4, -8 + Math.sin(a) * 12.4, 2.5, 2.1, i % 2 ? '#e8cfae' : '#c9a988', a);
+  g.strokeStyle = '#8a472b';
+  g.lineWidth = 2.6;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(-12, -0.6);
+  g.lineTo(-12, -9);
+  g.arc(0, -9, 12, Math.PI, 0);
+  g.lineTo(12, -0.6);
+  g.stroke();
+  for (let i = 0; i < 9; i++) {
+    const x = -10 + i * 2.5;
+    const y = -9 - Math.sqrt(Math.max(0, 196 - x * x));
+    line(g, i % 2 ? '#8fae4a' : '#b9cf62', 1.3, x, y, x * 1.12, y + 4 + (i % 3) * 1.4);
+    line(g, '#a3c050', 1.1, x, y, x * 1.2 + 1, y - 3 - (i % 2));
   }
 }
 
@@ -489,14 +504,14 @@ export const MEERKATS: Theme = {
   spike: aloe,
   splash: ['#ffd98a', '#ffffff', '#ffb052'],
   prick: ['#5fc0a0', '#ffffff'],
-  planks: ['#a9713f', '#94602f', '#bd8450'],
+  planks: ['#e3b982', '#cfa06a', '#f0cfa0'],
   looks: [
     {
       sky: ['#2f7fae', '#ffd58a'],
       later: ['#3b2f6b', '#ff7f5a'],
       light: SUN,
       stars: 'come out',
-      far: plain('#5f5b2f', '#a8943f', '#e6cf7a80'),
+      far: plain('#4f4d29', '#857638', '#e6cf7a80'),
       hills: ['#6c6636', '#535030', '#3d3e2a'],
       rim: '#ffe48f',
       paint: ochre,

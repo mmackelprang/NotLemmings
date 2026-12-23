@@ -10,8 +10,8 @@ The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset 
 | Tips, results and other text | `src/levels`, `src/ui` | Written for this game | No match found |
 | Fish, gull, crab, urchins, pool, tools | `src/themes/grunions.ts`, `src/view/characters.ts` | Drawn in code for this game | Distinct |
 | Land, sky, sea, skylines, start picture | `src/view/paint.ts`, `scenery.ts`, `poster.ts` | Drawn in code for this game | Distinct |
-| Dodos, parrot, nest, monkey, brambles, and their three worlds | `src/themes/dodos.ts` | Drawn in code and written for this game, 23 December 2026 | Not yet reviewed |
-| Meerkats, stork, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Not yet reviewed |
+| Dodos, parrot, nest, monkey, brambles, and their three worlds | `src/themes/dodos.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
+| Meerkats, stork, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
 | Buttons and icons | `index.html`, `src/ui/star-row.ts` | Drawn in code. Undo, Pause, Fast and Sound are everyday symbols | Distinct |
 | Twelve level layouts | `src/levels` | Drawn for this game, listed in SPEC section 9 | No copy found. See below |
 | Three tunes | `src/audio/tunes.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and compared again, from memory, with about 100 themes. Seven notes of tune 1 matched Bach's Badinerie and were changed. See below |
@@ -25,3 +25,4 @@ There are no image, sound or font files, and the shipped page contains no third-
 - **The eight jobs, 12 planks to a staircase and a top pace of 99** follow the classic style, as the spec asks. They are rules of play, not art, but the reviewer could not settle whether every number should stay the same.
 - **Level 5**, with walled platforms to dig down through, uses an idea familiar in this kind of game. The map is its own.
 - **The tunes** need a person to listen. The first tune's opening was changed because the prototype's began like a playground chant.
+- **Meerkats** are the best-known animal here, from a film and from adverts. Ours have a plain scarf and nothing else. Do not give them clothes, an accent or a catchphrase.

@@ -56,3 +56,18 @@ test('meerkats can win a level, and the result speaks of the burrow', async ({ p
   });
   await expect(page.locator('#score')).toHaveText('10 of 10 are safe in the burrow.');
 });
+
+test('a level keeps its animal to the end when the choice changes in another tab', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#1');
+  const other = await context.newPage();
+  await other.goto('/');
+  await other.getByRole('radio', { name: 'Dodos' }).check();
+  await expect(page.locator('input[value="dodos"]')).toBeChecked();
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'grunions');
+  await page.getByRole('button', { name: 'Levels' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'dodos');
+  await expect(page.locator('#tagline')).toContainText('nest');
+});

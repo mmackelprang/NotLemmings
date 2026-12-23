@@ -43,6 +43,8 @@ export interface Animal {
   body: (g: Ctx, p: Pose, move: Move) => void;
   /** An arm with its middle at (x, y). */
   arm: (g: Ctx, fin: string, x: number, y: number, turn: number) => void;
+  /** The colour of a plank in the hand. */
+  plank: string;
   /** What a guard holds up in front, around x = 6.6. */
   shield: (g: Ctx) => void;
 }
@@ -236,7 +238,7 @@ export function figure(g: Ctx, animal: Animal, p: Pose): void {
     flap(2.4, -5, 0.3);
   } else if (s === 'stairs') {
     const lift = Math.abs(Math.sin(p.t * 0.22)) * 3;
-    g.fillStyle = '#c98a4b';
+    g.fillStyle = animal.plank;
     g.fillRect(3.6, -6 + lift, 7, 2);
     flap(2.8, -5.2 + lift * 0.5, 0.2);
   } else if (s === 'climb') {

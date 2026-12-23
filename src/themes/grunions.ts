@@ -10,6 +10,7 @@ const MOON: Light = { color: '#fff3c4', halo: '#fff3c4', marks: '#f0dca0' };
 const fish: Animal = {
   colors: ['#ff7f5c', '#ffb92e', '#2ec4a6', '#4d8dff', '#ff7fb5', '#9bd14b'],
   leg: (fin) => fin,
+  plank: '#c98a4b',
   arm: (g, fin, x, y, turn) => {
     blob(g, x, y, 2.6, 1.3, fin, turn);
   },

@@ -269,6 +269,12 @@ dd {
   font-size: 15px;
 }
 
+/* Sandy fur is hard to see on the bright yellow of the chosen job */
+body[data-theme='meerkats'] .job[aria-pressed='true'] canvas {
+  border-radius: 12px;
+  background: var(--plum);
+}
+
 #dock button[aria-pressed='true'],
 #dock #pause.on {
   background: var(--sun);
@@ -754,6 +760,12 @@ h2 {
 #themes label:has(:checked) {
   border-color: var(--sun);
   background: var(--plum-light);
+}
+
+@media (forced-colors: active) {
+  #themes label:has(:checked) {
+    border: 6px solid Highlight;
+  }
 }
 
 #themes label:has(:focus-visible) {

@@ -5,12 +5,13 @@ import { noise } from '../view/paint.ts';
 import { sea, type Light } from '../view/scenery.ts';
 import type { Theme } from './theme.ts';
 
-const SUN: Light = { color: '#fff0a8', halo: '#fff0a8' };
+const SUN: Light = { color: '#fff0a8', halo: '#fff0a8', sets: '#ff8a4a' };
 const BACK = '#76839c';
 
 const dodo: Animal = {
   colors: ['#ff7f5c', '#ffc23e', '#2fd0b0', '#5a9bff', '#ff86bd', '#a6dc55'],
   leg: () => '#f0a83c',
+  plank: '#d8c15c',
   // A stubby wing
   arm: (g, fin, x, y, turn) => {
     blob(g, x, y, 3, 1.8, fin, turn);
@@ -194,7 +195,7 @@ function parrot(g: Ctx, t: number): void {
 function monkey(g: Ctx, t: number, busy: boolean): void {
   g.save();
   const wave = busy ? Math.sin(t * 0.7) * 2.4 : Math.sin(t * 0.07) * 1.2;
-  const [fur, dark, face] = ['#a5673a', '#7a4626', '#f3cfa2'];
+  const [fur, dark, face] = ['#c98350', '#a5673a', '#fbdcb4'];
   // A curly tail
   g.strokeStyle = dark;
   g.lineWidth = 1.7;
@@ -475,7 +476,7 @@ export const DODOS: Theme = {
   looks: [
     {
       sky: ['#2577b8', '#8fd6d8'],
-      later: ['#7a4a9c', '#ff9f6b'],
+      later: ['#6a3a9c', '#ff9a4f'],
       light: SUN,
       far: sea,
       hills: ['#2f8a7a', '#22705f', '#195547'],

@@ -155,11 +155,17 @@ export class App {
     for (const name of SETTINGS) byId(name, HTMLInputElement).checked = settings[name];
     for (const choice of document.querySelectorAll<HTMLInputElement>('[name="theme"]'))
       choice.checked = choice.value === settings.theme;
-    document.body.dataset.theme = settings.theme;
-    byId('tagline', HTMLParagraphElement).textContent = this.theme.words.tagline;
+    // A level keeps its look to the end, even if the choice changes in another tab.
+    if (!this.game) this.dress();
     this.sound.music = settings.music;
     this.sound.effects = settings.effects;
     byId('sound', HTMLButtonElement).setAttribute('aria-pressed', String(settings.music || settings.effects));
+  }
+
+  /** Gives the page the colours and words of the animal chosen. */
+  private dress(): void {
+    document.body.dataset.theme = this.theme.id;
+    byId('tagline', HTMLParagraphElement).textContent = this.theme.words.tagline;
   }
 
   /** Shows whatever the address says. */
@@ -199,6 +205,7 @@ export class App {
     this.start.hidden = true;
     // Before the game is made, because it measures the space it has.
     this.stage.hidden = false;
+    this.dress();
     const { theme } = this;
     const { name, tip } = theme.words.levels[index];
     this.game = new Game(
@@ -225,6 +232,7 @@ export class App {
     this.game = undefined;
     this.stage.hidden = true;
     this.start.hidden = false;
+    this.dress();
     this.list();
     this.sound.play(0);
     if (played) document.querySelector<HTMLElement>(`[data-level="${this.level}"]`)?.focus();

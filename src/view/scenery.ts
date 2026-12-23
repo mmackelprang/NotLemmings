@@ -8,6 +8,8 @@ export interface Light {
   halo: string;
   /** Craters, if it is a moon. */
   marks?: string;
+  /** Its colour as it sinks out of sight. Left out, it stays up. */
+  sets?: string;
 }
 
 /** What makes one world look different from another. */
@@ -69,8 +71,15 @@ export function backdrop(
   const mx = w * (0.14 + late * 0.72);
   const mr = Math.min(w, h) * 0.085;
   // High enough to stay whole on a short, wide phone.
-  const my = Math.max(mr + 6, h * 0.2 - Math.sin(late * Math.PI) * h * 0.09 + 14);
+  const high = Math.max(mr + 6, h * 0.2 - Math.sin(late * Math.PI) * h * 0.09 + 14);
+  const { sets } = look.light;
+  const my = sets ? high + (h * 0.5 + mr * 1.2 - high) * late ** 2 : high;
   shine(g, look.light, mx, my, mr);
+  if (sets) {
+    g.globalAlpha = late;
+    shine(g, { color: sets, halo: sets }, mx, my, mr);
+    g.globalAlpha = 1;
+  }
 
   look.far(g, w, h * 0.5, h, mx, t);
   look.hills.forEach((color, k) => {
