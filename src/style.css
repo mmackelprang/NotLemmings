@@ -7,8 +7,24 @@
   --sun: #ffc145;
   --coral: #ff6f61;
   --safe: #9df0a5;
+  --plum-light: #28628f;
   --button: 78px;
   --icon: 50px;
+}
+
+/* Each animal has its own colours behind the buttons */
+body[data-theme='dodos'] {
+  --deep: #0b322d;
+  --ink: #072420;
+  --plum: #1b5a4c;
+  --plum-light: #267562;
+}
+
+body[data-theme='meerkats'] {
+  --deep: #3b1d24;
+  --ink: #29131a;
+  --plum: #6b3738;
+  --plum-light: #854845;
 }
 
 * {
@@ -232,7 +248,7 @@ dd {
 
 @media (hover: hover) {
   #dock button:hover {
-    background: #28628f;
+    background: var(--plum-light);
   }
 }
 
@@ -251,6 +267,12 @@ dd {
   background: var(--cream);
   color: var(--ink);
   font-size: 15px;
+}
+
+/* Sandy fur is hard to see on the bright yellow of the chosen job */
+body[data-theme='meerkats'] .job[aria-pressed='true'] canvas {
+  border-radius: 12px;
+  background: var(--plum);
 }
 
 #dock button[aria-pressed='true'],
@@ -589,7 +611,7 @@ h2 {
 
 @media (hover: hover) {
   #worlds button:hover {
-    background: #28628f;
+    background: var(--plum-light);
   }
 }
 
@@ -686,6 +708,69 @@ h2 {
   padding: 20px 16px max(20px, env(safe-area-inset-bottom));
   font-size: 12px;
   text-align: center;
+}
+
+/* Choosing an animal */
+
+#themes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 18px auto 0;
+  padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  border: 0;
+}
+
+#themes legend {
+  margin: 0 auto 8px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+#themes label {
+  position: relative;
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  min-width: 0;
+  padding: 8px 4px 10px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: var(--plum);
+  cursor: pointer;
+}
+
+#themes canvas {
+  width: 64px;
+  height: 64px;
+}
+
+/* The whole card is the button */
+#themes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#themes label:has(:checked) {
+  border-color: var(--sun);
+  background: var(--plum-light);
+}
+
+@media (forced-colors: active) {
+  #themes label:has(:checked) {
+    border: 6px solid Highlight;
+  }
+}
+
+#themes label:has(:focus-visible) {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
 }
 
 /* A small phone on its side: just room for six jobs */

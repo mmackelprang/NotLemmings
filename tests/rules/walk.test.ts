@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest';
 import { LEVELS } from '../../src/levels/index.ts';
 import { Session } from '../../src/session/session.ts';
-import { FINS, feet } from '../../src/view/characters.ts';
+import { GRUNIONS } from '../../src/themes/grunions.ts';
+import { feet } from '../../src/view/characters.ts';
+
+const FINS = GRUNIONS.animal.colors;
 
 test('a foot on the ground stays where it is while the walker moves on', () => {
   let planted = 0;

@@ -1,11 +1,27 @@
-// Sky, sea and sand, drawn for this game.
-import type { Level } from '../sim/index.ts';
+// Sky, sea and hills, drawn for this game. What each place looks like is in src/themes.
 import type { Ctx } from './characters.ts';
-import { bricks, coral, noise, sand } from './paint.ts';
+import { noise } from './paint.ts';
+
+/** The moon or the sun, which crosses the sky as time passes. */
+export interface Light {
+  color: string;
+  halo: string;
+  /** Craters, if it is a moon. */
+  marks?: string;
+  /** Its colour as it sinks out of sight. Left out, it stays up. */
+  sets?: string;
+}
 
 /** What makes one world look different from another. */
 export interface Look {
   sky: readonly [top: string, bottom: string];
+  /** The sky that takes over in the second half of the level. */
+  later: readonly [top: string, bottom: string];
+  light: Light;
+  /** The stars fade towards morning, or come out towards night. Left out, there are none. */
+  stars?: 'fade' | 'come out';
+  /** Lies between the sky and the hills, from `top` to `bottom`. `x` is where the light is. */
+  far: (g: Ctx, w: number, top: number, bottom: number, x: number, t: number) => void;
   /** The hills behind, from far to near. */
   hills: readonly [string, string, string];
   /** The pale edge along every surface. */
@@ -16,37 +32,9 @@ export interface Look {
   skyline?: (g: Ctx, i: number) => void;
 }
 
-/** Indexed by `Level.world`. */
-const LOOKS: readonly [Look, Look, Look] = [
-  {
-    sky: ['#0b2545', '#2a7f95'],
-    hills: ['#1a5a73', '#17506a', '#123f58'],
-    rim: '#ffeec4',
-    paint: sand,
-  },
-  {
-    sky: ['#0a1f4d', '#6a5fc0'],
-    hills: ['#30408c', '#29357a', '#212a66'],
-    rim: '#ffc9bd',
-    paint: coral,
-    skyline: seaFans,
-  },
-  {
-    sky: ['#14213d', '#d9777f'],
-    hills: ['#4e3f6b', '#43355f', '#372b52'],
-    rim: '#fff3cf',
-    paint: bricks,
-    skyline: castles,
-  },
-];
-
-export function lookOf(world: Level['world']): Look {
-  return LOOKS[world];
-}
-
 /**
- * Everything behind the land. `late` runs from 0 to 1 as the time runs out: the moon crosses
- * the sky, and then dawn comes. `drift` is how far the view has moved, in page pixels.
+ * Everything behind the land. `late` runs from 0 to 1 as the time runs out: the moon or the sun
+ * crosses the sky, and then the sky changes. `drift` is how far the view has moved, in page pixels.
  */
 export function backdrop(
   g: Ctx,
@@ -65,14 +53,15 @@ export function backdrop(
   if (late > 0.5) {
     g.globalAlpha = (late - 0.5) * 1.3;
     const dawn = g.createLinearGradient(0, 0, 0, h);
-    dawn.addColorStop(0, '#6a7fd0');
-    dawn.addColorStop(1, '#ffc08a');
+    dawn.addColorStop(0, look.later[0]);
+    dawn.addColorStop(1, look.later[1]);
     g.fillStyle = dawn;
     g.fillRect(0, 0, w, h);
   }
   g.fillStyle = '#fff6d8';
-  for (let i = 0; i < 70; i++) {
-    g.globalAlpha = (0.35 + 0.5 * Math.abs(Math.sin(i + t * 0.02))) * (1 - late * 0.8);
+  const starry = look.stars === 'fade' ? 1 - late * 0.8 : look.stars ? Math.max(0, late * 2 - 1) : 0;
+  for (let i = 0; i < 70 && starry > 0; i++) {
+    g.globalAlpha = (0.35 + 0.5 * Math.abs(Math.sin(i + t * 0.02))) * starry;
     g.beginPath();
     g.arc(noise(i) * w, noise(i + 200) * h * 0.75, 0.7 + noise(i + 40) * 1.4, 0, Math.PI * 2);
     g.fill();
@@ -82,10 +71,17 @@ export function backdrop(
   const mx = w * (0.14 + late * 0.72);
   const mr = Math.min(w, h) * 0.085;
   // High enough to stay whole on a short, wide phone.
-  const my = Math.max(mr + 6, h * 0.2 - Math.sin(late * Math.PI) * h * 0.09 + 14);
-  moon(g, mx, my, mr);
+  const high = Math.max(mr + 6, h * 0.2 - Math.sin(late * Math.PI) * h * 0.09 + 14);
+  const { sets } = look.light;
+  const my = sets ? high + (h * 0.5 + mr * 1.2 - high) * late ** 2 : high;
+  shine(g, look.light, mx, my, mr);
+  if (sets) {
+    g.globalAlpha = late;
+    shine(g, { color: sets, halo: sets }, mx, my, mr);
+    g.globalAlpha = 1;
+  }
 
-  sea(g, w, h * 0.5, h, mx, t);
+  look.far(g, w, h * 0.5, h, mx, t);
   look.hills.forEach((color, k) => {
     const shift = drift * (0.12 + k * 0.14);
     const height = (x: number): number => {
@@ -114,62 +110,18 @@ export function backdrop(
   });
 }
 
-/** Sea fans and tubes, for the Coral Caves. */
-function seaFans(g: Ctx, i: number): void {
-  if (i % 2) {
-    for (const [x, y, r] of [
-      [-0.2, 0.62, 0.075],
-      [0, 0.95, 0.09],
-      [0.2, 0.74, 0.08],
-    ] as const) {
-      g.beginPath();
-      g.roundRect(x - r, -y, r * 2, y + 0.1, [r * 0.7, r * 0.7, 0, 0]);
-      g.fill();
-    }
-    return;
-  }
-  g.lineCap = 'round';
-  for (let k = -3; k <= 3; k++) {
-    const lean = k * 0.27;
-    g.lineWidth = 0.09 - Math.abs(k) * 0.009;
-    g.beginPath();
-    g.moveTo(0, 0.1);
-    g.quadraticCurveTo(lean * 0.2, -0.45, Math.sin(lean) * 0.8, -Math.cos(lean) * 0.95);
-    g.stroke();
-  }
-}
-
-/** Sandcastle towers with little flags, for Sandcastle Bay. */
-function castles(g: Ctx, i: number): void {
-  const tower = (x: number, half: number, high: number): void => {
-    g.fillRect(x - half, -high, half * 2, high + 0.1);
-    for (const k of [-1, 0, 1])
-      g.fillRect(x + k * half * 0.92 - half * 0.28, -high - 0.07, half * 0.56, 0.08);
-  };
-  const flip = i % 2 ? -1 : 1;
-  g.fillRect(-0.42, -0.34, 0.84, 0.44);
-  tower(-0.42 * flip, 0.13, 0.56);
-  tower(0.42 * flip, 0.12, 0.46);
-  tower(0.02, 0.17, 0.78);
-  g.fillRect(0.01, -1.12, 0.022, 0.3);
-  g.beginPath();
-  g.moveTo(0.03, -1.12);
-  g.lineTo(0.25, -1.05);
-  g.lineTo(0.03, -0.98);
-  g.fill();
-}
-
-export function moon(g: Ctx, mx: number, my: number, mr: number): void {
+export function shine(g: Ctx, light: Light, mx: number, my: number, mr: number): void {
   const halo = g.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 3.2);
-  halo.addColorStop(0, '#fff3c455');
-  halo.addColorStop(1, '#fff3c400');
+  halo.addColorStop(0, `${light.halo}55`);
+  halo.addColorStop(1, `${light.halo}00`);
   g.fillStyle = halo;
   g.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8);
-  g.fillStyle = '#fff3c4';
+  g.fillStyle = light.color;
   g.beginPath();
   g.arc(mx, my, mr, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#f0dca0';
+  if (!light.marks) return;
+  g.fillStyle = light.marks;
   for (const [x, y, r] of [
     [-0.3, -0.2, 0.2],
     [0.35, 0.25, 0.26],

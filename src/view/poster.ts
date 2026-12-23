@@ -1,13 +1,15 @@
-import { FINS, grunion, gull, pool, type Ctx } from './characters.ts';
-import { sand } from './paint.ts';
-import { moon, sea } from './scenery.ts';
+import type { Theme } from '../themes/theme.ts';
+import { figure, type Ctx } from './characters.ts';
+import { shine } from './scenery.ts';
 
 /** Walks across this much of the width, over and over. */
 const FROM = 0.04;
 const SPAN = 0.7;
 
 /** The moving picture on the start screen. `w` and `h` are in page pixels, `t` in ticks. */
-export function poster(g: Ctx, w: number, h: number, t: number): void {
+export function poster(g: Ctx, theme: Theme, w: number, h: number, t: number): void {
+  const { animal } = theme;
+  const [look] = theme.looks;
   const ground = (x: number): number => h * 0.88 - Math.sin((x / w) * Math.PI) * h * 0.11;
   const put = (x: number, y: number, size: number, draw: () => void): void => {
     g.save();
@@ -18,16 +20,16 @@ export function poster(g: Ctx, w: number, h: number, t: number): void {
   };
 
   const sky = g.createLinearGradient(0, 0, 0, h * 0.6);
-  sky.addColorStop(0, '#0b2545');
-  sky.addColorStop(1, '#2a7f95');
+  sky.addColorStop(0, look.sky[0]);
+  sky.addColorStop(1, look.sky[1]);
   g.fillStyle = sky;
   g.fillRect(0, 0, w, h);
-  sea(g, w, h * 0.52, h, w * 0.8, t);
-  moon(g, w * 0.8, h * 0.34, Math.min(w, h) * 0.09);
+  look.far(g, w, h * 0.52, h, w * 0.8, t);
+  shine(g, look.light, w * 0.8, h * 0.34, Math.min(w, h) * 0.09);
 
   const k = Math.min(h / 85, w / 125);
   put(w * 0.88, ground(w * 0.88) + 2, k * 0.85, () => {
-    pool(g, t);
+    theme.home(g, t);
   });
 
   g.save();
@@ -38,9 +40,9 @@ export function poster(g: Ctx, w: number, h: number, t: number): void {
   g.clip();
   g.translate(0, h * 0.7);
   g.scale(2, 2);
-  sand(g, w / 2 + 20);
+  look.paint(g, w / 2 + 20);
   g.restore();
-  g.strokeStyle = '#ffeec4';
+  g.strokeStyle = look.rim;
   g.lineWidth = 5;
   g.lineCap = 'round';
   g.beginPath();
@@ -48,7 +50,7 @@ export function poster(g: Ctx, w: number, h: number, t: number): void {
   g.stroke();
 
   put(w * 0.13, h * 0.5, k * 0.6, () => {
-    gull(g, t);
+    theme.carrier(g, t);
   });
   for (let i = 0; i < 5; i++) {
     const size = k * (0.95 + (i % 2) * 0.12);
@@ -56,10 +58,10 @@ export function poster(g: Ctx, w: number, h: number, t: number): void {
     const steps = t * 0.6 + i * 11;
     const x = w * (FROM + (((i * SPAN) / 5 + (steps * size) / w) % SPAN));
     put(x, ground(x) - 1, size, () => {
-      grunion(g, { state: 'walk', t: steps, fin: FINS[i], eager: i === 2 });
+      figure(g, animal, { state: 'walk', t: steps, fin: animal.colors[i], eager: i === 2 });
     });
   }
   put(w * 0.34, h * 0.6 + Math.sin(t * 0.03) * h * 0.03, k * 0.6, () => {
-    grunion(g, { state: 'fall', t, fin: FINS[5], floating: true });
+    figure(g, animal, { state: 'fall', t, fin: animal.colors[5], floating: true });
   });
 }

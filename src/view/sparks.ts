@@ -1,4 +1,5 @@
 import type { SimEvent } from '../sim/index.ts';
+import type { Theme } from '../themes/theme.ts';
 import type { Ctx } from './characters.ts';
 
 interface Spark {
@@ -17,17 +18,19 @@ const MOST = 400;
 export class Sparks {
   private all: Spark[] = [];
   private readonly rim: string;
+  private readonly theme: Theme;
 
-  constructor(rim: string) {
+  constructor(rim: string, theme: Theme) {
     this.rim = rim;
+    this.theme = theme;
   }
 
   react(events: readonly SimEvent[]): void {
     for (const e of events) {
       if (e.kind === 'dig') this.burst(e, 5, [this.rim, '#f2a65a'], 1.1);
       if (e.kind === 'boom') this.burst(e, 46, ['#d9f3ff', '#ffffff', '#8fd0ff', this.rim], 3);
-      if (e.kind === 'home') this.burst(e, 12, ['#8ff7e8', '#ffffff', '#5ff0df'], 1.5);
-      if (e.kind === 'urchin') this.burst(e, 14, ['#c08bff', '#ffffff'], 1.8);
+      if (e.kind === 'home') this.burst(e, 12, this.theme.splash, 1.5);
+      if (e.kind === 'urchin') this.burst(e, 14, this.theme.prick, 1.8);
       if (e.kind === 'clink') this.burst(e, 6, ['#c9fbff', '#ffffff'], 1.3);
       if (e.kind === 'job') this.burst(e, 7, ['#ffffff', '#ffe28a'], 1);
     }

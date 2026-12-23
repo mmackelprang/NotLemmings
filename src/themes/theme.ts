@@ -1,0 +1,46 @@
+import type { Animal, Ctx } from '../view/characters.ts';
+import type { Look } from '../view/scenery.ts';
+
+export const THEME_IDS = ['grunions', 'dodos', 'meerkats'] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
+
+/**
+ * Who is walking, where, and what it is all called. A theme changes only what is seen and read. The
+ * land, the rules and the stars are the same in every one, so nothing here may reach the simulation.
+ */
+export interface Theme {
+  id: ThemeId;
+  animal: Animal;
+  /** Where they are going. Stands on (0, 0), up to 27 either side and about 34 high. */
+  home: (g: Ctx, t: number) => void;
+  /** Brings them. They drop out at (0, 0). */
+  carrier: (g: Ctx, t: number) => void;
+  /** Grabs whoever walks past on either side. Stands on (0, 0). */
+  grabber: (g: Ctx, t: number, busy: boolean) => void;
+  /** One of a bed of prickly things to fall into. `r` is about 8. */
+  spike: (g: Ctx, x: number, y: number, r: number, t: number) => void;
+  /** Sparks for getting home, and for falling on a spike. */
+  splash: readonly string[];
+  prick: readonly string[];
+  planks: readonly [string, string, string];
+  /** Indexed by `Level.world`. */
+  looks: readonly [Look, Look, Look];
+  words: Words;
+}
+
+export interface Words {
+  one: string;
+  many: string;
+  tagline: string;
+  /** What a screen reader calls the picture of the level. */
+  place: string;
+  home: string;
+  /** For winning without a full score. */
+  cheer: string;
+  /** What these jobs do. The others do the same in every theme. */
+  stairs: string;
+  guard: string;
+  worlds: readonly [string, string, string];
+  /** In playing order. */
+  levels: readonly { name: string; tip: string }[];
+}

@@ -1,3 +1,5 @@
+import { THEME_IDS, type ThemeId } from '../themes/theme.ts';
+
 /** What is remembered on this device. Nothing else is kept, and nothing leaves it (SPEC section 8). */
 export interface Saved {
   /** Best result for each level, in playing order. */
@@ -6,6 +8,8 @@ export interface Saved {
   relaxed: boolean;
   music: boolean;
   effects: boolean;
+  /** Who is walking. */
+  theme: ThemeId;
 }
 
 export type Settings = Omit<Saved, 'stars'>;
@@ -27,11 +31,11 @@ function fromLater(): boolean {
 }
 
 function read(): Saved {
-  const saved: Saved = { stars: [], relaxed: false, music: true, effects: true };
+  const saved: Saved = { stars: [], relaxed: false, music: true, effects: true, theme: 'grunions' };
   try {
     const found: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (typeof found !== 'object' || found === null) return saved;
-    const { version, stars, relaxed, music, effects } = found as Record<string, unknown>;
+    const { version, stars, relaxed, music, effects, theme } = found as Record<string, unknown>;
     if (version !== VERSION) return saved;
     if (Array.isArray(stars)) {
       saved.stars = stars.map((n: unknown) => (n === 1 || n === 2 || n === 3 ? n : 0));
@@ -39,6 +43,7 @@ function read(): Saved {
     saved.relaxed = relaxed === true;
     saved.music = music !== false;
     saved.effects = effects !== false;
+    saved.theme = THEME_IDS.find((id) => id === theme) ?? saved.theme;
   } catch {
     // Storage is blocked or holds nonsense. The game plays all the same.
   }
