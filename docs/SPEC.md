@@ -144,7 +144,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 ## 7. Sound
 
-- One original tune per world, 32 beats or longer, calm and music-box-like. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
+- One original tune per world, 64 beats long, brisk and driving, so there is a sense of hurry: a music box over a running bass, quick broken chords and light drums, at 140 beats a minute or more. It stays in the background, well under the effects. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
 - Short effects for arriving, taking a job, planks, last planks, digging, clinking, sneezing, bumping, urchins, crabs and reaching the pool.
 - Sound starts only after the first tap. Music and effects switch off separately on the start screen, and together during a level.
 
