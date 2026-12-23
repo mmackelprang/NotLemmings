@@ -3,7 +3,9 @@ import { EFFECTS, LOST, WON } from './effects.ts';
 import type { Note } from './notes.ts';
 import { TUNES, tuneNotes } from './tunes.ts';
 
-const LOUDNESS = 0.9;
+/** Music stays in the background, well under the effects. */
+const MUSIC_LOUDNESS = 0.25;
+const EFFECTS_LOUDNESS = 0.9;
 /** Music is written down this many seconds ahead, topped up this often in milliseconds. */
 const AHEAD = 0.4;
 const TOP_UP = 120;
@@ -39,14 +41,14 @@ export class Sound {
       // Catches the odd moment when a lot happens at once.
       const limit = this.ctx.createDynamicsCompressor();
       limit.connect(this.ctx.destination);
-      const bus = (on: boolean): GainNode | undefined => {
+      const bus = (on: boolean, loudness: number): GainNode | undefined => {
         const gain = this.ctx?.createGain();
-        if (gain) gain.gain.value = on ? LOUDNESS : 0;
+        if (gain) gain.gain.value = on ? loudness : 0;
         gain?.connect(limit);
         return gain;
       };
-      this.musicBus = bus(this.wantsMusic);
-      this.effectsBus = bus(this.wantsEffects);
+      this.musicBus = bus(this.wantsMusic, MUSIC_LOUDNESS);
+      this.effectsBus = bus(this.wantsEffects, EFFECTS_LOUDNESS);
       window.setInterval(() => {
         this.topUp();
       }, TOP_UP);
@@ -66,12 +68,12 @@ export class Sound {
 
   set music(on: boolean) {
     this.wantsMusic = on;
-    this.fade(this.musicBus, on);
+    this.fade(this.musicBus, on ? MUSIC_LOUDNESS : 0);
   }
 
   set effects(on: boolean) {
     this.wantsEffects = on;
-    this.fade(this.effectsBus, on);
+    this.fade(this.effectsBus, on ? EFFECTS_LOUDNESS : 0);
   }
 
   /** Changes to a world's tune. Carries on if it is already playing. */
@@ -101,8 +103,8 @@ export class Sound {
     for (const note of notes) sing(this.ctx, this.effectsBus, note, this.ctx.currentTime);
   }
 
-  private fade(bus: GainNode | undefined, on: boolean): void {
-    bus?.gain.setTargetAtTime(on ? LOUDNESS : 0, this.ctx?.currentTime ?? 0, 0.03);
+  private fade(bus: GainNode | undefined, loudness: number): void {
+    bus?.gain.setTargetAtTime(loudness, this.ctx?.currentTime ?? 0, 0.03);
   }
 
   private topUp(): void {
