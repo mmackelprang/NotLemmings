@@ -18,38 +18,79 @@ async function playSome(page: Page): Promise<void> {
   });
 }
 
-/** The cells where the picture and the grid disagree, and the kinds of edit made so far. */
-function disagreements(page: Page): Promise<{ wrong: number[]; kinds: string[] }> {
+/**
+ * Where the picture misleads. Edges are worn, so land may be missing beside an opening, but nothing may
+ * look solid that is not. Two things are allowed for: smooth curves, and points of crystal hanging down.
+ */
+function misleading(page: Page): Promise<{ extra: number; missing: number; kinds: string[] }> {
   return page.evaluate(() => {
     const { session, view } = window.grunionRun;
     const { land, edits } = session.sim;
+    const { width } = session.level;
     const picture = view.land.solid(session.sim);
-    const wrong: number[] = [];
+    /** Whether a cell this near passes the test. */
+    const near = (i: number, reach: number, test: (cell: number) => boolean): boolean => {
+      for (let dy = -reach; dy <= reach; dy++)
+        for (let dx = -reach; dx <= reach; dx++) {
+          const x = (i % width) + dx;
+          if (x >= 0 && x < width && test(land[i + dy * width + dx])) return true;
+        }
+      return false;
+    };
+    let [extra, missing] = [0, 0];
     land.forEach((cell, i) => {
-      if (cell > 0 !== picture[i] > 0) wrong.push(i);
+      if (cell > 0 === picture[i] > 0) return;
+      if (cell > 0) missing += near(i, 6, (c) => c === 0) ? 0 : 1;
+      else if (!near(i, 1, (c) => c > 0)) {
+        const crystal = Array.from({ length: 10 }, (_, k) => i - k * width).some((j) =>
+          near(j, 3, (c) => c === 2),
+        );
+        extra += crystal ? 0 : 1;
+      }
     });
-    return { wrong, kinds: [...new Set(edits.map((e) => e.kind))].sort() };
+    return { extra, missing, kinds: [...new Set(edits.map((e) => e.kind))].sort() };
   });
 }
 
 test('holes and planks drawn match the grid, before and after an undo', async ({ page }) => {
   await playSome(page);
-  const played = await disagreements(page);
-  expect(played.kinds).toEqual(['hole', 'plank', 'slot']);
-
   const undo = (seconds: number) =>
     page.evaluate((seconds) => {
       window.grunionRun.session.undo(seconds);
     }, seconds);
+  expect(await misleading(page)).toEqual({ extra: 0, missing: 0, kinds: ['hole', 'plank', 'slot'] });
   await undo(5);
-  const partly = await disagreements(page);
+  expect(await misleading(page)).toMatchObject({ extra: 0, missing: 0 });
   await undo(1000);
-  const undone = await disagreements(page);
-  expect(undone.kinds).toEqual([]);
-  // The dune is drawn smooth, so a few cells along its outline differ from the start. Nothing may add to them.
-  expect(undone.wrong.length).toBeLessThan(40);
-  for (const { wrong } of [played, partly])
-    expect(wrong.filter((i) => !undone.wrong.includes(i))).toEqual([]);
+  expect(await misleading(page)).toEqual({ extra: 0, missing: 0, kinds: [] });
+});
+
+for (const half of [0, 6])
+  test(`what looks solid is solid, in levels ${half + 1} to ${half + 6}`, async ({ page }) => {
+    await page.goto('/');
+    for (let level = half + 1; level <= half + 6; level++) {
+      await page.goto(`/#${level}`);
+      await expect(page.locator('#title')).toContainText(`${level}. `);
+      expect(await misleading(page), `level ${level}`).toEqual({ extra: 0, missing: 0, kinds: [] });
+    }
+  });
+
+test('land painted again piece by piece looks the same as all at once', async ({ page }) => {
+  await playSome(page);
+  const different = await page.evaluate(() => {
+    const { session, view } = window.grunionRun;
+    const { land } = view as unknown as { land: { whole: CanvasRenderingContext2D; edits: unknown } };
+    const look = () => {
+      view.draw(session.sim, 0, 0);
+      const { canvas } = land.whole;
+      return land.whole.getImageData(0, 0, canvas.width, canvas.height).data;
+    };
+    const pieces = look();
+    land.edits = undefined;
+    const once = look();
+    return pieces.reduce((n, v, i) => n + (Math.abs(v - once[i]) > 24 ? 1 : 0), 0);
+  });
+  expect(different).toBe(0);
 });
 
 /** The picture around a point in the level, as colours. */
@@ -107,7 +148,7 @@ test('the crowd, the ring and the pool sign are drawn', async ({ page }) => {
   const signSpot = () =>
     page.evaluate(() => window.grunionRun.view.camera.left + window.grunionRun.view.camera.seen - 20);
   const cream = async () => {
-    const data = await around(page, await signSpot(), 138, 1);
+    const data = await around(page, await signSpot(), 139, 1);
     return data[0] > 240 && data[1] > 220 && data[2] > 200;
   };
   expect(await cream()).toBe(true);

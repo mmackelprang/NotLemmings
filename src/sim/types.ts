@@ -62,7 +62,7 @@ export interface Level {
   tip: string;
   /** At least 640. Every level is `HEIGHT` high. */
   width: number;
-  /** Where the bucket tips them out, and which way they set off. */
+  /** Where they come in, and which way they set off. */
   spawn: { x: number; y: number; dir: Dir };
   pool: { x: number; y: number };
   count: number;

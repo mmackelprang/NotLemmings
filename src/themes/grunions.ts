@@ -2,6 +2,8 @@
 import { GRUNION_TUNES } from '../audio/grunions.ts';
 import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { bricks, coral, sand } from '../view/paint.ts';
+import { clam } from '../view/entrances.ts';
+import { blades, clumps, mixed, stalks, stones, strands, teeth } from '../view/growth.ts';
 import { sea, type Light } from '../view/scenery.ts';
 import { LEVELS, WORLDS } from '../levels/index.ts';
 import type { Theme } from './theme.ts';
@@ -120,60 +122,6 @@ function pool(g: Ctx, t: number): void {
   g.globalAlpha = 1;
 }
 
-/** A helpful gull with a bucket of Grunions. The bucket's lip is at y = 0. */
-function gull(g: Ctx, t: number): void {
-  g.save();
-  g.translate(0, Math.sin(t * 0.08) * 1.4);
-  const flap = Math.sin(t * 0.16) * 9;
-  for (const k of [-1, 1]) {
-    g.fillStyle = k < 0 ? '#c3d3e4' : '#e6eef6';
-    g.beginPath();
-    g.moveTo(k * 3, -31);
-    g.quadraticCurveTo(k * 16, -44 - flap, k * 32, -33 - flap);
-    g.quadraticCurveTo(k * 17, -31 - flap * 0.4, k * 4, -24);
-    g.fill();
-    g.fillStyle = '#34495e';
-    g.beginPath();
-    g.moveTo(k * 24, -37.6 - flap);
-    g.lineTo(k * 32, -33 - flap);
-    g.lineTo(k * 23, -32.4 - flap * 0.8);
-    g.fill();
-  }
-  blob(g, 0, -27, 10, 7, '#ffffff');
-  blob(g, 9, -33, 5.4, 5.2, '#ffffff');
-  g.fillStyle = '#ffb02e';
-  g.beginPath();
-  g.moveTo(13.6, -34.6);
-  g.lineTo(20.5, -31.6);
-  g.lineTo(13.4, -30.6);
-  g.fill();
-  blob(g, 10.6, -34, 1, 1.2, INK);
-  line(g, '#ffb02e', 1.3, -2, -20.6, -2, -17);
-  line(g, '#ffb02e', 1.3, 3, -20.6, 3, -17);
-  g.strokeStyle = '#dfe8f2';
-  g.lineWidth = 1.1;
-  g.beginPath();
-  g.arc(0, -10, 8, Math.PI, 0);
-  g.stroke();
-  // Bucket, tipped open at the bottom
-  g.fillStyle = '#e8483f';
-  g.beginPath();
-  g.moveTo(-8, -11);
-  g.lineTo(8, -11);
-  g.lineTo(11, 0);
-  g.lineTo(-11, 0);
-  g.fill();
-  g.fillStyle = '#ffd23f';
-  g.beginPath();
-  g.moveTo(-9, -7.6);
-  g.lineTo(9, -7.6);
-  g.lineTo(9.9, -4.4);
-  g.lineTo(-9.9, -4.4);
-  g.fill();
-  blob(g, 0, 0, 11, 1.8, '#8f2430');
-  g.restore();
-}
-
 function crab(g: Ctx, t: number, busy: boolean): void {
   g.save();
   const nip = busy ? Math.abs(Math.sin(t * 0.7)) * 0.8 : 0.35 + Math.sin(t * 0.07) * 0.15;
@@ -260,7 +208,7 @@ export const GRUNIONS: Theme = {
   id: 'grunions',
   animal: fish,
   home: pool,
-  carrier: gull,
+  entrance: clam,
   grabber: crab,
   spike: urchin,
   splash: ['#8ff7e8', '#ffffff', '#5ff0df'],
@@ -268,35 +216,90 @@ export const GRUNIONS: Theme = {
   planks: ['#c98a4b', '#b5763a', '#d79c5f'],
   looks: [
     {
-      sky: ['#0b2545', '#2a7f95'],
-      later: ['#6a7fd0', '#ffc08a'],
+      sky: ['#0a1c40', '#1f3f78', '#2f7f9c', '#7cc0b4'],
+      later: ['#5a62b8', '#d58fb4', '#ffc08a'],
+      washes: ['#6a5fd0', '#2fa6b0', '#c86fa8'],
+      clouds: ['#a9c4e666', '#4b639a88'],
       light: MOON,
       stars: 'fade',
-      far: sea,
-      hills: ['#1a5a73', '#17506a', '#123f58'],
+      far: sea(['#4fb6ba', '#2784a0', '#1c5a86', '#123f66'], '#fff3c4a0', '#a8ecf04d'),
+      hills: [
+        ['#3f8f94', '#1c5470'],
+        ['#3a7a78', '#17465e'],
+        ['#4a6f5c', '#123a50'],
+      ],
+      strew: mixed(
+        blades(['#7fb28a', '#5f9a8a', '#a8bf86'], 11),
+        stones(['#7f8fae', '#a08fae']),
+        blades(['#c9b98a', '#8fae8a'], 8),
+      ),
       rim: '#ffeec4',
+      turf: '#f7d391',
       paint: sand,
+      tufts: mixed(
+        blades(['#8fbf6a', '#b9c86a', '#6fa368'], 8),
+        stones(['#c9a88a', '#a98f86', '#e6d0b0'], 1.8),
+        blades(['#d9c878', '#a9bf68'], 5),
+      ),
+      hangs: mixed(strands('#a8743f', 11), teeth(['#d9a868', '#c08a50'], 5)),
     },
     {
-      sky: ['#0a1f4d', '#6a5fc0'],
-      later: ['#6a7fd0', '#ffc08a'],
+      sky: ['#0b1a4a', '#37379a', '#8a62c4', '#e08fc0'],
+      later: ['#5a62b8', '#d58fb4', '#ffc08a'],
+      washes: ['#ff7fb5', '#3fb8d0', '#9a6af0'],
+      clouds: ['#c9b0f05c', '#5a4fa088'],
       light: MOON,
       stars: 'fade',
-      far: sea,
-      hills: ['#30408c', '#29357a', '#212a66'],
+      far: sea(['#8a8ae0', '#4f78c8', '#3a4f9c', '#28306e'], '#fff3c4a0', '#c8c4ff4d'),
+      hills: [
+        ['#7a5fc0', '#34408c'],
+        ['#a0569c', '#3a3580'],
+        ['#5a58ae', '#1f2560'],
+      ],
+      strew: mixed(
+        stalks('#ff9fb0', ['#ffd0a0', '#ff7fa8'], 11),
+        clumps('#c0508a', '#f08aa8', 5),
+        blades(['#4fc0b0', '#3f96b8'], 12),
+        clumps('#4a80c8', '#7fc0e0', 4),
+      ),
       rim: '#ffc9bd',
+      turf: '#f58a94',
       paint: coral,
+      tufts: mixed(
+        stalks('#ffb59a', ['#ffe0a0', '#ff6f9a'], 7),
+        blades(['#3fbfa0', '#2f9a98', '#7fd8a8'], 8),
+        clumps('#b8457a', '#f58ab0', 2.6),
+      ),
+      hangs: mixed(strands('#2f9a80', 14, '#5fc89a'), teeth(['#c9566e', '#e87a86'], 7)),
       skyline: seaFans,
     },
     {
-      sky: ['#14213d', '#d9777f'],
-      later: ['#6a7fd0', '#ffc08a'],
+      sky: ['#141c40', '#57407e', '#c0688a', '#ffb088'],
+      later: ['#5a62b8', '#d58fb4', '#ffc08a'],
+      washes: ['#ff9f7a', '#7a5fd0', '#ff7fa0'],
+      clouds: ['#ffc9b866', '#8a5a8c80'],
       light: MOON,
       stars: 'fade',
-      far: sea,
-      hills: ['#4e3f6b', '#43355f', '#372b52'],
+      far: sea(['#f0a08c', '#a86a94', '#5f5488', '#38406e'], '#fff3c4a0', '#ffd8c84d'),
+      hills: [
+        ['#a0688a', '#54406e'],
+        ['#94607a', '#45375f'],
+        ['#7a5a78', '#30284c'],
+      ],
+      strew: mixed(
+        blades(['#d0a07a', '#b08a7a'], 9),
+        stones(['#e0b08a', '#b87a8a']),
+        clumps('#6a5a80', '#a07a98', 4),
+      ),
       rim: '#fff3cf',
+      turf: '#fbdc9c',
       paint: bricks,
+      tufts: mixed(
+        blades(['#9abf6a', '#c8c870'], 6),
+        stones(['#ff9f8a', '#ffe0c0', '#7fc8c0'], 1.7),
+        stones(['#d8b080', '#c09468'], 1.8),
+      ),
+      hangs: mixed(strands('#4f9a78', 10, '#7fc08a'), teeth(['#e0b068', '#c99550'], 5)),
       skyline: castles,
     },
   ],

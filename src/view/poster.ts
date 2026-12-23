@@ -1,10 +1,13 @@
 import type { Theme } from '../themes/theme.ts';
 import { figure, type Ctx } from './characters.ts';
-import { shine } from './scenery.ts';
+import { Backdrop, shine } from './scenery.ts';
 
 /** Walks across this much of the width, over and over. */
 const FROM = 0.04;
 const SPAN = 0.7;
+
+/** Kept from one frame to the next, until the size or the animal changes. */
+let behind: Backdrop | undefined;
 
 /** The moving picture on the start screen. `w` and `h` are in page pixels, `t` in ticks. */
 export function poster(g: Ctx, theme: Theme, w: number, h: number, t: number): void {
@@ -19,13 +22,16 @@ export function poster(g: Ctx, theme: Theme, w: number, h: number, t: number): v
     g.restore();
   };
 
-  const sky = g.createLinearGradient(0, 0, 0, h * 0.6);
-  sky.addColorStop(0, look.sky[0]);
-  sky.addColorStop(1, look.sky[1]);
-  g.fillStyle = sky;
-  g.fillRect(0, 0, w, h);
+  if (!behind?.fits(look, w, h)) {
+    behind?.dispose();
+    behind = new Backdrop(look, w, h, 1, 0, false);
+  }
+  const light = (): void => {
+    shine(g, look.light, w * 0.8, h * 0.34, Math.min(w, h) * 0.09);
+  };
+  // Thin clouds, or the title is hard to read
+  behind.drawSky(g, 0, 0, t, light, 0.3);
   look.far(g, w, h * 0.52, h, w * 0.8, t);
-  shine(g, look.light, w * 0.8, h * 0.34, Math.min(w, h) * 0.09);
 
   const k = Math.min(h / 85, w / 125);
   put(w * 0.88, ground(w * 0.88) + 2, k * 0.85, () => {
@@ -49,8 +55,9 @@ export function poster(g: Ctx, theme: Theme, w: number, h: number, t: number): v
   for (let x = -8; x <= w + 8; x += 8) g.lineTo(x, ground(x));
   g.stroke();
 
-  put(w * 0.13, h * 0.5, k * 0.6, () => {
-    theme.carrier(g, t);
+  // Far enough in to be seen whole on a narrow phone
+  put(Math.max(w * 0.13, k * 23), h * 0.5, k * 0.6, () => {
+    theme.entrance(g, t, 1);
   });
   for (let i = 0; i < 5; i++) {
     const size = k * (0.95 + (i % 2) * 0.12);

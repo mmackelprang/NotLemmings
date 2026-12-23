@@ -3,6 +3,8 @@ import { MEERKAT_TUNES } from '../audio/meerkats.ts';
 import { HEIGHT } from '../sim/index.ts';
 import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { noise } from '../view/paint.ts';
+import { tussock } from '../view/entrances.ts';
+import { blades, clumps, mixed, stalks, stones, strands, teeth } from '../view/growth.ts';
 import type { Light } from '../view/scenery.ts';
 import type { Theme } from './theme.ts';
 
@@ -159,62 +161,6 @@ function burrow(g: Ctx, t: number): void {
     line(g, i % 2 ? '#8fae4a' : '#b9cf62', 1.3, x, y, x * 1.12, y + 4 + (i % 3) * 1.4);
     line(g, '#a3c050', 1.1, x, y, x * 1.2 + 1, y - 3 - (i % 2));
   }
-}
-
-/** A stork with a bundle. The bundle opens at y = 0. */
-function stork(g: Ctx, t: number): void {
-  g.save();
-  g.translate(0, Math.sin(t * 0.07) * 1.4);
-  const flap = Math.sin(t * 0.13) * 9;
-  // Long red legs, trailing
-  line(g, '#f0553f', 1.2, -8, -26, -24, -23);
-  line(g, '#f0553f', 1.2, -8, -25, -23, -20);
-  for (const k of [-1, 1]) {
-    g.fillStyle = k < 0 ? '#dcd5d8' : '#fff8f2';
-    g.beginPath();
-    g.moveTo(k * 2, -31);
-    g.quadraticCurveTo(k * 14, -45 - flap, k * 31, -37 - flap);
-    g.quadraticCurveTo(k * 20, -29 - flap * 0.5, k * 3, -24);
-    g.fill();
-    g.fillStyle = '#3a2d3c';
-    g.beginPath();
-    g.moveTo(k * 19, -41 - flap);
-    g.quadraticCurveTo(k * 25, -41 - flap, k * 31, -37 - flap);
-    g.quadraticCurveTo(k * 24, -31 - flap * 0.7, k * 15, -27.6 - flap * 0.2);
-    g.fill();
-  }
-  blob(g, -1, -27, 9.4, 5.6, '#ffffff');
-  // The neck reaches forward, and the bundle hangs from the bill
-  line(g, '#ffffff', 3.6, 6, -29, 11, -33);
-  blob(g, 12, -33.6, 3.8, 3.4, '#ffffff');
-  g.fillStyle = '#ff6a45';
-  g.beginPath();
-  g.moveTo(15, -35);
-  g.lineTo(27, -30.6);
-  g.lineTo(14.6, -31.6);
-  g.fill();
-  blob(g, 13, -34.2, 1, 1.1, INK);
-  line(g, '#c96a8a', 1.3, 22, -31.6, 6, -10);
-  line(g, '#c96a8a', 1.3, -4, -22, -6, -10);
-  // A spotted cloth, open at the bottom
-  g.fillStyle = '#ff9fbd';
-  g.beginPath();
-  g.moveTo(-6, -12);
-  g.quadraticCurveTo(0, -9, 6, -12);
-  g.quadraticCurveTo(13, -8, 11, 0);
-  g.lineTo(-11, 0);
-  g.quadraticCurveTo(-13, -8, -6, -12);
-  g.fill();
-  for (const [x, y] of [
-    [-6, -7],
-    [-1, -4],
-    [4, -7.6],
-    [8, -3.6],
-    [-8, -2.8],
-  ])
-    blob(g, x, y, 1.2, 1.2, '#fff4f7');
-  blob(g, 0, 0, 11, 1.8, '#8a3d5c');
-  g.restore();
 }
 
 /** A scorpion with big nippers and a tail curled over its back. */
@@ -500,7 +446,7 @@ export const MEERKATS: Theme = {
   id: 'meerkats',
   animal: meerkat,
   home: burrow,
-  carrier: stork,
+  entrance: tussock,
   grabber: scorpion,
   spike: aloe,
   splash: ['#ffd98a', '#ffffff', '#ffb052'],
@@ -508,36 +454,97 @@ export const MEERKATS: Theme = {
   planks: ['#e3b982', '#cfa06a', '#f0cfa0'],
   looks: [
     {
-      sky: ['#2f7fae', '#ffd58a'],
-      later: ['#3b2f6b', '#ff7f5a'],
+      sky: ['#2a6fb0', '#6fb8c8', '#ffe0a0', '#ffc080'],
+      later: ['#352a6a', '#b04a7a', '#ff8a5a'],
+      washes: ['#ffb070', '#ffe890', '#7fd0d0'],
+      clouds: ['#fffaf0c8', '#e0b8a0a0'],
       light: SUN,
       stars: 'come out',
-      far: plain('#4f4d29', '#857638', '#e6cf7a80'),
-      hills: ['#6c6636', '#535030', '#3d3e2a'],
+      far: plain('#7a7a38', '#d0b050', '#f6e08a90'),
+      hills: [
+        ['#b8a048', '#6a6838'],
+        ['#98904a', '#565432'],
+        ['#7a7c40', '#35382a'],
+      ],
+      strew: mixed(
+        blades(['#e8cc68', '#b8a048', '#d8b858'], 12),
+        clumps('#5f7038', '#a8a850', 5),
+        blades(['#f0d880', '#98a048'], 9),
+        stones(['#b08a68', '#d0a880']),
+      ),
       rim: '#ffe48f',
+      turf: '#e0b850',
       paint: ochre,
+      tufts: mixed(
+        blades(['#e8d068', '#c8b048', '#a8b850'], 9),
+        blades(['#f0dc80', '#b8b850'], 7),
+        stalks('#8fa048', ['#ff8a60', '#ffd860'], 7),
+      ),
+      hangs: mixed(strands('#b87848', 13), strands('#9a6038', 9)),
       skyline: acacias,
     },
     {
-      sky: ['#23558f', '#f5b08a'],
-      later: ['#2b2058', '#e0527a'],
+      sky: ['#1f4a90', '#7a78b8', '#f0a090', '#ffd090'],
+      later: ['#281c58', '#8a2a70', '#f0607a'],
+      washes: ['#ff8a70', '#ffd080', '#b070d0'],
+      clouds: ['#ffe0d0a0', '#c88aa088'],
       light: SUN,
       stars: 'come out',
-      far: plain('#6f2f3c', '#b85f4c', '#ffc79a40'),
-      hills: ['#7a3642', '#612c3a', '#4a2231'],
+      far: plain('#8a3a40', '#e08058', '#ffd0a060'),
+      hills: [
+        ['#d8705a', '#7c3a4c'],
+        ['#b8504c', '#64303f'],
+        ['#94404a', '#44202f'],
+      ],
+      strew: mixed(
+        blades(['#f0a868', '#c8785a'], 9),
+        stones(['#ffb088', '#c86a58'], 2.6),
+        blades(['#a8a868', '#d8b070'], 7),
+        clumps('#7a5a50', '#b08a68', 3.4),
+      ),
       rim: '#ffd2a0',
+      turf: '#f58a5a',
       paint: redSand,
+      tufts: mixed(
+        blades(['#d8b868', '#a8a060'], 7),
+        stones(['#ffb890', '#d07860'], 2),
+        blades(['#f0c880', '#c89060'], 5),
+      ),
+      hangs: mixed(teeth(['#c94c37', '#e06a45'], 7), strands('#c88058', 10)),
       skyline: desert,
     },
     {
-      sky: ['#3a4a8f', '#e7a3b5'],
-      later: ['#1b1b4d', '#8a4f9c'],
+      sky: ['#2c3c88', '#8a78c0', '#f0a0b8', '#ffd8b8'],
+      later: ['#17174a', '#5a3a8c', '#d06a9c'],
+      washes: ['#ffa0b0', '#8a90f0', '#ffd0a0'],
+      clouds: ['#fff0f4b0', '#b090c090'],
       light: SUN,
       stars: 'come out',
-      far: plain('#5f5a86', '#a783a8', '#d9c0e050'),
-      hills: ['#5c5488', '#4a4474', '#38345c'],
+      far: plain('#6a5f90', '#c890b0', '#f0d8f060'),
+      hills: [
+        ['#a888b8', '#605890'],
+        ['#8a70a8', '#4c4678'],
+        ['#6a5c90', '#2c2a50'],
+      ],
+      strew: mixed(
+        stones(['#c0a0c0', '#8a78a8'], 3.4),
+        blades(['#d8b8a0', '#a8a088'], 9),
+        clumps('#6a6088', '#b098b8', 4.4),
+        blades(['#c8b878', '#9890a0'], 8),
+      ),
       rim: '#ffe6d2',
+      turf: '#d8b0a0',
       paint: boulders,
+      tufts: mixed(
+        blades(['#d0c868', '#a8b060'], 7),
+        stones(['#d8a8a8', '#a88090'], 2.4),
+        stalks('#a8a060', ['#ff9fc0', '#fff0c0'], 6),
+      ),
+      hangs: mixed(
+        strands('#a87868', 11),
+        teeth(['#a37282', '#c08a8c'], 7),
+        strands('#8a9a50', 10, '#c0c860'),
+      ),
       skyline: stacks,
     },
   ],

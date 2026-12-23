@@ -71,13 +71,14 @@ describe.each(THEME_IDS.map((id) => THEMES[id]))('$id', (theme) => {
   test('draws its props and all three worlds', () => {
     for (const t of [0, 33]) {
       theme.home(paper(), t);
-      theme.carrier(paper(), t);
+      for (const open of [0, 0.4, 1]) theme.entrance(paper(), t, open);
       theme.grabber(paper(), t, t > 0);
       theme.spike(paper(), 5, 5, 8, t);
       for (const look of theme.looks) {
         look.paint(paper(), 640);
         look.far(paper(), 800, 200, 400, 100, t);
-        for (const i of [0, 1, 2, 3]) look.skyline?.(paper(), i);
+        for (const i of [0, 1, 2, 3, 4, 5])
+          for (const draw of [look.skyline, look.tufts, look.hangs, look.strew]) draw?.(paper(), i);
       }
     }
   });

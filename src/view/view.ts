@@ -11,7 +11,7 @@ import type { Theme } from '../themes/theme.ts';
 import { Camera } from './camera.ts';
 import { figure, type Ctx } from './characters.ts';
 import { LandPicture } from './land.ts';
-import { backdrop, type Look } from './scenery.ts';
+import { Backdrop, type Look } from './scenery.ts';
 import { Sparks } from './sparks.ts';
 
 /** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
@@ -37,6 +37,9 @@ export class View {
   /** The player asked for less motion. */
   private readonly still: boolean;
   private pixels = 1;
+  private backdrop: Backdrop | undefined;
+  /** How far the entrance is open, from 0 to 1. */
+  private open = 0;
   /** Runs on while the game is paused, to keep the sea and the props moving. */
   private clock = 0;
   /** Ticks since the level ended. The last bubble still has to drift away. */
@@ -73,6 +76,7 @@ export class View {
   /** Call when done with this view. */
   dispose(): void {
     this.land.dispose();
+    this.backdrop?.dispose();
   }
 
   private fit(): void {
@@ -83,6 +87,9 @@ export class View {
     this.canvas.width = Math.round(w * this.pixels);
     this.canvas.height = Math.round(h * this.pixels);
     this.camera.resize(w, h);
+    this.backdrop?.dispose();
+    const roam = Math.max(0, this.level.width - this.camera.seen) * this.camera.scale;
+    this.backdrop = new Backdrop(this.look, w, h, this.pixels, roam);
   }
 
   react(events: readonly SimEvent[]): void {
@@ -101,7 +108,7 @@ export class View {
   draw(sim: SimState, seconds: number, part: number, target?: Grunion): void {
     if (this.resized) this.fit();
     const { g, camera, level, theme } = this;
-    const { width: w, height: h, scale } = camera;
+    const { scale } = camera;
     const ticks = seconds * TICKS;
     this.clock += ticks;
     this.ended = sim.over ? this.ended + ticks : 0;
@@ -109,7 +116,7 @@ export class View {
 
     g.setTransform(this.pixels, 0, 0, this.pixels, 0, 0);
     const late = sim.relaxed ? 0.25 : 1 - sim.secondsLeft / level.seconds;
-    backdrop(g, this.look, w, h, late, Math.max(0, camera.left) * scale, t);
+    this.backdrop?.draw(g, late, Math.max(0, camera.left) * scale, t);
 
     g.translate(-camera.left * scale, camera.top);
     g.scale(scale, scale);
@@ -127,11 +134,15 @@ export class View {
         theme.grabber(g, t, sim.crabRest[i] > 40);
       });
     });
+    // Open from the start until the last one is out.
+    const wanted = sim.tick > 0 && !sim.over && sim.spawned < level.count ? 1 : 0;
+    this.open = this.still ? wanted : this.open + (wanted - this.open) * Math.min(1, ticks / 7);
+    this.at(level.spawn.x, level.spawn.y - 8, () => {
+      g.scale(level.spawn.dir, 1);
+      theme.entrance(g, t, this.open);
+    });
     for (const c of sim.crowd) this.crowdMember(c, sim.over ? 0 : part);
     this.cliffs();
-    this.at(level.spawn.x, level.spawn.y - 8, () => {
-      theme.carrier(g, t);
-    });
     this.sparks.draw(g, ticks);
     if (target) this.ring(target, part, t);
     this.sign(t);
@@ -175,8 +186,12 @@ export class View {
       [0, -1],
       [level.width, 1],
     ]) {
-      this.look.hills.forEach((color, k) => {
-        g.fillStyle = color;
+      this.look.hills.forEach(([crest, foot], k) => {
+        const rock = g.createLinearGradient(0, 60, 0, HEIGHT);
+        // The nearest is dark and plain, so it is not taken for land.
+        rock.addColorStop(0, k === 2 ? foot : crest);
+        rock.addColorStop(1, foot);
+        g.fillStyle = rock;
         g.beginPath();
         g.moveTo(edge + out * (spare + 2), HEIGHT);
         // The nearest rock stands right on the edge. The ones behind lean in a little further up.
