@@ -6,7 +6,7 @@ This says what to build. [ARCHITECTURE.md](ARCHITECTURE.md) says how, [PLAN.md](
 
 ## 1. The game in one minute
 
-Grunion are small silver fish that ride waves onto the beach on moonlit nights. In Grunion Run, a helpful gull tips a bucket of them onto the sand and they set off walking. They never stop and they never think. The player hands out a limited number of jobs, such as digging, building and guarding, to get enough of them to the tide pool before the tide clock runs out.
+Grunion are small silver fish that ride waves onto the beach on moonlit nights. In Grunion Run, a giant clam yawns open, they tumble out onto the sand and they set off walking. They never stop and they never think. The player hands out a limited number of jobs, such as digging, building and guarding, to get enough of them to the tide pool before the tide clock runs out.
 
 It is a puzzle game in the crowd-rescue style of the early 1990s. The audience is one family, including grandchildren, so a child should be able to win the first level without reading anything.
 
@@ -44,7 +44,7 @@ Levels are lists of rectangles, ovals and polygons, painted in order. A `cut` sh
 
 - The first Grunion appears at tick 45. After each one, the next follows in `round(8 + (99 - pace) x 0.85)` ticks.
 - Pace runs from the level's starting value to 99. The player can raise it and lower it again, but never below the start.
-- New arrivals fall from the bucket, facing the level's starting direction.
+- New arrivals fall from the entrance, facing the level's starting direction.
 
 | Behaviour | Value |
 |---|---|
@@ -137,9 +137,12 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 - **Setting:** a moonlit beach, drawn in flat, rounded shapes with clear silhouettes. The moon crosses the sky as time passes and dawn arrives as it runs out.
 - **Grunions:** upright silver fish with a dark back, bright belly, one large moonstruck eye, a back fin, a small forked tail, and two short legs with webbed feet. A planted foot stays where it is while the body moves over it. Six fin colours tell them apart: coral, amber, teal, blue, pink and lime.
-- **Props:** a gull with a striped bucket (arrival), a glowing tide pool in front of a scallop shell (goal), crabs, and purple urchins.
+- **Props:** a giant clam hung on weed (arrival), a glowing tide pool in front of a scallop shell (goal), crabs, and purple urchins.
 - **Tools:** red beach spade, driftwood planks, surfboard, purple suckers, yellow balloon.
 - **Worlds:** Moonlight Beach (layered sand with shells and starfish), Coral Caves (rose coral), Sandcastle Bay (sand bricks with small windows).
+- **Entrance:** it opens as the level starts and shuts after the last one is out. It must not look like a hatch or trapdoor with two flaps, which belongs to the game this one must not copy.
+- **Land:** worn and rounded, never a plain box. Edges wear only inwards and by a few units, and tops stay level, so nothing looks solid that is not. Each world has its own plants or stones on top and roots, weed or stone teeth beneath, and they go when the land they grow on is dug. Sea glass is a mass of uneven crystal.
+- **Background:** a sky of several colours with drifting clouds, a textured distance, and hills with light, patches of colour and plants. It stays softer than the land, so the crowd is easy to see.
 - **Digging feedback:** a pale edge runs along every surface, so fresh tunnels have a clear floor.
 
 ### Choosing who walks
@@ -150,7 +153,7 @@ The player picks an animal on the start screen, and the game remembers it. A the
 |---|---|---|---|
 | The game is called | Grunion Run | Dodo Run | Meerkat Run |
 | Told apart by | Fin colour | Wing, tail and head feathers | Scarf |
-| Arrive with | A gull with a bucket | A parrot with a basket | A stork with a bundle |
+| Arrive from | A giant clam that yawns | A hollow log on vines that tips | A floating tussock with a stone door |
 | Home | Tide pool | Nest | Burrow |
 | Urchin beds become | Urchins | Brambles | Aloes |
 | The crab becomes | Crab | Monkey | Scorpion |
@@ -185,7 +188,7 @@ All twelve layouts were drawn for this game. Coordinates are in units, and shape
 
 Teaches Tunnel. A tall dune blocks a flat beach. The crowd is safe while the player experiments.
 
-- Width 640; bucket at (90, 180) facing right; pool at (550, 240)
+- Width 640; entrance at (90, 180) facing right; pool at (550, 240)
 - Crowd 10, goal 5, three stars at 10, time 180 s, starting pace 40
 - Jobs: tunnel 5
 - Terrain, in paint order: soft rect [0, 240, 640, 80]; soft oval [330, 212, 62, 74]; soft oval [20, 235, 60, 14]; soft oval [630, 240, 50, 16]
@@ -196,7 +199,7 @@ Teaches Tunnel. A tall dune blocks a flat beach. The crowd is safe while the pla
 
 Teaches Stairs. A ledge too high to step onto. Starting too close wastes a job but harms nobody.
 
-- Width 640; bucket at (80, 180) facing right; pool at (560, 218)
+- Width 640; entrance at (80, 180) facing right; pool at (560, 218)
 - Crowd 10, goal 6, three stars at 10, time 180 s, starting pace 40
 - Jobs: stairs 5
 - Terrain, in paint order: soft rect [0, 240, 390, 80]; soft rect [380, 218, 260, 102]; soft oval [470, 222, 50, 10]
@@ -207,7 +210,7 @@ Teaches Stairs. A ledge too high to step onto. Starting too close wastes a job b
 
 Teaches Balloon. One drop beyond the safe height; every Grunion needs a balloon.
 
-- Width 640; bucket at (50, 50) facing right; pool at (540, 256)
+- Width 640; entrance at (50, 50) facing right; pool at (540, 256)
 - Crowd 10, goal 6, three stars at 10, time 180 s, starting pace 20
 - Jobs: balloon 10
 - Terrain, in paint order: soft rect [0, 92, 250, 228]; soft rect [250, 256, 390, 64]; soft oval [420, 258, 50, 10]
@@ -218,7 +221,7 @@ Teaches Balloon. One drop beyond the safe height; every Grunion needs a balloon.
 
 Teaches Guard and Let go. A gap over urchins needs two flights of stairs while the crowd is held back.
 
-- Width 640; bucket at (60, 140) facing right; pool at (570, 200)
+- Width 640; entrance at (60, 140) facing right; pool at (570, 200)
 - Crowd 12, goal 8, three stars at 12, time 240 s, starting pace 35
 - Jobs: stairs 4, guard 2
 - Terrain, in paint order: soft rect [0, 200, 280, 120]; soft rect [350, 200, 290, 120]; soft oval [60, 202, 60, 8]
@@ -232,7 +235,7 @@ Teaches Guard and Let go. A gap over urchins needs two flights of stairs while t
 
 Teaches Dig and sea glass. Each of two floors has only one half that can be dug.
 
-- Width 640; bucket at (120, 60) facing right; pool at (60, 272)
+- Width 640; entrance at (120, 60) facing right; pool at (60, 272)
 - Crowd 14, goal 9, three stars at 14, time 240 s, starting pace 40
 - Jobs: dig 4
 - Terrain, in paint order: soft rect [60, 102, 420, 30]; soft rect [60, 60, 18, 44]; soft rect [462, 60, 18, 44]; crystal rect [236, 124, 244, 8]; soft rect [120, 184, 420, 30]; soft rect [120, 146, 18, 40]; soft rect [522, 146, 18, 40]; crystal rect [120, 206, 236, 8]; soft rect [0, 272, 640, 48]
@@ -243,7 +246,7 @@ Teaches Dig and sea glass. Each of two floors has only one half that can be dug.
 
 Teaches Suckers. A sheer wall with the pool on top.
 
-- Width 640; bucket at (80, 200) facing right; pool at (560, 176)
+- Width 640; entrance at (80, 200) facing right; pool at (560, 176)
 - Crowd 8, goal 6, three stars at 8, time 210 s, starting pace 25
 - Jobs: suckers 8
 - Terrain, in paint order: soft rect [0, 262, 640, 58]; soft rect [330, 176, 310, 144]; soft oval [440, 180, 46, 12]
@@ -254,7 +257,7 @@ Teaches Suckers. A sheer wall with the pool on top.
 
 Teaches Slope. Start past the buried sea glass and ramp down into the grotto.
 
-- Width 640; bucket at (60, 60) facing right; pool at (570, 282)
+- Width 640; entrance at (60, 60) facing right; pool at (570, 282)
 - Crowd 15, goal 10, three stars at 15, time 240 s, starting pace 45
 - Jobs: slope 3
 - Terrain, in paint order: soft rect [0, 112, 640, 208]; cut rect [400, 232, 210, 50]; cut oval [505, 234, 104, 26]; crystal rect [170, 172, 86, 14]
@@ -265,7 +268,7 @@ Teaches Slope. Start past the buried sea glass and ramp down into the grotto.
 
 Teaches Sneeze and timing. Two thin walls, no digging tools. Two sneezers are always lost.
 
-- Width 640; bucket at (70, 180) facing right; pool at (580, 240)
+- Width 640; entrance at (70, 180) facing right; pool at (580, 240)
 - Crowd 14, goal 9, three stars at 12, time 240 s, starting pace 45
 - Jobs: sneeze 5
 - Terrain, in paint order: soft rect [0, 240, 640, 80]; soft rect [300, 110, 14, 130]; soft rect [450, 110, 14, 130]; soft rect [300, 96, 164, 16]
@@ -278,7 +281,7 @@ Teaches Sneeze and timing. Two thin walls, no digging tools. Two sneezers are al
 
 Combines Stairs, Guard and Tunnel. Cross above a crab, then go through a wall.
 
-- Width 720; bucket at (60, 190) facing right; pool at (660, 250)
+- Width 720; entrance at (60, 190) facing right; pool at (660, 250)
 - Crowd 15, goal 10, three stars at 15, time 270 s, starting pace 35
 - Jobs: stairs 3, guard 2, tunnel 2
 - Terrain, in paint order: soft rect [0, 250, 720, 70]; soft rect [470, 176, 50, 74]
@@ -290,7 +293,7 @@ Combines Stairs, Guard and Tunnel. Cross above a crab, then go through a wall.
 
 Starts on the right and runs left. Slope down, tunnel through, stairs up.
 
-- Width 800; bucket at (760, 90) facing left; pool at (50, 248)
+- Width 800; entrance at (760, 90) facing left; pool at (50, 248)
 - Crowd 20, goal 14, three stars at 20, time 300 s, starting pace 45
 - Jobs: slope 2, tunnel 2, stairs 3
 - Terrain, in paint order: soft rect [0, 272, 800, 48]; soft rect [480, 142, 320, 140]; soft rect [340, 170, 38, 102]; soft rect [0, 248, 190, 72]
@@ -301,7 +304,7 @@ Starts on the right and runs left. Slope down, tunnel through, stairs up.
 
 Only one digging spot lands on the glass ledge; anywhere else falls too far. Then turn the crowd from the crab.
 
-- Width 640; bucket at (340, 40) facing right; pool at (580, 236)
+- Width 640; entrance at (340, 40) facing right; pool at (580, 236)
 - Crowd 20, goal 14, three stars at 19, time 300 s, starting pace 45
 - Jobs: dig 2, guard 1, tunnel 2, balloon 2
 - Terrain, in paint order: soft rect [200, 78, 240, 22]; soft rect [200, 34, 16, 46]; soft rect [424, 34, 16, 46]; crystal rect [232, 156, 50, 14]; soft rect [0, 236, 640, 84]; soft rect [420, 172, 40, 64]
@@ -313,7 +316,7 @@ Only one digging spot lands on the glass ledge; anywhere else falls too far. The
 
 Finale. A lone climber gets out of the pit, bounces off an overhang, and slopes back to open the wall. The pit crowd then needs stairs.
 
-- Width 960; bucket at (60, 190) facing right; pool at (890, 216)
+- Width 960; entrance at (60, 190) facing right; pool at (890, 216)
 - Crowd 20, goal 14, three stars at 20, time 420 s, starting pace 40
 - Jobs: suckers 2, slope 2, stairs 5, tunnel 2, guard 1
 - Terrain, in paint order: soft rect [0, 252, 960, 68]; soft rect [300, 150, 400, 170]; crystal rect [300, 230, 14, 90]; soft rect [520, 108, 40, 44]; soft rect [502, 88, 76, 22]; soft rect [700, 216, 260, 104]

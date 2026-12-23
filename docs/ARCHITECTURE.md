@@ -85,7 +85,8 @@ class Sim {
 ### D4. Land is stored twice
 **Choice:** The simulation keeps a grid of materials. The view keeps higher-resolution canvases and applies the same `edits` list to them.
 **Why:** Rules stay simple and testable without a browser, while curves look smooth.
-**Risk:** The two could drift apart. Both must use the shapes in `edits`, and a visual test compares them.
+**Risk:** The two could drift apart. Both must use the shapes in `edits`. The view wears edges away a little (`src/view/outline.ts`), only inwards, and a visual test checks every level: nothing may look solid that is not.
+**Speed:** The layers of land are put together in one canvas, and only the part around a new edit is painted again. Sky, clouds and hills are painted once for each size of page.
 
 ### D5. Levels are typed data with a solution attached
 **Choice:** Each level carries its shapes, limits and a worked solution in the same file.

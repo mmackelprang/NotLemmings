@@ -8,7 +8,7 @@ It is an original game, with its own characters, art, levels, sounds and music. 
 
 ## How to play
 
-1. A gull tips fish out of a bucket. They walk by themselves and turn round at walls.
+1. A giant shell opens and fish tumble out. They walk by themselves and turn round at walls.
 2. Choose a job at the bottom, then tap a fish. Each level gives you only a few jobs.
 3. Get enough fish to the glowing pool before the time runs out. Save more for more stars.
 

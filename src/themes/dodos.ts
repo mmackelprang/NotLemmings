@@ -3,6 +3,8 @@ import { DODO_TUNES } from '../audio/dodos.ts';
 import { HEIGHT } from '../sim/index.ts';
 import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { noise } from '../view/paint.ts';
+import { log } from '../view/entrances.ts';
+import { blades, clumps, mixed, stalks, stones, strands, teeth } from '../view/growth.ts';
 import { sea, type Light } from '../view/scenery.ts';
 import type { Theme } from './theme.ts';
 
@@ -134,62 +136,6 @@ function nest(g: Ctx, t: number): void {
       y - 1.6 + noise(i + 5) * 3,
     );
   }
-}
-
-/** A green parrot with a basket. The basket's mouth is at y = 0. */
-function parrot(g: Ctx, t: number): void {
-  g.save();
-  g.translate(0, Math.sin(t * 0.09) * 1.4);
-  const flap = Math.sin(t * 0.22) * 9;
-  // A long tail
-  line(g, '#2f7fd0', 2.6, -7, -25, -21, -20);
-  line(g, '#ff6f61', 2.2, -7, -26, -20, -24);
-  for (const k of [-1, 1]) {
-    g.fillStyle = k < 0 ? '#1f8a55' : '#37b56c';
-    g.beginPath();
-    g.moveTo(k * 2, -31);
-    g.quadraticCurveTo(k * 13, -45 - flap, k * 26, -36 - flap);
-    g.quadraticCurveTo(k * 21, -29 - flap * 0.6, k * 3, -24);
-    g.fill();
-    g.fillStyle = '#ffd23f';
-    g.beginPath();
-    g.moveTo(k * 18, -39.6 - flap);
-    g.lineTo(k * 26, -36 - flap);
-    g.lineTo(k * 18, -31.4 - flap * 0.6);
-    g.fill();
-  }
-  blob(g, 0, -27, 8.6, 6.8, '#46cc7c');
-  blob(g, 2.4, -25.4, 5.6, 4.6, '#a5ea8f');
-  blob(g, 8, -33, 5.6, 5.4, '#46cc7c');
-  blob(g, 9.8, -32.6, 3.4, 3.2, '#fff6df');
-  g.fillStyle = '#ff5f4a';
-  g.beginPath();
-  g.moveTo(11.6, -35.4);
-  g.bezierCurveTo(17, -36, 17, -30, 14.2, -27.6);
-  g.quadraticCurveTo(14.4, -30.6, 11.4, -30.6);
-  g.fill();
-  blob(g, 9.8, -33.8, 1.1, 1.3, INK);
-  line(g, '#5b4a3a', 1.3, -2, -20.6, -2, -17);
-  line(g, '#5b4a3a', 1.3, 3, -20.6, 3, -17);
-  g.strokeStyle = '#8a5a2c';
-  g.lineWidth = 1.4;
-  g.beginPath();
-  g.arc(0, -10, 8, Math.PI, 0);
-  g.stroke();
-  // A woven basket, open at the bottom
-  g.fillStyle = '#d99a4a';
-  g.beginPath();
-  g.moveTo(-8, -11);
-  g.lineTo(8, -11);
-  g.quadraticCurveTo(12, -6, 11, 0);
-  g.lineTo(-11, 0);
-  g.quadraticCurveTo(-12, -6, -8, -11);
-  g.fill();
-  for (const y of [-8.4, -5.4, -2.4])
-    for (let x = -8; x <= 6; x += 4)
-      line(g, '#a86b2a', 1, x + (y === -5.4 ? 1 : -1), y, x + (y === -5.4 ? 3 : 1), y);
-  blob(g, 0, 0, 11, 1.8, '#5f3a18');
-  g.restore();
 }
 
 /** A cheeky monkey, reaching out both ways. */
@@ -468,7 +414,7 @@ export const DODOS: Theme = {
   id: 'dodos',
   animal: dodo,
   home: nest,
-  carrier: parrot,
+  entrance: log,
   grabber: monkey,
   spike: bramble,
   splash: ['#ffe28a', '#ffffff', '#8fe08a'],
@@ -476,34 +422,94 @@ export const DODOS: Theme = {
   planks: ['#d8c15c', '#bfa544', '#e8d67c'],
   looks: [
     {
-      sky: ['#2577b8', '#8fd6d8'],
-      later: ['#6a3a9c', '#ff9a4f'],
+      sky: ['#1f63b0', '#3f9ed0', '#8fdada', '#ffe6b0'],
+      later: ['#5a3a9c', '#e0608a', '#ffb05a'],
+      washes: ['#ffd0a0', '#7fe0e0', '#ffa8c0'],
+      clouds: ['#ffffffd0', '#a9cfe8b0'],
       light: SUN,
-      far: sea,
-      hills: ['#2f8a7a', '#22705f', '#195547'],
+
+      far: sea(['#7fe0d0', '#38b8c0', '#2088ac', '#1a5f8c'], '#fff3c4a0', '#d8fff04d'),
+      hills: [
+        ['#5fc08a', '#2a8a80'],
+        ['#7fc060', '#1f7060'],
+        ['#4f9a50', '#155044'],
+      ],
+      strew: mixed(
+        clumps('#2f8a50', '#8fd068', 5),
+        blades(['#a8d860', '#5fb858'], 11),
+        stalks('#3f8a48', ['#ff8fa8', '#ffd060', '#ff7f5c'], 9),
+        clumps('#3f9a68', '#b0d868', 4),
+      ),
       rim: '#9be06a',
+      turf: '#6fb848',
       paint: earth,
+      tufts: mixed(
+        blades(['#7fd058', '#a8e068', '#4fae50'], 8),
+        stalks('#4f9a48', ['#ff7fa8', '#ffe060', '#ffffff'], 7),
+        blades(['#8fd860', '#5fb850'], 6),
+      ),
+      hangs: mixed(strands('#8a5a34', 12), strands('#4f9a48', 13, '#7fd058')),
       skyline: palms,
     },
     {
-      sky: ['#2c7f77', '#a5d6a0'],
-      later: ['#4a4a86', '#f0a878'],
+      sky: ['#1c5f74', '#3f9a88', '#a8d890', '#f0f0b0'],
+      later: ['#403a80', '#b0608c', '#f0a878'],
+      washes: ['#f0f090', '#4fc0a8', '#a0e070'],
+      clouds: ['#f0ffd866', '#7fc09a66'],
       light: SUN,
+
       far: mist,
-      hills: ['#2b6e54', '#205a45', '#174536'],
+      hills: [
+        ['#5fa86a', '#2a6a58'],
+        ['#4f8f4a', '#1f5548'],
+        ['#3a7440', '#123c32'],
+      ],
+      strew: mixed(
+        blades(['#8fc858', '#4f9a58'], 13),
+        clumps('#2f6a48', '#6fae58', 5),
+        stalks('#e8dcb8', ['#ff8a70', '#e070a0'], 7),
+        clumps('#3a7a58', '#9ac060', 4),
+      ),
       rim: '#d3f07a',
+      turf: '#9cc84a',
       paint: moss,
+      tufts: mixed(
+        blades(['#a8d858', '#6fae48', '#d0e878'], 9),
+        stalks('#fff1d6', ['#ff7466', '#ffb060'], 6),
+        clumps('#5a9040', '#a8d058', 2.6),
+      ),
+      hangs: mixed(strands('#5f8a3a', 15, '#a0c858'), strands('#7a6038', 11)),
       skyline: forest,
     },
     {
-      sky: ['#4a4a94', '#f29a72'],
-      later: ['#2a1f55', '#c8475a'],
+      sky: ['#2c2c70', '#7a4a9c', '#e0708a', '#ffb870'],
+      later: ['#241a50', '#7a2a5c', '#e0584a'],
+      washes: ['#ff9060', '#8a5ae0', '#ff6f90'],
+      clouds: ['#ffb09a80', '#6a3a6c98'],
       light: SUN,
       stars: 'come out',
-      far: sea,
-      hills: ['#6d3f63', '#573253', '#422542'],
+      far: sea(['#ffb080', '#d8707a', '#8a4a80', '#4a2f60'], '#ffe0a0a0', '#ffc8a04d'),
+      hills: [
+        ['#4f7396', '#2c4068'],
+        ['#3f5a80', '#243458'],
+        ['#304668', '#18213e'],
+      ],
+      strew: mixed(
+        stones(['#8a5a78', '#b0708a'], 3),
+        blades(['#e08a58', '#b06070'], 9),
+        teeth(['#5a3050'], -9),
+        clumps('#6a3a60', '#c0687a', 4),
+      ),
       rim: '#ffc58a',
+      turf: '#a87898',
       paint: lava,
+      tufts: mixed(
+        stones(['#a080a0', '#7a5a7c'], 2.2),
+        blades(['#ff9a58', '#ffc070'], 6),
+        stones(['#8a688c', '#c09ab0'], 1.8),
+        stalks('#8a5a70', ['#ffb060', '#ff7f58'], 5),
+      ),
+      hangs: mixed(teeth(['#7a5a7c', '#5f4767'], 10), teeth(['#ff9a55', '#6a4f70', '#7a5a7c'], 8)),
       skyline: volcano,
     },
   ],

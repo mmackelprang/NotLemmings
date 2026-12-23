@@ -8,10 +8,12 @@ The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset 
 |---|---|---|---|
 | Names of the game, worlds and levels | `src/levels`, `index.html` | Written for this game | No match found |
 | Tips, results and other text | `src/levels`, `src/ui` | Written for this game | No match found |
-| Fish, gull, crab, urchins, pool, tools | `src/themes/grunions.ts`, `src/view/characters.ts` | Drawn in code for this game | Distinct |
+| Fish, crab, urchins, pool, tools | `src/themes/grunions.ts`, `src/view/characters.ts` | Drawn in code for this game | Distinct |
+| Entrances: clam, hollow log, floating tussock | `src/view/entrances.ts` | Drawn in code for this game, 23 December 2026. Mark suggested a trapdoor. These were made instead, because a hatch in the air is how the classic game begins | Distinct. Reviewed from memory and screenshots by an independent agent, which was not reminded of Lemmings |
+| Plants, roots, stones and crystal | `src/view/growth.ts`, `src/view/land.ts` | Drawn in code for this game, 23 December 2026 | Distinct. Same review |
 | Land, sky, sea, skylines, start picture | `src/view/paint.ts`, `scenery.ts`, `poster.ts` | Drawn in code for this game | Distinct |
-| Dodos, parrot, nest, monkey, brambles, and their three worlds | `src/themes/dodos.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
-| Meerkats, stork, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
+| Dodos, nest, monkey, brambles, and their three worlds | `src/themes/dodos.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
+| Meerkats, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
 | Buttons and icons | `index.html`, `src/ui/star-row.ts` | Drawn in code. Undo, Pause, Fast and Sound are everyday symbols | Distinct |
 | Twelve level layouts | `src/levels` | Drawn for this game, listed in SPEC section 9 | No copy found. See below |
 | Three tunes for the grunions | `src/audio/grunions.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and compared again, from memory, with about 100 themes. Seven notes of tune 1 matched Bach's Badinerie and were changed. See below |

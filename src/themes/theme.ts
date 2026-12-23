@@ -1,5 +1,6 @@
 import type { ThreeTunes } from '../audio/tunes.ts';
 import type { Animal, Ctx } from '../view/characters.ts';
+import type { Entrance } from '../view/entrances.ts';
 import type { Look } from '../view/scenery.ts';
 
 export const THEME_IDS = ['grunions', 'dodos', 'meerkats'] as const;
@@ -14,8 +15,8 @@ export interface Theme {
   animal: Animal;
   /** Where they are going. Stands on (0, 0), up to 27 either side and about 34 high. */
   home: (g: Ctx, t: number) => void;
-  /** Brings them. They drop out at (0, 0). */
-  carrier: (g: Ctx, t: number) => void;
+  /** Lets them in. */
+  entrance: Entrance;
   /** Grabs whoever walks past on either side. Stands on (0, 0). */
   grabber: (g: Ctx, t: number, busy: boolean) => void;
   /** One of a bed of prickly things to fall into. `r` is about 8. */

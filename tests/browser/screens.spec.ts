@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { LEVELS } from '../../src/levels/index.ts';
 
 /** Plays the level on the page with its worked solution, as if the player had done it, and waits for the result. */
 async function solve(page: Page): Promise<void> {
@@ -460,41 +459,45 @@ for (const [width, height, animal = 'Grunions'] of [
   [360, 640, 'Dodos'],
   [360, 640, 'Meerkats'],
 ] as const) {
-  test(`every level and the start screen fit at ${width} by ${height} with ${animal}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    await page.getByRole('radio', { name: animal }).check();
-    const problems = await page.evaluate(async (count) => {
-      const found: string[] = [];
-      const check = (where: string, selector: string) => {
-        if (document.documentElement.scrollWidth > window.innerWidth) found.push(`${where} scrolls sideways`);
-        for (const b of document.querySelectorAll<HTMLElement>(selector)) {
-          const r = b.getBoundingClientRect();
-          if (r.width === 0) continue;
-          const name = `${where}: ${b.id || (b.dataset.job ?? b.dataset.level ?? b.tagName)}`;
-          if (r.width < 44 || r.height < 44) found.push(`${name} is ${r.width} by ${r.height}`);
-          // On the smallest phones the jobs slide sideways, inside their own row.
-          const slides = b.matches('.job') && window.innerWidth < 660 && window.innerHeight < 480;
-          if (slides) continue;
-          if (r.left < 0 || r.right > window.innerWidth) found.push(`${name} is cut off`);
-          if (where !== 'start' && r.bottom > window.innerHeight) found.push(`${name} is below the screen`);
+  for (const from of [0, 6])
+    test(`the start screen and levels ${from + 1} to ${from + 6} fit at ${width} by ${height} with ${animal}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await page.getByRole('radio', { name: animal }).check();
+      const problems = await page.evaluate(async (from) => {
+        const found: string[] = [];
+        const check = (where: string, selector: string) => {
+          if (document.documentElement.scrollWidth > window.innerWidth)
+            found.push(`${where} scrolls sideways`);
+          for (const b of document.querySelectorAll<HTMLElement>(selector)) {
+            const r = b.getBoundingClientRect();
+            if (r.width === 0) continue;
+            const name = `${where}: ${b.id || (b.dataset.job ?? b.dataset.level ?? b.tagName)}`;
+            if (r.width < 44 || r.height < 44) found.push(`${name} is ${r.width} by ${r.height}`);
+            // On the smallest phones the jobs slide sideways, inside their own row.
+            const slides = b.matches('.job') && window.innerWidth < 660 && window.innerHeight < 480;
+            if (slides) continue;
+            if (r.left < 0 || r.right > window.innerWidth) found.push(`${name} is cut off`);
+            if (where !== 'start' && r.bottom > window.innerHeight) found.push(`${name} is below the screen`);
+          }
+        };
+        check('start', '#start button, #start label');
+        const play = document.querySelector('#play')?.getBoundingClientRect();
+        if (!play || play.bottom > window.innerHeight) found.push('Play is below the screen');
+        for (let i = from; i < from + 6; i++) {
+          document.querySelector<HTMLElement>(`[data-level="${i}"]`)?.click();
+          check(`level ${i + 1}`, '#game button');
+          const beach = document.querySelector('#beach')?.clientHeight ?? 0;
+          if (beach < window.innerHeight * 0.5) found.push(`level ${i + 1}: the beach is only ${beach} high`);
+          history.back();
+          await new Promise((r) => {
+            window.addEventListener('popstate', r, { once: true });
+          });
         }
-      };
-      check('start', '#start button, #start label');
-      const play = document.querySelector('#play')?.getBoundingClientRect();
-      if (!play || play.bottom > window.innerHeight) found.push('Play is below the screen');
-      for (let i = 0; i < count; i++) {
-        document.querySelector<HTMLElement>(`[data-level="${i}"]`)?.click();
-        check(`level ${i + 1}`, '#game button');
-        const beach = document.querySelector('#beach')?.clientHeight ?? 0;
-        if (beach < window.innerHeight * 0.5) found.push(`level ${i + 1}: the beach is only ${beach} high`);
-        history.back();
-        await new Promise((r) => {
-          window.addEventListener('popstate', r, { once: true });
-        });
-      }
-      return found;
-    }, LEVELS.length);
-    expect(problems).toEqual([]);
-  });
+        return found;
+      }, from);
+      expect(problems).toEqual([]);
+    });
 }
