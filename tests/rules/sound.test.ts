@@ -17,7 +17,11 @@ test('every tune drives along: brisk, with a bass that never rests', () => {
   for (const tune of TUNES) {
     expect(60 / tune.beat).toBeGreaterThanOrEqual(140);
     for (let k = 0; k < ROUND; k++) {
-      expect(tuneNotes(tune, k).some((n) => n.kind === 'tone' && n.pitch < tune.root * 1.9)).toBe(true);
+      // Longer than the broken chords, and steady where the thump falls.
+      const bass = tuneNotes(tune, k).filter(
+        (n) => n.kind === 'tone' && n.wave === 'triangle' && n.long > 0.15 && n.pitch < tune.root * 1.9,
+      );
+      expect(bass).toHaveLength(1);
     }
   }
 });

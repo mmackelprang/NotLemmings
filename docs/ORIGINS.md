@@ -12,7 +12,7 @@ The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset 
 | Land, sky, sea, skylines, start picture | `src/view/paint.ts`, `scenery.ts`, `poster.ts` | Drawn in code for this game | Distinct |
 | Buttons and icons | `index.html`, `src/ui/star-row.ts` | Drawn in code. Undo, Pause, Fast and Sound are everyday symbols | Distinct |
 | Twelve level layouts | `src/levels` | Drawn for this game, listed in SPEC section 9 | No copy found. See below |
-| Three tunes | `src/audio/tunes.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and checked again. See below |
+| Three tunes | `src/audio/tunes.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and compared again, from memory, with about 100 themes. Seven notes of tune 1 matched Bach's Badinerie and were changed. See below |
 | Sound effects | `src/audio/effects.ts` | Made from plain tones and noise | Distinct |
 | Fonts | none | The player's own device | Not applicable |
 
