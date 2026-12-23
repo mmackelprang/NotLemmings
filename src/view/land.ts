@@ -53,14 +53,19 @@ function crystal(g: Ctx, w: number): void {
     }
 }
 
-/** Points of crystal along a block's edges: up into the soft land, and down into the open. */
-function shards(g: Ctx, outline: Outline, [x, y, w, h]: readonly [number, number, number, number]): void {
+/** Points of crystal along a block's edges: up into the soft land, where they go when it is dug, and down into the open. */
+function shards(
+  soft: Ctx,
+  glass: Ctx,
+  outline: Outline,
+  [x, y, w, h]: readonly [number, number, number, number],
+): void {
   for (let at = x + 3; at < x + w - 2; at += 4 + noise(at) * 4) {
     const half = 2 + noise(at + 1) * 1.8;
     const lean = (noise(at + 2) - 0.5) * 4;
-    for (const [edge, tip, wanted, beyond] of [
-      [y + 0.5, y - 2 - noise(at + 3) * 3, LAND.soft, y - 1],
-      [y + h - 0.5, y + h + 1.5 + noise(at + 4) ** 2 * 7, LAND.empty, y + h],
+    for (const [g, edge, tip, wanted, beyond] of [
+      [soft, y + 0.5, y - 2 - noise(at + 3) * 3, LAND.soft, y - 1],
+      [glass, y + h - 0.5, y + h + 1.5 + noise(at + 4) ** 2 * 7, LAND.empty, y + h],
     ] as const) {
       if (outline.at(at, beyond) !== wanted) continue;
       for (const [color, from] of [
@@ -170,7 +175,8 @@ export class LandPicture {
       this.glass.globalCompositeOperation = 'source-atop';
       crystal(this.glass, w);
       this.glass.globalCompositeOperation = 'source-over';
-      for (const shape of blocks) if (shape.kind === 'rect') shards(this.glass, outline, shape.at);
+      for (const shape of blocks)
+        if (shape.kind === 'rect') shards(this.firstSoft, this.glass, outline, shape.at);
     }
     this.sprouts = [...this.sow(outline)];
     this.pictures = pictures(look);
@@ -236,6 +242,8 @@ export class LandPicture {
       if (up !== wanted) continue;
       const [own, open] = up ? [y, y - 1] : [y - 1, y];
       if (sim.land[own * w + x] !== LAND.soft || sim.land[open * w + x] !== LAND.empty) continue;
+      // Too thin a floor would let the roots poke up through it.
+      if (!up && sim.land[(y - WORN - 2) * w + x] !== LAND.soft) continue;
       // Undersides are worn, so what hangs there starts a little higher.
       const top = up ? y - bh + 2 : y - WORN - 2;
       const from = up ? 0 : bh * fine;

@@ -5,7 +5,7 @@ async function playSome(page: Page): Promise<void> {
   await page.goto('/#1');
   await page.waitForFunction(() => 'grunionRun' in window);
   await page.evaluate(() => {
-    const { session } = window.grunionRun;
+    const { session, view } = window.grunionRun;
     Object.assign(session.sim.left, { tunnel: 1, stairs: 1, dig: 1, slope: 1, sneeze: 1 });
     const jobs = ['tunnel', 'stairs', 'slope', 'sneeze', 'dig'] as const;
     let given = 0;
@@ -13,6 +13,8 @@ async function playSome(page: Page): Promise<void> {
       const c = session.sim.crowd.at(given);
       if (c && given < jobs.length && c.x === 140 + given * 20 && session.give(c.id, jobs[given])) given++;
       session.advance(1 / 30);
+      // Drawn as it goes, as in play
+      if (session.sim.tick % 9 === 0) view.draw(session.sim, 0, 0);
     }
     session.paused = true;
   });
@@ -74,6 +76,69 @@ for (const half of [0, 6])
       expect(await misleading(page), `level ${level}`).toEqual({ extra: 0, missing: 0, kinds: [] });
     }
   });
+
+test('digging down to crystal leaves nothing that looks solid', async ({ page }) => {
+  await page.goto('/#5');
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (!session.sim.crowd.some((c) => c.x === 302 && c.state === 'walk' && session.give(c.id, 'dig')))
+      session.advance(1 / 30);
+    for (let i = 0; i < 200; i++) session.advance(1 / 30);
+    session.paused = true;
+  });
+  expect(await misleading(page)).toEqual({ extra: 0, missing: 0, kinds: ['slot'] });
+  // The crystal itself is there to see: green, a little below its top.
+  const [r, g] = await around(page, 330, 128, 1);
+  expect(g).toBeGreaterThan(r + 40);
+});
+
+test('the entrance opens at the start, and shuts after the last arrival or on giving up', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#1');
+  const open = (act: string) =>
+    page.evaluate((act) => {
+      const { session, view } = window.grunionRun;
+      const { sim } = session;
+      if (act === 'start') session.advance(0.2);
+      if (act === 'all out') while (sim.spawned < session.level.count) session.advance(1 / 30);
+      if (act === 'undo') session.undo(5);
+      if (act === 'give up') session.giveUp();
+      session.advance(0.1);
+      view.draw(session.sim, 0.1, 0);
+      return (view as unknown as { open: number }).open;
+    }, act);
+  expect(await open('start')).toBe(1);
+  expect(await open('all out')).toBe(0);
+  expect(await open('undo')).toBe(1);
+  expect(await open('give up')).toBe(0);
+});
+
+test('the hills reach the edge of the screen however far the view moves', async ({ page }) => {
+  await page.setViewportSize({ width: 391, height: 743 });
+  await page.goto('/#12');
+  const result = await page.evaluate(() => {
+    const { view } = window.grunionRun;
+    const { camera } = view;
+    camera.lookAt(9999);
+    const g = document.createElement('canvas').getContext('2d');
+    if (!g) throw new Error('no canvas');
+    const ends: number[] = [];
+    const real = g.drawImage.bind(g) as (...args: unknown[]) => void;
+    g.drawImage = (...args: unknown[]) => {
+      const [, x, , w] = args as number[];
+      ends.push(x + w);
+      real(...args);
+    };
+    const { backdrop } = view as unknown as {
+      backdrop: { draw: (g: unknown, late: number, drift: number, t: number) => void };
+    };
+    backdrop.draw(g, 0, camera.left * camera.scale, 0);
+    return { layers: ends.slice(-3).map((end) => end >= camera.width - 0.01), moved: camera.left > 0 };
+  });
+  expect(result).toMatchObject({ layers: [true, true, true], moved: true });
+});
 
 test('land painted again piece by piece looks the same as all at once', async ({ page }) => {
   await playSome(page);

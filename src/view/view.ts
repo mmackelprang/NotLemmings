@@ -134,8 +134,8 @@ export class View {
         theme.grabber(g, t, sim.crabRest[i] > 40);
       });
     });
-    // Open from the start until the last one is out.
-    const wanted = sim.tick > 0 && !sim.over && sim.spawned < level.count ? 1 : 0;
+    // Open from the start until the last one is out, or the player gives up.
+    const wanted = sim.tick > 0 && !sim.waking && !sim.over && sim.spawned < level.count ? 1 : 0;
     this.open = this.still ? wanted : this.open + (wanted - this.open) * Math.min(1, ticks / 7);
     this.at(level.spawn.x, level.spawn.y - 8, () => {
       g.scale(level.spawn.dir, 1);
