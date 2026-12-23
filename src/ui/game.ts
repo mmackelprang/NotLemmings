@@ -2,6 +2,7 @@ import type { Sound } from '../audio/sound.ts';
 import { byId } from '../dom.ts';
 import { Session } from '../session/session.ts';
 import { TICKS, stars, type Grunion, type Level } from '../sim/index.ts';
+import type { Theme } from '../themes/theme.ts';
 import { Follow } from '../view/follow.ts';
 import { View } from '../view/view.ts';
 import { aim } from './aim.ts';
@@ -41,6 +42,7 @@ const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
 const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
 
 export interface Options {
+  theme: Theme;
   title: string;
   /** Nothing comes after this level. */
   last: boolean;
@@ -95,10 +97,12 @@ export class Game {
     this.level = level;
     this.options = options;
     this.session = new Session(level, options);
-    this.view = new View(this.canvas, level, this.still);
-    this.hud = new Hud(this.session, options.title, (tool) => {
+    this.view = new View(this.canvas, level, options.theme, this.still);
+    this.hud = new Hud(this.session, options.title, options.theme, (tool) => {
       this.tool = tool;
     });
+    const { place, one } = options.theme.words;
+    this.canvas.ariaLabel = `${place}. Choose a job below, then tap a ${one}.`;
     this.tool = this.hud.tools[0];
     this.say(options.show ? WATCH : level.tip);
     byId('game', HTMLElement).classList.toggle('show', options.show);
@@ -329,7 +333,7 @@ export class Game {
   private finish(): void {
     const { home } = this.session.sim;
     const { count, goal } = this.level;
-    const { show, last } = this.options;
+    const { show, last, theme } = this.options;
     const earned = stars(this.level, home);
     const won = earned > 0;
     byId('verdict', HTMLHeadingElement).textContent = show
@@ -339,15 +343,15 @@ export class Game {
         : earned === 3
           ? 'As good as it gets!'
           : won
-            ? 'Splash!'
+            ? theme.words.cheer
             : home > 0
               ? 'So close!'
               : 'Not this time!';
     byId('score', HTMLParagraphElement).textContent = show
       ? `That way saved ${home} of ${count}. Can you find a different one?`
       : won
-        ? `${home} of ${count} are safe in the tide pool.`
-        : `${home === 0 ? 'Nobody' : home} made it to the pool. You need ${goal}.`;
+        ? `${home} of ${count} are safe in ${theme.words.home}.`
+        : `${home === 0 ? 'Nobody' : home} made it to ${theme.words.home}. You need ${goal}.`;
     const row = byId('won', HTMLDivElement);
     row.hidden = show;
     row.replaceChildren(starRow(earned));

@@ -1,7 +1,10 @@
 import { Sound } from '../audio/sound.ts';
 import { byId } from '../dom.ts';
-import { LEVELS, WORLDS } from '../levels/index.ts';
+import { LEVELS } from '../levels/index.ts';
 import { TICKS } from '../sim/index.ts';
+import { THEMES } from '../themes/index.ts';
+import { THEME_IDS, type Theme } from '../themes/theme.ts';
+import { figure } from '../view/characters.ts';
 import { poster } from '../view/poster.ts';
 import { Game } from './game.ts';
 import { starRow } from './star-row.ts';
@@ -11,6 +14,9 @@ const SETTINGS = ['music', 'effects', 'relaxed'] as const satisfies readonly (ke
 
 /** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
 const MOST_PIXELS = 2;
+
+/** Canvas pixels across the picture on an animal's button. */
+const PICTURE = 128;
 
 /** Buttons can change place when a level opens. For this many milliseconds, a tap belongs to the one before. */
 const SETTLE = 500;
@@ -41,6 +47,7 @@ export class App {
         this.set({ [name]: box.checked });
       });
     }
+    this.offerThemes();
     this.showSettings();
     for (const type of ['pointerup', 'click', 'keydown']) {
       window.addEventListener(type, () => {
@@ -109,6 +116,34 @@ export class App {
     return LEVELS.findIndex((_, i) => this.storage.starsFor(i) === 0);
   }
 
+  private get theme(): Theme {
+    return THEMES[this.storage.settings.theme];
+  }
+
+  /** One button for each animal, with its picture. */
+  private offerThemes(): void {
+    const choices = THEME_IDS.map((id) => {
+      const { animal, words } = THEMES[id];
+      const label = document.createElement('label');
+      const button = document.createElement('input');
+      const picture = document.createElement('canvas');
+      button.type = 'radio';
+      button.name = 'theme';
+      button.value = id;
+      button.addEventListener('change', () => {
+        this.set({ theme: id });
+        this.list();
+      });
+      picture.width = picture.height = PICTURE;
+      const g = picture.getContext('2d');
+      g?.setTransform(PICTURE / 21, 0, 0, PICTURE / 21, PICTURE * 0.46, PICTURE * 0.9);
+      if (g) figure(g, animal, { state: 'walk', t: 2, fin: animal.colors[0] });
+      label.append(button, picture, words.many);
+      return label;
+    });
+    byId('themes', HTMLFieldSetElement).append(...choices);
+  }
+
   private set(change: Partial<Settings>): void {
     this.storage.set(change);
     this.showSettings();
@@ -118,6 +153,10 @@ export class App {
   private showSettings(): void {
     const { settings } = this.storage;
     for (const name of SETTINGS) byId(name, HTMLInputElement).checked = settings[name];
+    for (const choice of document.querySelectorAll<HTMLInputElement>('[name="theme"]'))
+      choice.checked = choice.value === settings.theme;
+    document.body.dataset.theme = settings.theme;
+    byId('tagline', HTMLParagraphElement).textContent = this.theme.words.tagline;
     this.sound.music = settings.music;
     this.sound.effects = settings.effects;
     byId('sound', HTMLButtonElement).setAttribute('aria-pressed', String(settings.music || settings.effects));
@@ -160,16 +199,22 @@ export class App {
     this.start.hidden = true;
     // Before the game is made, because it measures the space it has.
     this.stage.hidden = false;
-    this.game = new Game(LEVELS[index], {
-      title: `${index + 1}. ${LEVELS[index].name}`,
-      last: index === LEVELS.length - 1,
-      relaxed: this.storage.settings.relaxed,
-      sound: this.sound,
-      show,
-      won: (stars) => {
-        this.storage.won(index, stars);
+    const { theme } = this;
+    const { name, tip } = theme.words.levels[index];
+    this.game = new Game(
+      { ...LEVELS[index], name, tip },
+      {
+        theme,
+        title: `${index + 1}. ${name}`,
+        last: index === LEVELS.length - 1,
+        relaxed: this.storage.settings.relaxed,
+        sound: this.sound,
+        show,
+        won: (stars) => {
+          this.storage.won(index, stars);
+        },
       },
-    });
+    );
     this.sound.play(LEVELS[index].world);
     window.grunionRun = this.game;
   }
@@ -187,7 +232,8 @@ export class App {
 
   private list(): void {
     const { next } = this;
-    const worlds = WORLDS.map((name, world) => {
+    const { words } = this.theme;
+    const worlds = words.worlds.map((name, world) => {
       const section = document.createElement('section');
       const heading = document.createElement('h2');
       const list = document.createElement('ol');
@@ -202,7 +248,7 @@ export class App {
         button.type = 'button';
         button.dataset.level = String(i);
         number.textContent = String(i + 1);
-        title.textContent = level.name;
+        title.textContent = words.levels[i].name;
         button.append(number, title);
         if (i === next) {
           const mark = document.createElement('i');
@@ -236,6 +282,6 @@ export class App {
     }
     this.clock += seconds * TICKS;
     g.setTransform(pixels, 0, 0, pixels, 0, 0);
-    poster(g, w, h, this.still ? 10 : this.clock);
+    poster(g, this.theme, w, h, this.still ? 10 : this.clock);
   }
 }

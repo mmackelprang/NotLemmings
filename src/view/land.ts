@@ -4,7 +4,6 @@ import type { Look } from './scenery.ts';
 
 /** Canvas pixels for each unit of land. */
 const DETAIL = 3;
-const PLANKS = ['#c98a4b', '#b5763a', '#d79c5f'] as const;
 
 function sheet(w: number): Ctx {
   const canvas = document.createElement('canvas');
@@ -57,6 +56,7 @@ function seaGlass(g: Ctx, w: number): void {
  */
 export class LandPicture {
   private readonly level: Level;
+  private readonly planks: readonly string[];
   /** The soft land and its pale edge as the level begins. Undo starts again from these. */
   private readonly firstSoft: Ctx;
   private readonly firstRim: Ctx;
@@ -66,8 +66,9 @@ export class LandPicture {
   private edits: readonly Edit[] | undefined;
   private applied = 0;
 
-  constructor(level: Level, look: Look) {
+  constructor(level: Level, look: Look, planks: readonly string[]) {
     this.level = level;
+    this.planks = planks;
     const w = level.width;
     this.firstSoft = sheet(w);
     this.firstRim = sheet(w);
@@ -142,7 +143,7 @@ export class LandPicture {
     for (const g of [this.soft, this.rim]) {
       if (e.kind === 'plank') {
         g.globalCompositeOperation = 'source-over';
-        g.fillStyle = g === this.rim ? '#ffe2b0' : PLANKS[e.n % PLANKS.length];
+        g.fillStyle = g === this.rim ? '#ffe2b0' : this.planks[e.n % this.planks.length];
         g.fillRect(e.x, e.y, e.w, e.h);
         continue;
       }

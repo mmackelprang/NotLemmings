@@ -7,10 +7,11 @@ import {
   type SimEvent,
   type SimState,
 } from '../sim/index.ts';
+import type { Theme } from '../themes/theme.ts';
 import { Camera } from './camera.ts';
-import { FINS, crab, grunion, gull, pool, urchin, type Ctx } from './characters.ts';
+import { figure, type Ctx } from './characters.ts';
 import { LandPicture } from './land.ts';
-import { backdrop, lookOf, type Look } from './scenery.ts';
+import { backdrop, type Look } from './scenery.ts';
 import { Sparks } from './sparks.ts';
 
 /** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
@@ -30,27 +31,29 @@ export class View {
   private readonly canvas: HTMLCanvasElement;
   private readonly g: Ctx;
   private readonly level: Level;
+  private readonly theme: Theme;
   private readonly look: Look;
   private readonly sparks: Sparks;
   /** The player asked for less motion. */
   private readonly still: boolean;
   private pixels = 1;
-  /** Runs on while the game is paused, to keep the sea and the gull moving. */
+  /** Runs on while the game is paused, to keep the sea and the props moving. */
   private clock = 0;
   /** Ticks since the level ended. The last bubble still has to drift away. */
   private ended = 0;
   private resized = false;
 
-  constructor(canvas: HTMLCanvasElement, level: Level, still = false) {
+  constructor(canvas: HTMLCanvasElement, level: Level, theme: Theme, still = false) {
     const g = canvas.getContext('2d');
     if (!g) throw new Error('This browser cannot draw on a canvas');
     this.canvas = canvas;
     this.g = g;
     this.level = level;
+    this.theme = theme;
     this.still = still;
-    this.look = lookOf(level.world);
-    this.land = new LandPicture(level, this.look);
-    this.sparks = new Sparks(this.look.rim);
+    this.look = theme.looks[level.world];
+    this.land = new LandPicture(level, this.look, theme.planks);
+    this.sparks = new Sparks(this.look.rim, theme);
     this.camera = new Camera(level.width);
     this.fit();
     this.showStart();
@@ -97,7 +100,7 @@ export class View {
    */
   draw(sim: SimState, seconds: number, part: number, target?: Grunion): void {
     if (this.resized) this.fit();
-    const { g, camera, level } = this;
+    const { g, camera, level, theme } = this;
     const { width: w, height: h, scale } = camera;
     const ticks = seconds * TICKS;
     this.clock += ticks;
@@ -112,22 +115,22 @@ export class View {
     g.scale(scale, scale);
     for (const [x, y, uw, uh] of level.urchins ?? []) {
       for (let i = 0; i < uw / 14; i++) {
-        urchin(g, x + 7 + i * 14, y + uh * 0.42 + (i % 2) * 6, 7.5 + (i % 3), t);
+        theme.spike(g, x + 7 + i * 14, y + uh * 0.42 + (i % 2) * 6, 7.5 + (i % 3), t);
       }
     }
     this.at(level.pool.x, level.pool.y, () => {
-      pool(g, t);
+      theme.home(g, t);
     });
     this.land.draw(g, sim);
     level.crabs?.forEach((c, i) => {
       this.at(c.x, c.y, () => {
-        crab(g, t, sim.crabRest[i] > 40);
+        theme.grabber(g, t, sim.crabRest[i] > 40);
       });
     });
     for (const c of sim.crowd) this.crowdMember(c, sim.over ? 0 : part);
     this.cliffs();
     this.at(level.spawn.x, level.spawn.y - 8, () => {
-      gull(g, t);
+      theme.carrier(g, t);
     });
     this.sparks.draw(g, ticks);
     if (target) this.ring(target, part, t);
@@ -146,11 +149,12 @@ export class View {
     if (c.state === 'home' || (c.state === 'lost' && age > BUBBLE)) return;
     this.at(c.x + 0.5 + ahead(c, part), c.y, () => {
       if (c.state === 'lost') this.bubble(c, age);
-      grunion(this.g, {
+      const { animal } = this.theme;
+      figure(this.g, animal, {
         state: c.state,
         // Out of step with each other, so a crowd does not march.
         t: c.t + part + c.id * 9,
-        fin: FINS[c.id % FINS.length],
+        fin: animal.colors[c.id % animal.colors.length],
         dir: c.dir,
         suckers: c.suckers,
         eager: c.eager,
@@ -235,7 +239,7 @@ export class View {
       g.beginPath();
       g.rect(-27, -38, 54, 42);
       g.clip();
-      pool(g, t);
+      this.theme.home(g, t);
     });
   }
 }

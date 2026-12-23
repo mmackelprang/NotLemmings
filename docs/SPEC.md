@@ -142,6 +142,27 @@ These go beyond the classic style. They are there for young children, and Mark c
 - **Worlds:** Moonlight Beach (layered sand with shells and starfish), Coral Caves (rose coral), Sandcastle Bay (sand bricks with small windows).
 - **Digging feedback:** a pale edge runs along every surface, so fresh tunnels have a clear floor.
 
+### Choosing who walks
+
+The player picks an animal on the start screen, and the game remembers it. A theme changes only the look and the words. The levels, rules, solutions, music and stars are the same in all three, and stars are shared.
+
+| | Grunions | Dodos | Meerkats |
+|---|---|---|---|
+| Told apart by | Fin colour | Wing, tail and head feathers | Scarf |
+| Arrive with | A gull with a bucket | A parrot with a basket | A stork with a bundle |
+| Home | Tide pool | Nest | Burrow |
+| Urchin beds become | Urchins | Brambles | Aloes |
+| The crab becomes | Crab | Monkey | Scorpion |
+| The guard holds | A surfboard | A big leaf | A tall stone |
+| Stairs are | Driftwood | Bamboo | Wood |
+| Sea glass is called | Sea glass | Green crystal | Green crystal |
+| World 1 | Moonlight Beach | Palm Cove | Golden Grassland |
+| World 2 | Coral Caves | Fern Forest | Red Dunes |
+| World 3 | Sandcastle Bay | Volcano Ridge | Boulder Hills |
+| As time runs out | The moon sets and dawn comes | The sun crosses to sunset | The sun sets and stars come out |
+
+Sea glass looks the same in every theme, because it has to be recognised. Do not add penguins or sheep: other games in this style already use them.
+
 ## 7. Sound
 
 - One original tune per world, 64 beats long, brisk and driving, so there is a sense of hurry: a music box over a running bass, quick broken chords and light drums, at 140 beats a minute or more. It stays in the background, well under the effects. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.

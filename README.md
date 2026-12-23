@@ -1,6 +1,6 @@
 # Grunion Run
 
-A puzzle game for the web. Little silver fish walk across a moonlit beach, and you hand out jobs to get them safely to a tide pool.
+A puzzle game for the web. Little silver fish walk across a moonlit beach, and you hand out jobs to get them safely to a tide pool. Or play as dodos or meerkats.
 
 It is an original game, with its own characters, art, levels, sounds and music. [docs/SPEC.md](docs/SPEC.md) section 2 has the rule that keeps it that way.
 
@@ -11,6 +11,8 @@ It is an original game, with its own characters, art, levels, sounds and music. 
 1. A gull tips fish out of a bucket. They walk by themselves and turn round at walls.
 2. Choose a job at the bottom, then tap a fish. Each level gives you only a few jobs.
 3. Get enough fish to the glowing pool before the time runs out. Save more for more stars.
+
+You can also choose who walks: grunions, dodos or meerkats. Each has its own backgrounds, and the levels and stars are the same for all three.
 
 Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twelve levels are open from the start. For little ones, switch on **No time limit** on the first screen.
 

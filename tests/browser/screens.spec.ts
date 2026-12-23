@@ -447,7 +447,7 @@ test('a guard left alone gets a hint', async ({ page }) => {
   await expect(page.locator('#tip')).toContainText('Finish');
 });
 
-for (const [width, height] of [
+for (const [width, height, animal = 'Grunions'] of [
   [360, 640],
   [390, 844],
   [568, 320],
@@ -455,10 +455,13 @@ for (const [width, height] of [
   [667, 375],
   [820, 1180],
   [1440, 900],
-]) {
-  test(`every level and the start screen fit at ${width} by ${height}`, async ({ page }) => {
+  [360, 640, 'Dodos'],
+  [360, 640, 'Meerkats'],
+] as const) {
+  test(`every level and the start screen fit at ${width} by ${height} with ${animal}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
+    await page.getByRole('radio', { name: animal }).check();
     const problems = await page.evaluate(async (count) => {
       const found: string[] = [];
       const check = (where: string, selector: string) => {

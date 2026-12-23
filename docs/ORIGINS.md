@@ -8,8 +8,10 @@ The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset 
 |---|---|---|---|
 | Names of the game, worlds and levels | `src/levels`, `index.html` | Written for this game | No match found |
 | Tips, results and other text | `src/levels`, `src/ui` | Written for this game | No match found |
-| Fish, gull, crab, urchins, pool, tools | `src/view/characters.ts` | Drawn in code for this game | Distinct |
+| Fish, gull, crab, urchins, pool, tools | `src/themes/grunions.ts`, `src/view/characters.ts` | Drawn in code for this game | Distinct |
 | Land, sky, sea, skylines, start picture | `src/view/paint.ts`, `scenery.ts`, `poster.ts` | Drawn in code for this game | Distinct |
+| Dodos, parrot, nest, monkey, brambles, and their three worlds | `src/themes/dodos.ts` | Drawn in code and written for this game, 23 December 2026 | Not yet reviewed |
+| Meerkats, stork, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Not yet reviewed |
 | Buttons and icons | `index.html`, `src/ui/star-row.ts` | Drawn in code. Undo, Pause, Fast and Sound are everyday symbols | Distinct |
 | Twelve level layouts | `src/levels` | Drawn for this game, listed in SPEC section 9 | No copy found. See below |
 | Three tunes | `src/audio/tunes.ts` | Written for this game | First versions: no match with about 45 well-known tunes. Made faster and longer after Mark's first listen, and compared again, from memory, with about 100 themes. Seven notes of tune 1 matched Bach's Badinerie and were changed. See below |

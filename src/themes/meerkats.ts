@@ -1,0 +1,580 @@
+// Meerkats in dry, open country, from afternoon to starlight. All drawn for this game.
+import { HEIGHT } from '../sim/index.ts';
+import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
+import { noise } from '../view/paint.ts';
+import type { Light } from '../view/scenery.ts';
+import type { Theme } from './theme.ts';
+
+const SUN: Light = { color: '#ffe9a0', halo: '#ffe08a' };
+const [FUR, PALE, DARK] = ['#d9a566', '#fbe8c6', '#5a3b2a'];
+
+const meerkat: Animal = {
+  colors: ['#ff6b57', '#ffd23f', '#22c7a9', '#4f95ff', '#ff7fb8', '#a4dd4c'],
+  leg: () => '#c98f52',
+  // A thin arm with a dark paw
+  arm: (g, _fin, x, y, turn) => {
+    blob(g, x, y, 2.7, 1.05, '#c98f52', turn);
+    blob(g, x + Math.cos(turn) * 2.1, y + Math.sin(turn) * 2.1, 0.95, 0.9, DARK);
+  },
+  // A tall flat stone
+  shield: (g) => {
+    g.fillStyle = '#8f7f9a';
+    g.beginPath();
+    g.roundRect(4, -15.4, 5.8, 18.4, [3.4, 2.4, 1.2, 1.6]);
+    g.fill();
+    g.fillStyle = '#c3b4cb';
+    g.beginPath();
+    g.roundRect(4.7, -14.4, 2, 16.4, 1);
+    g.fill();
+    line(g, '#6c5d78', 0.6, 8, -10, 8.8, -7, 7.8, -4.6);
+  },
+  body: (g, p, { step, sway, shut, adrift }) => {
+    // A long tail with a dark tip
+    g.lineCap = 'round';
+    g.strokeStyle = FUR;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(-1.6, -2.6);
+    g.quadraticCurveTo(-6, -1 + sway, -7.6, -5.4 + sway);
+    g.stroke();
+    line(g, DARK, 1.6, -7.4, -4.8 + sway, -7.9, -6.8 + sway);
+
+    // Long and upright, with stripes across the back
+    blob(g, -0.1, -5.6, 3.5, 5, FUR);
+    blob(g, 1.1, -5, 2.3, 4.1, PALE);
+    for (const y of [-7.2, -5.2, -3.2]) line(g, '#a9743f', 0.8, -3, y, -1.4, y + 0.5);
+
+    // The head, with a pointed nose and dark patches round the eyes
+    blob(g, -1.5, -14, 1.2, 1.3, DARK);
+    blob(g, 0.9, -12.8, 3.5, 2.9, FUR);
+    blob(g, 3.7, -11.9, 2.2, 1.4, PALE, 0.1);
+    blob(g, 5.6, -12.3, 0.85, 0.75, INK);
+    blob(g, 1.9, -13.2, 2, 1.8, DARK, -0.25);
+    if (shut) line(g, '#fff', 0.8, 1, -14, 2.8, -13.2, 1, -12.5);
+    else {
+      blob(g, 2.1, -13.3, 1.25, 1.3, '#fff');
+      blob(g, 2.4, -13.3, 0.8, 0.95, INK);
+      blob(g, 2.7, -13.7, 0.32, 0.32, '#fff');
+    }
+    if (adrift || shut) blob(g, 4, -10.6, 0.8, 0.8, '#c9566a');
+
+    // A bright scarf that flies out behind
+    g.fillStyle = p.fin;
+    g.beginPath();
+    g.moveTo(-1.6, -9.9);
+    g.quadraticCurveTo(-5, -11 + step * 0.5, -8.4, -9.4 + step);
+    g.lineTo(-7.4, -7.6 + step * 0.8);
+    g.quadraticCurveTo(-4.4, -8.4 + step * 0.4, -1.6, -7.8);
+    g.fill();
+    g.beginPath();
+    g.roundRect(-3, -10.4, 6.4, 3, 1.5);
+    g.fill();
+    line(g, '#ffffff88', 0.6, -2, -9.6, 2.4, -9.6);
+  },
+};
+
+/** Home: a burrow in a warm mound, with a light on inside. */
+function burrow(g: Ctx, t: number): void {
+  const glow = g.createRadialGradient(0, -12, 2, 0, -12, 50);
+  glow.addColorStop(0, '#ffd98aa8');
+  glow.addColorStop(1, '#ffd98a00');
+  g.fillStyle = glow;
+  g.fillRect(-52, -64, 104, 66);
+  // Tufts of dry grass behind
+  for (const [x, lean] of [
+    [-19, -0.4],
+    [-15, -0.1],
+    [16, 0.15],
+    [20, 0.45],
+  ])
+    for (const k of [-1, 0, 1]) {
+      const sway = Math.sin(t * 0.03 + x) * 0.6;
+      line(
+        g,
+        k ? '#c9b04e' : '#e6cf6c',
+        1.2,
+        x,
+        -5,
+        x + (lean + k * 0.22) * 16 + sway,
+        -19 + Math.abs(k) * 3,
+      );
+    }
+  g.fillStyle = '#b0623c';
+  g.beginPath();
+  g.moveTo(-26, 0);
+  g.bezierCurveTo(-21, -13, -15, -30, 0, -30);
+  g.bezierCurveTo(15, -30, 21, -13, 26, 0);
+  g.fill();
+  g.fillStyle = '#d08352';
+  g.beginPath();
+  g.moveTo(-23, 0);
+  g.bezierCurveTo(-19, -11, -15, -27.5, -3, -27.5);
+  g.bezierCurveTo(6, -27.5, 13, -14, 14, 0);
+  g.fill();
+  for (const [x, y, r] of [
+    [-16, -7, 1.3],
+    [-11, -17, 1.1],
+    [15, -12, 1.4],
+    [9, -24, 1],
+    [19, -4, 1.1],
+  ])
+    blob(g, x, y, r * 1.4, r, '#8a472b');
+  // The door, ringed with stones
+  const door = (grow: number, color: string): void => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(-11 - grow, 0);
+    g.lineTo(-11 - grow, -9);
+    g.arc(0, -9, 11 + grow, Math.PI, 0);
+    g.lineTo(11 + grow, 0);
+    g.fill();
+  };
+  door(0, '#3a1c22');
+  const light = g.createRadialGradient(0, -5, 1, 0, -5, 12);
+  light.addColorStop(0, '#ffe9a0');
+  light.addColorStop(0.6, '#ffb052');
+  light.addColorStop(1, '#ffb05200');
+  door(-1.5, '#7a3428');
+  g.fillStyle = light;
+  g.beginPath();
+  g.arc(0, -5, 9.5, Math.PI * 0.82, Math.PI * 0.18);
+  g.fill();
+  for (let i = 0; i <= 8; i++) {
+    const a = Math.PI + (i / 8) * Math.PI;
+    blob(g, Math.cos(a) * 12.4, -8 + Math.sin(a) * 12.4, 2.5, 2.1, i % 2 ? '#e8cfae' : '#c9a988', a);
+  }
+}
+
+/** A stork with a bundle. The bundle opens at y = 0. */
+function stork(g: Ctx, t: number): void {
+  g.save();
+  g.translate(0, Math.sin(t * 0.07) * 1.4);
+  const flap = Math.sin(t * 0.13) * 9;
+  // Long red legs, trailing
+  line(g, '#f0553f', 1.2, -8, -26, -24, -23);
+  line(g, '#f0553f', 1.2, -8, -25, -23, -20);
+  for (const k of [-1, 1]) {
+    g.fillStyle = k < 0 ? '#dcd5d8' : '#fff8f2';
+    g.beginPath();
+    g.moveTo(k * 2, -31);
+    g.quadraticCurveTo(k * 14, -45 - flap, k * 31, -37 - flap);
+    g.quadraticCurveTo(k * 20, -29 - flap * 0.5, k * 3, -24);
+    g.fill();
+    g.fillStyle = '#3a2d3c';
+    g.beginPath();
+    g.moveTo(k * 19, -41 - flap);
+    g.quadraticCurveTo(k * 25, -41 - flap, k * 31, -37 - flap);
+    g.quadraticCurveTo(k * 24, -31 - flap * 0.7, k * 15, -27.6 - flap * 0.2);
+    g.fill();
+  }
+  blob(g, -1, -27, 9.4, 5.6, '#ffffff');
+  // The neck reaches forward, and the bundle hangs from the bill
+  line(g, '#ffffff', 3.6, 6, -29, 11, -33);
+  blob(g, 12, -33.6, 3.8, 3.4, '#ffffff');
+  g.fillStyle = '#ff6a45';
+  g.beginPath();
+  g.moveTo(15, -35);
+  g.lineTo(27, -30.6);
+  g.lineTo(14.6, -31.6);
+  g.fill();
+  blob(g, 13, -34.2, 1, 1.1, INK);
+  line(g, '#c96a8a', 1.3, 22, -31.6, 6, -10);
+  line(g, '#c96a8a', 1.3, -4, -22, -6, -10);
+  // A spotted cloth, open at the bottom
+  g.fillStyle = '#ff9fbd';
+  g.beginPath();
+  g.moveTo(-6, -12);
+  g.quadraticCurveTo(0, -9, 6, -12);
+  g.quadraticCurveTo(13, -8, 11, 0);
+  g.lineTo(-11, 0);
+  g.quadraticCurveTo(-13, -8, -6, -12);
+  g.fill();
+  for (const [x, y] of [
+    [-6, -7],
+    [-1, -4],
+    [4, -7.6],
+    [8, -3.6],
+    [-8, -2.8],
+  ])
+    blob(g, x, y, 1.2, 1.2, '#fff4f7');
+  blob(g, 0, 0, 11, 1.8, '#8a3d5c');
+  g.restore();
+}
+
+/** A scorpion with big nippers and a tail curled over its back. */
+function scorpion(g: Ctx, t: number, busy: boolean): void {
+  g.save();
+  const nip = busy ? Math.abs(Math.sin(t * 0.7)) * 0.8 : 0.35 + Math.sin(t * 0.07) * 0.15;
+  const [shell, dark, shine] = ['#ff9440', '#c9552b', '#ffd08a'];
+  g.translate(busy ? 0 : Math.sin(t * 0.05) * 1.2, 0);
+  const tail = Math.sin(t * 0.06) * 1.2;
+  for (let i = 0; i < 6; i++) {
+    const a = 0.2 + i * 0.5;
+    blob(
+      g,
+      1 + Math.sin(a) * 6 + tail * i * 0.12,
+      -8 - i * 2.1,
+      2.5 - i * 0.2,
+      2.1 - i * 0.14,
+      i % 2 ? dark : shell,
+    );
+  }
+  g.fillStyle = '#7d2a4e';
+  g.beginPath();
+  g.moveTo(3 + tail * 0.7, -21.6);
+  g.quadraticCurveTo(0 + tail * 0.7, -22.4, -3 + tail * 0.7, -18);
+  g.quadraticCurveTo(-0.4 + tail * 0.7, -19.8, 2.4 + tail * 0.7, -18.6);
+  g.fill();
+  for (const k of [-1, 1]) {
+    for (const i of [0, 1, 2])
+      line(g, dark, 1.1, k * 4, -3.6, k * (7 + i * 1.7), -5 + i, k * (7.6 + i * 1.9), 0);
+    line(g, shell, 1.8, k * 5, -5, k * 10, -7.4);
+    g.save();
+    g.translate(k * 11, -9.8);
+    g.scale(k, 1);
+    g.fillStyle = shell;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.ellipse(0, 0, 3.3, 4.2, 0, -Math.PI / 2 + nip, Math.PI * 1.5 - nip);
+    g.fill();
+    g.restore();
+  }
+  blob(g, 0, -4.8, 6.8, 4.1, shell);
+  blob(g, -1.4, -6.6, 3.4, 1.2, shine);
+  for (const k of [-1, 1]) {
+    blob(g, k * 2.1, -5.6, 1.4, 1.5, '#fff');
+    blob(g, k * 2.1, -5.4, 0.75, 0.9, INK);
+  }
+  line(g, INK, 0.7, -1.4, -2.8, 0, -2.2, 1.4, -2.8);
+  g.restore();
+}
+
+/** A spiky aloe, with bright tips. */
+function aloe(g: Ctx, x: number, y: number, r: number, t: number): void {
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (1.05 + (((i * 4) % 9) / 8) * 0.9);
+    const d = r * (1.75 + Math.sin(t * 0.04 + i) * 0.05);
+    const [ex, ey] = [x + Math.cos(a) * d, y + Math.sin(a) * d];
+    const [sx, sy] = [-Math.sin(a) * r * 0.3, Math.cos(a) * r * 0.3];
+    g.fillStyle = i % 2 ? '#3f9c86' : '#5fc0a0';
+    g.beginPath();
+    g.moveTo(x + sx, y + sy);
+    g.quadraticCurveTo(x + Math.cos(a) * d * 0.6 + sx, y + Math.sin(a) * d * 0.6 + sy, ex, ey);
+    g.quadraticCurveTo(x + Math.cos(a) * d * 0.6 - sx, y + Math.sin(a) * d * 0.6 - sy, x - sx, y - sy);
+    g.fill();
+    line(g, '#ff7a4f', 1.3, x + Math.cos(a) * d * 0.84, y + Math.sin(a) * d * 0.84, ex, ey);
+  }
+  blob(g, x, y, r * 0.8, r * 0.5, '#2c7768');
+}
+
+/** Golden Grassland: ochre earth, with pebbles, little burrows and buried bulbs. */
+function ochre(g: Ctx, w: number): void {
+  g.fillStyle = '#c9803f';
+  g.fillRect(0, 0, w, HEIGHT);
+  ['#d8934c', '#bd7236', '#cd863f', '#ab622f', '#ba7237'].forEach((color, i) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, HEIGHT);
+    for (let x = 0; x <= w + 10; x += 10)
+      g.lineTo(x, 36 + i * 55 + Math.sin(x * 0.013 + i * 3) * 8 + Math.sin(x * 0.045 + i) * 4);
+    g.lineTo(w + 10, HEIGHT);
+    g.fill();
+  });
+  for (let i = 0; i < w * 0.5; i++)
+    line(
+      g,
+      i % 3 ? '#8a4a2455' : '#ffe0a366',
+      0.9,
+      noise(i) * w,
+      noise(i + 900) * HEIGHT,
+      noise(i) * w + 3 + noise(i + 7) * 3,
+      noise(i + 900) * HEIGHT,
+    );
+  for (let i = 0; i < w / 17; i++) {
+    const x = noise(i + 300) * w;
+    const y = 14 + noise(i + 500) * (HEIGHT - 22);
+    if (i % 3 === 0) {
+      blob(g, x, y, 6, 4, '#e9c79a', noise(i));
+      blob(g, x + 7, y + 2, 3.4, 2.6, '#a88a78');
+      blob(g, x - 1.4, y - 1.2, 2.6, 1.1, '#fff0d2', noise(i));
+    } else if (i % 3 === 1) {
+      // A bulb, with its roots
+      blob(g, x, y, 4, 4.6, '#c0527a');
+      blob(g, x - 1, y - 0.6, 1.2, 2.6, '#e88aa8');
+      line(g, '#f0c4a0', 0.9, x, y + 4, x - 3, y + 9);
+      line(g, '#f0c4a0', 0.9, x, y + 4, x + 2.6, y + 9);
+      line(g, '#8fae4a', 1.4, x, y - 4, x + 1, y - 8);
+    } else {
+      blob(g, x, y, 6.5, 4, '#7c4326');
+      blob(g, x, y + 0.9, 5.2, 2.8, '#5d2f1d');
+    }
+  }
+}
+
+/** Red Dunes: smooth sweeping bands of red sand. */
+function redSand(g: Ctx, w: number): void {
+  g.fillStyle = '#d3563a';
+  g.fillRect(0, 0, w, HEIGHT);
+  for (let i = 0; i < 16; i++) {
+    g.fillStyle = ['#e06a45', '#c94c37', '#ea7c50', '#bb4334'][i % 4];
+    g.beginPath();
+    g.moveTo(0, HEIGHT);
+    for (let x = 0; x <= w + 10; x += 10)
+      g.lineTo(x, 8 + i * 20 + Math.sin(x * 0.012 + i * 0.7) * 13 + Math.sin(x * 0.031 + i * 1.9) * 4);
+    g.lineTo(w + 10, HEIGHT);
+    g.fill();
+  }
+  g.strokeStyle = '#ffc09a80';
+  g.lineWidth = 1.2;
+  g.lineCap = 'round';
+  for (let i = 0; i < w / 9; i++) {
+    const x = noise(i + 40) * w;
+    const y = 14 + noise(i + 640) * (HEIGHT - 22);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + 6, y - 3.4, x + 12, y);
+    g.quadraticCurveTo(x + 18, y + 3.4, x + 24, y);
+    g.stroke();
+  }
+  // Desert roses: little stone flowers
+  for (let i = 0; i < w / 42; i++) {
+    const [x, y] = [noise(i + 210) * w, 20 + noise(i + 410) * (HEIGHT - 32)];
+    for (let k = 0; k < 6; k++) {
+      const a = k * 1.05 + i;
+      blob(g, x + Math.cos(a) * 3, y + Math.sin(a) * 3, 3.2, 1.7, k % 2 ? '#ffd9b8' : '#f5b894', a);
+    }
+  }
+}
+
+/** Boulder Hills: big rounded blocks of pink and grey stone, with patches of lichen. */
+function boulders(g: Ctx, w: number): void {
+  g.fillStyle = '#6d4a5c';
+  g.fillRect(0, 0, w, HEIGHT);
+  const [wide, high] = [46, 32];
+  for (let row = 0; row * high < HEIGHT + high; row++)
+    for (let i = -1; i * wide < w + wide; i++) {
+      const k = row * 23 + i * 11;
+      const x = i * wide + (row % 2) * 23 + noise(k) * 6;
+      const y = row * high + noise(k + 2) * 5;
+      const [bw, bh] = [wide - 1.6 - noise(k + 4) * 3, high - 1.4 - noise(k + 6) * 3];
+      g.fillStyle = ['#c08a8c', '#b07c86', '#cf9b94', '#a37282'][Math.floor(noise(k + 9) * 4)];
+      g.beginPath();
+      g.roundRect(x, y, bw, bh, 12);
+      g.fill();
+      blob(g, x + bw * 0.4, y + 6, bw * 0.28, 2.6, '#ffe0d055', -0.06);
+      if (Math.floor(noise(k + 13) * 4) === 0)
+        for (const [dx, dy, r] of [
+          [16, 17, 4],
+          [23, 14, 2.6],
+          [21, 21, 2.2],
+        ] as const)
+          blob(g, x + dx, y + dy, r, r * 0.8, '#d6c95c');
+    }
+}
+
+function acacias(g: Ctx, i: number): void {
+  const flip = i % 2 ? -1 : 1;
+  const high = i % 3 ? 0.78 : 0.95;
+  g.lineCap = 'round';
+  g.lineWidth = 0.06;
+  g.beginPath();
+  g.moveTo(0, 0.1);
+  g.quadraticCurveTo(0.03 * flip, -high * 0.4, -0.02 * flip, -high * 0.55);
+  g.stroke();
+  g.lineWidth = 0.04;
+  for (const to of [-0.3, -0.05, 0.28]) {
+    g.beginPath();
+    g.moveTo(-0.02 * flip, -high * 0.52);
+    g.quadraticCurveTo(to * 0.4 * flip, -high * 0.75, to * flip, -high);
+    g.stroke();
+  }
+  // Flat layers of leaves
+  for (const [x, y, rx, ry] of [
+    [-0.24, -0.98, 0.34, 0.085],
+    [0.22, -1.03, 0.36, 0.09],
+    [0, -1.13, 0.3, 0.08],
+  ]) {
+    g.beginPath();
+    g.ellipse(x * flip, y * high, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+/** Bare old trees, and an arch of rock. */
+function desert(g: Ctx, i: number): void {
+  g.lineCap = 'round';
+  if (i % 3 === 0) {
+    g.lineWidth = 0.2;
+    g.beginPath();
+    g.moveTo(-0.42, 0.12);
+    g.bezierCurveTo(-0.5, -0.9, 0.36, -0.86, 0.4, 0.12);
+    g.stroke();
+    return;
+  }
+  const flip = i % 2 ? -1 : 1;
+  for (const [width, ...p] of [
+    [0.07, 0, 0.1, 0.05, -0.45],
+    [0.05, 0.05, -0.45, -0.18, -0.85],
+    [0.05, 0.05, -0.45, 0.24, -0.9],
+    [0.03, -0.08, -0.66, -0.34, -0.7],
+    [0.03, 0.16, -0.7, 0.42, -0.72],
+    [0.025, 0.2, -0.8, 0.12, -1.02],
+  ]) {
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(p[0] * flip, p[1]);
+    g.lineTo(p[2] * flip, p[3]);
+    g.stroke();
+  }
+}
+
+/** Great stones balanced on each other. */
+function stacks(g: Ctx, i: number): void {
+  const flip = i % 2 ? -1 : 1;
+  for (const [x, y, rx, ry, turn] of i % 3
+    ? [
+        [-0.26, -0.12, 0.34, 0.26, 0],
+        [0.28, -0.1, 0.36, 0.24, 0],
+        [0, -0.44, 0.33, 0.2, 0.12],
+        [0.06, -0.73, 0.2, 0.15, -0.15],
+      ]
+    : [
+        [0, -0.12, 0.44, 0.28, 0],
+        [-0.12, -0.5, 0.2, 0.22, 0.2],
+        [0.2, -0.46, 0.18, 0.17, -0.2],
+      ]) {
+    g.beginPath();
+    g.ellipse(x * flip, y, rx, ry, turn * flip, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+/** Open country between the sky and the hills, with dry grass blowing in the wind. */
+function plain(near: string, distant: string, blade: string) {
+  return (g: Ctx, w: number, top: number, bottom: number, _x: number, t: number): void => {
+    const land = g.createLinearGradient(0, top, 0, bottom);
+    land.addColorStop(0, distant);
+    land.addColorStop(1, near);
+    g.fillStyle = land;
+    g.beginPath();
+    g.moveTo(0, bottom);
+    for (let x = 0; x <= w + 16; x += 16)
+      g.lineTo(x, top + Math.sin(x * 0.006) * 7 + Math.sin(x * 0.017 + 2) * 3);
+    g.lineTo(w + 16, bottom);
+    g.fill();
+    g.strokeStyle = blade;
+    g.lineCap = 'round';
+    for (let i = 0; i < 80; i++) {
+      const y = top + 12 + noise(i) * (bottom - top) * 0.5;
+      const x = noise(i + 30) * w;
+      const size = 4 + ((y - top) / (bottom - top)) * 18;
+      const wind = Math.sin(t * 0.03 + x * 0.02) * size * 0.16;
+      g.lineWidth = 0.8 + size * 0.06;
+      g.beginPath();
+      for (const lean of [-0.35, 0, 0.35]) {
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + lean * size * 0.4, y - size * 0.6, x + lean * size + wind, y - size);
+      }
+      g.stroke();
+    }
+  };
+}
+
+export const MEERKATS: Theme = {
+  id: 'meerkats',
+  animal: meerkat,
+  home: burrow,
+  carrier: stork,
+  grabber: scorpion,
+  spike: aloe,
+  splash: ['#ffd98a', '#ffffff', '#ffb052'],
+  prick: ['#5fc0a0', '#ffffff'],
+  planks: ['#a9713f', '#94602f', '#bd8450'],
+  looks: [
+    {
+      sky: ['#2f7fae', '#ffd58a'],
+      later: ['#3b2f6b', '#ff7f5a'],
+      light: SUN,
+      stars: 'come out',
+      far: plain('#5f5b2f', '#a8943f', '#e6cf7a80'),
+      hills: ['#6c6636', '#535030', '#3d3e2a'],
+      rim: '#ffe48f',
+      paint: ochre,
+      skyline: acacias,
+    },
+    {
+      sky: ['#23558f', '#f5b08a'],
+      later: ['#2b2058', '#e0527a'],
+      light: SUN,
+      stars: 'come out',
+      far: plain('#6f2f3c', '#b85f4c', '#ffc79a40'),
+      hills: ['#7a3642', '#612c3a', '#4a2231'],
+      rim: '#ffd2a0',
+      paint: redSand,
+      skyline: desert,
+    },
+    {
+      sky: ['#3a4a8f', '#e7a3b5'],
+      later: ['#1b1b4d', '#8a4f9c'],
+      light: SUN,
+      stars: 'come out',
+      far: plain('#5f5a86', '#a783a8', '#d9c0e050'),
+      hills: ['#5c5488', '#4a4474', '#38345c'],
+      rim: '#ffe6d2',
+      paint: boulders,
+      skyline: stacks,
+    },
+  ],
+  words: {
+    one: 'Meerkat',
+    many: 'Meerkats',
+    tagline: 'Small paws, big dreams, wrong turn. Help them back to the burrow.',
+    place: 'The dry country',
+    home: 'the burrow',
+    cheer: 'Snug as can be!',
+    stairs: 'Lays twelve wooden planks as a staircase',
+    guard: 'Holds up a tall stone and turns everyone back',
+    worlds: ['Golden Grassland', 'Red Dunes', 'Boulder Hills'],
+    levels: [
+      {
+        name: 'The mound in the way',
+        tip: 'Tap Tunnel, then tap a Meerkat. They will dig right through the mound.',
+      },
+      {
+        name: 'One step up',
+        tip: 'Tap Stairs, then a Meerkat a little before the ledge. If the planks run out too soon, tap them again.',
+      },
+      {
+        name: 'Off the high bank',
+        tip: 'It is a long way down! Give everyone a balloon before the edge.',
+      },
+      {
+        name: 'Over the aloes',
+        tip: 'Stairs from the edge, then a Guard to hold the rest. Tap the builder again for more planks, then Let go.',
+      },
+      {
+        name: 'Down the red dune',
+        tip: 'Dig goes straight down, but nobody can dig through shiny green crystal.',
+      },
+      { name: 'Suckers for climbing', tip: 'Suckers let a Meerkat walk straight up a wall.' },
+      {
+        name: 'The hidden hollow',
+        tip: 'Slope digs downhill. Find a way past the green crystal to the hollow below.',
+      },
+      {
+        name: 'Pepper in the air',
+        tip: 'Ah... ah... choo! A sneeze blows a hole, but the sneezer drifts off in a bubble.',
+      },
+      { name: 'Mind the scorpion', tip: 'A scorpion grabs whoever walks past. Build over the top.' },
+      {
+        name: 'Three walls to go',
+        tip: 'Three jobs for three problems. The first one is getting down.',
+      },
+      {
+        name: 'The crystal ledge',
+        tip: 'Find the safe place to drop down, then keep the crowd away from the scorpion.',
+      },
+      { name: 'The whole mob', tip: 'One brave climber can open the way for all the rest.' },
+    ],
+  },
+};

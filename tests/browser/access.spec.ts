@@ -6,9 +6,16 @@ async function faults(page: Page): Promise<string[]> {
   return violations.flatMap(({ id, nodes }) => nodes.map((n) => `${id}: ${n.target.join(' ')}`));
 }
 
+async function choose(page: Page, animal: string): Promise<void> {
+  await page.goto('/');
+  await page.getByRole('radio', { name: animal }).check();
+}
+
 const screens: [name: string, open: (page: Page) => Promise<unknown>][] = [
   ['the start screen', (page) => page.goto('/')],
   ['a level', (page) => page.goto('/#4')],
+  ['the start screen with dodos', (page) => choose(page, 'Dodos')],
+  ['the start screen with meerkats', (page) => choose(page, 'Meerkats')],
   [
     'Show me',
     async (page) => {
@@ -39,7 +46,8 @@ test('the menus work by keyboard alone', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.locator('#play')).toBeFocused();
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+  // The choice of animal is one stop, and then the levels.
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
   await expect(page.locator('[data-level="2"]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#title')).toHaveText('3. Off the high dune');

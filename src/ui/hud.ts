@@ -1,7 +1,8 @@
 import { byId } from '../dom.ts';
 import type { Session } from '../session/session.ts';
-import { FINS, jobIcon } from '../view/characters.ts';
-import { WORDS, toolsFor, type Tool } from './jobs.ts';
+import type { Theme } from '../themes/theme.ts';
+import { jobIcon } from '../view/characters.ts';
+import { NAMES, ORDER, toolsFor, whatFor, type Tool } from './jobs.ts';
 
 interface JobButton {
   tool: Tool;
@@ -29,6 +30,7 @@ function clock(seconds: number): string {
 /** The top bar and the dock. */
 export class Hud {
   private readonly buttons: JobButton[];
+  private readonly theme: Theme;
   private readonly safe = byId('safe', HTMLDivElement);
   private readonly home = byId('home', HTMLElement);
   private readonly toGo = byId('to-go', HTMLElement);
@@ -40,7 +42,8 @@ export class Hud {
   private readonly spoken = byId('spoken', HTMLParagraphElement);
   private iconClock = 0;
 
-  constructor(session: Session, title: string, pick: (tool: Tool) => void) {
+  constructor(session: Session, title: string, theme: Theme, pick: (tool: Tool) => void) {
+    this.theme = theme;
     write(byId('title', HTMLHeadingElement), title);
     write(byId('goal', HTMLElement), String(session.level.goal));
     this.buttons = toolsFor(session.level).map((tool, i) => {
@@ -52,12 +55,12 @@ export class Hud {
       button.type = 'button';
       button.className = 'job';
       button.dataset.job = tool;
-      button.title = `${WORDS[tool].what} (${String(i + 1)})`;
-      name.textContent = WORDS[tool].name;
+      button.title = `${whatFor(tool, theme)} (${String(i + 1)})`;
+      name.textContent = NAMES[tool];
       canvas.width = canvas.height = ICON;
       // For screen readers, so the button is called "Stairs 4 left. Lays twelve..."
       rest.className = 'spoken';
-      rest.textContent = ` ${tool === 'free' ? 'guards' : 'left'}. ${WORDS[tool].what}`;
+      rest.textContent = ` ${tool === 'free' ? 'guards' : 'left'}. ${whatFor(tool, theme)}`;
       button.append(canvas, name, ' ', count, rest);
       button.addEventListener('click', () => {
         pick(tool);
@@ -122,6 +125,7 @@ export class Hud {
     // The balloon is taller than everything else.
     const size = tool === 'balloon' ? 2.7 : 5;
     icon.setTransform(size, 0, 0, size, 50, 104);
-    jobIcon(icon, tool, FINS[Object.keys(WORDS).indexOf(tool) % FINS.length], t);
+    const { animal } = this.theme;
+    jobIcon(icon, animal, tool, animal.colors[ORDER.indexOf(tool) % animal.colors.length], t);
   }
 }
