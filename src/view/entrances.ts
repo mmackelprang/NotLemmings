@@ -5,7 +5,10 @@ import { noise } from './paint.ts';
 
 export type Entrance = (g: Ctx, t: number, open: number) => void;
 
-/** Two long stems from above the top of the world, down to (x, y). */
+/** High enough to leave the top of the tallest screen, in units. */
+const UP = 1000;
+
+/** Two long stems from above the top of the page, down to (x, y). */
 function stems(
   g: Ctx,
   t: number,
@@ -19,9 +22,9 @@ function stems(
     g.lineWidth = 1.7;
     g.lineCap = 'round';
     g.beginPath();
-    for (let up = 0; up <= 330; up += 10) g.lineTo(x + sway(up), y - up);
+    for (let up = 0; up <= UP; up += 10) g.lineTo(x + sway(up), y - up);
     g.stroke();
-    for (let up = 9 + i * 4, k = 0; up < 330; up += 11, k++) {
+    for (let up = 9 + i * 4, k = 0; up < UP; up += 11, k++) {
       const side = k % 2 ? 1 : -1;
       blob(g, x + sway(up) + side * 3.2, y - up, 3.7, 1.7, leaf, side * -0.5);
     }
@@ -98,16 +101,16 @@ export const clam: Entrance = (g, t, open) => {
 /** A hollow log slung on vines. It tips, and they slide out. */
 export const log: Entrance = (g, t, open) => {
   g.save();
-  g.translate(-19, -21);
+  g.translate(-19, -14);
   g.rotate(-0.16 + open * 0.6 + Math.sin(t * 0.03) * 0.02);
   const ends = [-13, 12].map((x) => {
     const a = -0.16 + open * 0.6;
-    return [Math.cos(a) * x - 19, Math.sin(a) * x - 29] as const;
+    return [Math.cos(a) * x - 19, Math.sin(a) * x - 22] as const;
   });
   g.restore();
   stems(g, t, ends, '#4f7a35', '#7fb84e');
   g.save();
-  g.translate(-19, -21);
+  g.translate(-19, -14);
   g.rotate(-0.16 + open * 0.6 + Math.sin(t * 0.03) * 0.02);
   g.fillStyle = '#8a5a34';
   g.beginPath();
@@ -139,6 +142,12 @@ export const log: Entrance = (g, t, open) => {
   // The open end
   blob(g, 21, 0, 4.6, 9.8, '#d9a066');
   blob(g, 21.4, 0, 3.5, 7.9, '#3a2116');
+  // A big leaf hangs over it, and lifts as they come out
+  g.translate(21, -9);
+  g.rotate(-open * 2.1);
+  blob(g, 1, 9.4, 5, 10.6, '#5fa83f');
+  blob(g, 2, 8.4, 2.9, 8.2, '#86c95a');
+  line(g, '#3f7d30', 0.9, 1, 0, 1.4, 18);
   g.restore();
 };
 

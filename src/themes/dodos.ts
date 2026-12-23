@@ -490,9 +490,9 @@ export const DODOS: Theme = {
       stars: 'come out',
       far: sea(['#ffb080', '#d8707a', '#8a4a80', '#4a2f60'], '#ffe0a0a0', '#ffc8a04d'),
       hills: [
-        ['#a8587a', '#5c3a64'],
-        ['#8a4468', '#482a50'],
-        ['#6a3a5c', '#301c38'],
+        ['#4f7396', '#2c4068'],
+        ['#3f5a80', '#243458'],
+        ['#304668', '#18213e'],
       ],
       strew: mixed(
         stones(['#8a5a78', '#b0708a'], 3),

@@ -81,6 +81,20 @@ function shards(
       }
     }
   }
+  // Short ones at the sides
+  for (const [edge, way] of [
+    [x, -1],
+    [x + w, 1],
+  ] as const)
+    for (let at = y + 1.5; at < y + h - 1; at += 3.5) {
+      if (outline.at(edge + (way < 0 ? -1 : 0), at) !== LAND.empty) continue;
+      glass.fillStyle = noise(at + edge) > 0.5 ? '#27b08a' : '#8ff2cb';
+      glass.beginPath();
+      glass.moveTo(edge - way * 0.5, at - 1.5);
+      glass.lineTo(edge + way * (1.2 + noise(at) * 2.4), at + 1.5);
+      glass.lineTo(edge - way * 0.5, at + 2.5);
+      glass.fill();
+    }
 }
 
 /** Something growing at a place, up from a top or down from an underside. */
@@ -189,7 +203,9 @@ export class LandPicture {
     copy(spare, this.firstSoft);
     spare.globalCompositeOperation = 'destination-out';
     spare.drawImage(this.firstSoft.canvas, 0, down, w, HEIGHT);
-    // The bottom of the world is not an underside.
+    // Crystal is land too, so there is no top or underside where the two meet.
+    spare.drawImage(this.glass.canvas, 0, down, w, HEIGHT);
+    // Nor is the bottom of the world an underside.
     spare.fillStyle = '#000';
     if (down < 0) spare.fillRect(0, HEIGHT + down, w, -down);
     spare.globalCompositeOperation = 'source-in';

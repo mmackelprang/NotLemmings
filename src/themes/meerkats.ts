@@ -490,11 +490,11 @@ export const MEERKATS: Theme = {
       clouds: ['#ffe0d0a0', '#c88aa088'],
       light: SUN,
       stars: 'come out',
-      far: plain('#8a3a40', '#e08058', '#ffd0a060'),
+      far: plain('#6a3a5c', '#d08a8a', '#ffd8b860'),
       hills: [
-        ['#d8705a', '#7c3a4c'],
-        ['#b8504c', '#64303f'],
-        ['#94404a', '#44202f'],
+        ['#8f5a92', '#54366c'],
+        ['#74487e', '#41295a'],
+        ['#563666', '#2c1b40'],
       ],
       strew: mixed(
         blades(['#f0a868', '#c8785a'], 9),

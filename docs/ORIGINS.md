@@ -9,8 +9,8 @@ The originality rule is in [SPEC.md](SPEC.md) section 2. This lists every asset 
 | Names of the game, worlds and levels | `src/levels`, `index.html` | Written for this game | No match found |
 | Tips, results and other text | `src/levels`, `src/ui` | Written for this game | No match found |
 | Fish, crab, urchins, pool, tools | `src/themes/grunions.ts`, `src/view/characters.ts` | Drawn in code for this game | Distinct |
-| Entrances: clam, hollow log, floating tussock | `src/view/entrances.ts` | Drawn in code for this game, 23 December 2026. Mark suggested a trapdoor. These were made instead, because a hatch in the air is how the classic game begins | REVIEW |
-| Plants, roots, stones and crystal | `src/view/growth.ts`, `src/view/land.ts` | Drawn in code for this game, 23 December 2026 | REVIEW |
+| Entrances: clam, hollow log, floating tussock | `src/view/entrances.ts` | Drawn in code for this game, 23 December 2026. Mark suggested a trapdoor. These were made instead, because a hatch in the air is how the classic game begins | Distinct. Reviewed from memory and screenshots by an independent agent, which was not reminded of Lemmings |
+| Plants, roots, stones and crystal | `src/view/growth.ts`, `src/view/land.ts` | Drawn in code for this game, 23 December 2026 | Distinct. Same review |
 | Land, sky, sea, skylines, start picture | `src/view/paint.ts`, `scenery.ts`, `poster.ts` | Drawn in code for this game | Distinct |
 | Dodos, nest, monkey, brambles, and their three worlds | `src/themes/dodos.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |
 | Meerkats, burrow, scorpion, aloes, and their three worlds | `src/themes/meerkats.ts` | Drawn in code and written for this game, 23 December 2026 | Distinct. Reviewed from memory and screenshots by an independent agent |

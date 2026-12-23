@@ -102,7 +102,11 @@ test('the entrance opens at the start, and shuts after the last arrival or on gi
       const { session, view } = window.grunionRun;
       const { sim } = session;
       if (act === 'start') session.advance(0.2);
-      if (act === 'all out') while (sim.spawned < session.level.count) session.advance(1 / 30);
+      if (act === 'all out') {
+        while (sim.spawned < session.level.count) session.advance(1 / 30);
+        // Long enough to fall clear of it
+        for (let i = 0; i < 30; i++) session.advance(1 / 30);
+      }
       if (act === 'undo') session.undo(5);
       if (act === 'give up') session.giveUp();
       session.advance(0.1);
