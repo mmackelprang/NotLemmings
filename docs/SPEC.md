@@ -144,10 +144,11 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 ### Choosing who walks
 
-The player picks an animal on the start screen, and the game remembers it. A theme changes only the look and the words. The levels, rules, solutions, music and stars are the same in all three, and stars are shared.
+The player picks an animal on the start screen, and the game remembers it. A theme changes only the look, the words and the music. The levels, rules, solutions, sound effects and stars are the same in all three, and stars are shared.
 
 | | Grunions | Dodos | Meerkats |
 |---|---|---|---|
+| The game is called | Grunion Run | Dodo Run | Meerkat Run |
 | Told apart by | Fin colour | Wing, tail and head feathers | Scarf |
 | Arrive with | A gull with a bucket | A parrot with a basket | A stork with a bundle |
 | Home | Tide pool | Nest | Burrow |
@@ -159,13 +160,14 @@ The player picks an animal on the start screen, and the game remembers it. A the
 | World 1 | Moonlight Beach | Palm Cove | Golden Grassland |
 | World 2 | Coral Caves | Fern Forest | Red Dunes |
 | World 3 | Sandcastle Bay | Volcano Ridge | Boulder Hills |
+| Music played on | A music box and light drums | Wooden bars and shakers | A thumb piano and hand drums |
 | As time runs out | The moon sets and dawn comes | The sun crosses to sunset | The sun sets and stars come out |
 
 Sea glass looks the same in every theme, because it has to be recognised. Do not add penguins or sheep: other games in this style already use them.
 
 ## 7. Sound
 
-- One original tune per world, 64 beats long, brisk and driving, so there is a sense of hurry: a music box over a running bass, quick broken chords and light drums, at 140 beats a minute or more. It stays in the background, well under the effects. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
+- One original tune for each world of each animal, nine in all. Each is 64 beats long, brisk and driving, so there is a sense of hurry: a melody over a bass that never rests, quick broken chords and light drums, at 140 beats a minute or more. Each animal has its own instruments. The start screen plays the first tune of the animal chosen. It stays in the background, well under the effects. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
 - Short effects for arriving, taking a job, planks, last planks, digging, clinking, sneezing, bumping, urchins, crabs and reaching the pool.
 - Sound starts only after the first tap. Music and effects switch off separately on the start screen, and together during a level.
 

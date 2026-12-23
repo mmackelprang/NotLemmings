@@ -14,6 +14,8 @@ test('choosing an animal changes the look and the words, and is remembered', asy
   // A tap anywhere on the card
   await page.getByText('Dodos', { exact: true }).click();
   await expect(page.locator('#tagline')).toContainText('nest');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dodo Run');
+  await expect(page).toHaveTitle('Dodo Run');
   await expect(page.getByRole('heading', { name: 'Palm Cove' })).toBeVisible();
   await expect.poll(picture).not.toBe(before);
   // Stars belong to the level, whoever walks it.
@@ -21,6 +23,7 @@ test('choosing an animal changes the look and the words, and is remembered', asy
 
   await page.reload();
   await expect(page.getByRole('radio', { name: 'Dodos' })).toBeChecked();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dodo Run');
   await page.locator('[data-level="0"]').click();
   await expect(page.locator('#title')).toHaveText('1. The hill in the way');
   await expect(page.locator('#tip')).toContainText('tap a Dodo');
@@ -30,6 +33,7 @@ test('choosing an animal changes the look and the words, and is remembered', asy
   await page.getByRole('radio', { name: 'Dodos' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'Meerkats' })).toBeChecked();
+  await expect(page).toHaveTitle('Meerkat Run');
   await expect(page.getByRole('heading', { name: 'Red Dunes' })).toBeVisible();
 });
 

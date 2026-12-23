@@ -12,7 +12,7 @@ It is an original game, with its own characters, art, levels, sounds and music. 
 2. Choose a job at the bottom, then tap a fish. Each level gives you only a few jobs.
 3. Get enough fish to the glowing pool before the time runs out. Save more for more stars.
 
-You can also choose who walks: grunions, dodos or meerkats. Each has its own backgrounds, and the levels and stars are the same for all three.
+You can also choose who walks: grunions, dodos or meerkats. Each has its own title, backgrounds and music, and the levels and stars are the same for all three.
 
 Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twelve levels are open from the start. For little ones, switch on **No time limit** on the first screen.
 

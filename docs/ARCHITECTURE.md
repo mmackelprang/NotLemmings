@@ -29,7 +29,7 @@ input / HUD ──> session (clock, command log, undo, show me) ──> storage
 | `planner` | Turning a worked solution into commands | Change simulation state directly |
 | `session` | Fixed-step clock, pause, speed, command log, undo | Know how anything is drawn |
 | `view` | Sky, land, props, Grunions, camera, particles | Change simulation state |
-| `themes` | Who walks: the animal, props, backgrounds and words | Change the rules, the land or the levels |
+| `themes` | Who walks: the animal, props, backgrounds, words and choice of tunes | Change the rules, the land or the levels |
 | `audio` | Tunes and effects made in the browser | Be needed for play |
 | `ui` | Screens, buttons, pointer and keyboard input | Contain game rules |
 | `storage` | Stars and settings, with a version number | Throw when storage is blocked |
@@ -139,7 +139,7 @@ src/levels/   one file per world
 src/session/  clock, commands, undo
 src/view/     land, scenery, characters, camera
 src/themes/   grunions, dodos, meerkats
-src/audio/    tunes, effects (as lists of notes), and the player
+src/audio/    tunes (one file per animal), effects (as lists of notes), and the player
 src/ui/       screens, input, storage
 tests/        rules, levels, browser
 docs/         these four documents

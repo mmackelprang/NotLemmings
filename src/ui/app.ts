@@ -162,10 +162,14 @@ export class App {
     byId('sound', HTMLButtonElement).setAttribute('aria-pressed', String(settings.music || settings.effects));
   }
 
-  /** Gives the page the colours and words of the animal chosen. */
-  private dress(): void {
-    document.body.dataset.theme = this.theme.id;
-    byId('tagline', HTMLParagraphElement).textContent = this.theme.words.tagline;
+  /** Gives the page the colours, words and music of the animal chosen. The start screen has the first world's tune. */
+  private dress(world = 0): void {
+    const { id, tunes, words } = this.theme;
+    document.body.dataset.theme = id;
+    document.title = words.title;
+    byId('name', HTMLHeadingElement).textContent = words.title;
+    byId('tagline', HTMLParagraphElement).textContent = words.tagline;
+    this.sound.play(tunes[world]);
   }
 
   /** Shows whatever the address says. */
@@ -205,7 +209,7 @@ export class App {
     this.start.hidden = true;
     // Before the game is made, because it measures the space it has.
     this.stage.hidden = false;
-    this.dress();
+    this.dress(LEVELS[index].world);
     const { theme } = this;
     const { name, tip } = theme.words.levels[index];
     this.game = new Game(
@@ -222,7 +226,6 @@ export class App {
         },
       },
     );
-    this.sound.play(LEVELS[index].world);
     window.grunionRun = this.game;
   }
 
@@ -234,7 +237,6 @@ export class App {
     this.start.hidden = false;
     this.dress();
     this.list();
-    this.sound.play(0);
     if (played) document.querySelector<HTMLElement>(`[data-level="${this.level}"]`)?.focus();
   }
 

@@ -80,7 +80,8 @@ test('plays on without sound where the browser has none', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('falls silent while the page is hidden, and each world has its tune', async ({ page }) => {
+/** Keeps the audio player and every pitch it plays where a test can see them. */
+async function record(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const Real = window.AudioContext;
     window.AudioContext = class extends Real {
@@ -100,6 +101,17 @@ test('falls silent while the page is hidden, and each world has its tune', async
       }
     };
   });
+}
+
+function heard(page: Page, pitch: number): Promise<boolean> {
+  return page.evaluate(
+    (pitch) => (window as unknown as { played?: number[] }).played?.includes(pitch) ?? false,
+    pitch,
+  );
+}
+
+test('falls silent while the page is hidden, and each world has its tune', async ({ page }) => {
+  await record(page);
   const state = () =>
     page.evaluate(() => (window as unknown as { audio?: AudioContext }).audio?.state ?? 'none');
   await page.goto('/#1');
@@ -118,7 +130,20 @@ test('falls silent while the page is hidden, and each world has its tune', async
   // The lowest note of the first chord in Coral Caves: half of 294.
   await page.getByRole('button', { name: 'Levels' }).click();
   await page.locator('[data-level="4"]').click();
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as { played: number[] }).played.includes(147)))
-    .toBe(true);
+  await expect.poll(() => heard(page, 147)).toBe(true);
+});
+
+test('each animal has its own music, which starts as soon as it is chosen', async ({ page }) => {
+  await record(page);
+  await page.goto('/');
+  // The lowest bass note of each first tune.
+  for (const [name, low] of [
+    ['Meerkats', 139],
+    ['Dodos', 117],
+    ['Grunions', 131],
+  ] as const) {
+    await page.evaluate(() => Object.assign(window, { played: [] }));
+    await page.getByText(name, { exact: true }).click();
+    await expect.poll(() => heard(page, low)).toBe(true);
+  }
 });

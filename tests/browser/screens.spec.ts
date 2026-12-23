@@ -380,6 +380,8 @@ test('a player who is stuck is told what to do', async ({ page }) => {
   const tip = page.locator('#tip');
   const play = (seconds: number) =>
     page.evaluate((frames) => {
+      // Nobody looks at the picture here, and drawing it is slow.
+      window.grunionRun.view.draw = () => undefined;
       for (let i = 0; i < frames; i++) window.grunionRun.frame(0.1);
     }, seconds * 10);
   await play(40);

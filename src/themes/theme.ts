@@ -1,3 +1,4 @@
+import type { ThreeTunes } from '../audio/tunes.ts';
 import type { Animal, Ctx } from '../view/characters.ts';
 import type { Look } from '../view/scenery.ts';
 
@@ -5,7 +6,7 @@ export const THEME_IDS = ['grunions', 'dodos', 'meerkats'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 /**
- * Who is walking, where, and what it is all called. A theme changes only what is seen and read. The
+ * Who is walking, where, to what music, and what it is all called. A theme changes only what is seen, heard and read. The
  * land, the rules and the stars are the same in every one, so nothing here may reach the simulation.
  */
 export interface Theme {
@@ -25,10 +26,13 @@ export interface Theme {
   planks: readonly [string, string, string];
   /** Indexed by `Level.world`. */
   looks: readonly [Look, Look, Look];
+  tunes: ThreeTunes;
   words: Words;
 }
 
 export interface Words {
+  /** The name of the game. */
+  title: string;
   one: string;
   many: string;
   tagline: string;
