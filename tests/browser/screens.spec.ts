@@ -19,7 +19,7 @@ const level = (page: Page, n: number) => page.locator(`[data-level="${n - 1}"]`)
 test('a new player reaches level 1 in one tap', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grunion Run');
-  await expect(page.locator('#worlds button')).toHaveCount(12);
+  await expect(page.locator('#worlds button')).toHaveCount(20);
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('#title')).toHaveText('1. The dune in the way');
   await page.waitForFunction(() => window.grunionRun.session.sim.tick > 5);
@@ -169,7 +169,7 @@ test('two tabs add to each other, and a later version is left alone', async ({ p
 test('the last level has no next, and the result opens again after Escape without a fuss', async ({
   page,
 }) => {
-  await page.goto('/#12');
+  await page.goto('/#20');
   await page.evaluate(() => {
     const { session } = window.grunionRun;
     Object.assign(session.level, { goal: 0 });
@@ -466,8 +466,8 @@ for (const [width, height, animal = 'Grunions'] of [
   [360, 640, 'Dodos'],
   [360, 640, 'Meerkats'],
 ] as const) {
-  for (const from of [0, 6])
-    test(`the start screen and levels ${from + 1} to ${from + 6} fit at ${width} by ${height} with ${animal}`, async ({
+  for (const from of [0, 5, 10, 15])
+    test(`the start screen and levels ${from + 1} to ${from + 5} fit at ${width} by ${height} with ${animal}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -493,7 +493,7 @@ for (const [width, height, animal = 'Grunions'] of [
         check('start', '#start button, #start label');
         const play = document.querySelector('#play')?.getBoundingClientRect();
         if (!play || play.bottom > window.innerHeight) found.push('Play is below the screen');
-        for (let i = from; i < from + 6; i++) {
+        for (let i = from; i < from + 5; i++) {
           document.querySelector<HTMLElement>(`[data-level="${i}"]`)?.click();
           check(`level ${i + 1}`, '#game button');
           const beach = document.querySelector('#beach')?.clientHeight ?? 0;

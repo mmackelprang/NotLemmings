@@ -1,7 +1,7 @@
 // Music for the meerkats: a thumb piano and hand drums, at a scamper. All written for this game and for
 // nothing else.
 import { hiss, tone } from './notes.ts';
-import type { Band, ThreeTunes } from './tunes.ts';
+import type { Band, FiveTunes } from './tunes.ts';
 
 const BAND: Band = {
   bass: [0, 0, 4, 7, 0, 4, 7, 4],
@@ -18,7 +18,7 @@ const BAND: Band = {
 
 const _ = null;
 
-export const MEERKAT_TUNES: ThreeTunes = [
+export const MEERKAT_TUNES: FiveTunes = [
   {
     band: BAND,
     beat: 0.41,
@@ -71,6 +71,42 @@ export const MEERKAT_TUNES: ThreeTunes = [
       11, _, 7, 9, _, 4, _, 7,  8, _, 10, 9, 8, _, 6, _,
       7, _, 9, 5, _, 7, _, 9,  11, _, 9, _, 6, 5, 4, _,
       8, _, 13, 10, _, 8, _, 6,  4, _, 6, _, 8, _, 6, 5,
+    ],
+  },
+  {
+    band: BAND,
+    beat: 0.4,
+    root: 262,
+    scale: [0, 2, 4, 5, 7, 9, 10],
+    chords: [0, 3, 6, 0, 5, 1, 3, 4, 0, 6, 5, 3, 1, 4, 6, 4],
+    // prettier-ignore
+    melody: [
+      4, _, 2, 4, 7, _, 6, 4,  5, 7, _, 9, 7, _, 5, _,
+      8, _, 6, 8, 10, _, 8, _,  9, 7, _, 4, _, 6, 7, _,
+      9, _, 11, 9, 7, _, 5, 7,  8, _, 10, _, 7, 8, 5, _,
+      7, 9, _, 10, 9, _, 7, 5,  6, _, 4, _, 3, _, _, _,
+      11, _, 9, 11, 13, _, 11, 9,  10, 12, _, 10, 8, _, 6, _,
+      9, _, 7, 9, 12, _, 11, _,  10, 9, _, 7, 5, _, 3, 5,
+      7, _, 8, 10, 12, _, 10, _,  11, 10, _, 8, 6, _, 4, 6,
+      8, _, 10, _, 6, 8, 5, _,  6, 8, _, 4, 3, _, 1, _,
+    ],
+  },
+  {
+    band: BAND,
+    beat: 0.35,
+    root: 220,
+    scale: [0, 1, 4, 5, 7, 8, 10],
+    chords: [0, 1, 0, 6, 3, 1, 5, 0, 1, 6, 0, 3, 5, 1, 6, 1],
+    // prettier-ignore
+    melody: [
+      7, _, 4, 7, 9, _, 7, 4,  8, 7, _, 5, 8, _, 10, _,
+      11, _, 9, 7, 6, _, 4, 6,  8, _, _, 6, 5, _, 3, _,
+      7, 9, 10, _, 9, _, 7, 5,  8, _, 10, 12, 10, _, 8, 7,
+      9, _, 7, _, 5, 7, 9, 11,  7, _, _, 4, 2, _, _, _,
+      10, _, 8, 10, 12, _, 10, _,  13, 12, _, 10, 8, _, 6, _,
+      9, _, 11, 9, 7, _, 6, 7,  5, _, 7, 9, 12, _, 10, 9,
+      11, _, 9, _, 7, 9, 5, _,  8, 7, 8, _, 10, _, 12, 10,
+      8, _, 6, _, 10, 8, 6, 5,  3, _, 5, _, 1, _, 3, _,
     ],
   },
 ];

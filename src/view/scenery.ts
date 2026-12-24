@@ -1,6 +1,8 @@
 // Sky, sea and hills, drawn for this game. What each place looks like is in src/themes.
 import type { Ctx } from './characters.ts';
 import type { Growth } from './growth.ts';
+import type { Landmark, Tones } from './landmarks.ts';
+import type { Mover } from './movers.ts';
 import { noise } from './paint.ts';
 
 /** The moon or the sun, which crosses the sky as time passes. */
@@ -43,6 +45,15 @@ export interface Look {
   skyline?: (g: Ctx, i: number) => void;
 }
 
+/** What makes one level look different from the others in its world. */
+export interface Scene {
+  landmark: Landmark;
+  /** How far across the page it stands, from 0 to 1. */
+  at: number;
+  size: number;
+  movers: readonly Mover[];
+}
+
 export type Slope = readonly [top: string, foot: string];
 
 /** Soft things such as clouds are painted this small and stretched, which saves memory and hides nothing. */
@@ -52,6 +63,12 @@ const SKY = 0.62;
 const CLOUDS = 0.48;
 /** How much the hills move for each step of the view, from far to near. */
 const PARALLAX = [0.12, 0.26, 0.4];
+/** The landmark is further off than any hill. */
+const LANDMARK_DRIFT = 0.08;
+/** Where the landmark stands on the page, unless the land there is higher. */
+const FOOT = 0.61;
+/** Pale with distance, so nobody takes it for land and the crowd stands out. */
+const HAZE = 0.3;
 /** The clouds hardly move with it, but they drift by themselves. */
 const CLOUD_DRIFT = 0.05;
 
@@ -75,6 +92,13 @@ function down(g: Ctx, top: number, bottom: number, colors: readonly string[]): C
   return blend;
 }
 
+/** Somewhere between two colours, each written as #rrggbb. */
+export function blend(a: string, b: string, part: number): string {
+  const of = (color: string, i: number): number => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16);
+  const mixed = [0, 1, 2].map((i) => Math.round(of(a, i) + (of(b, i) - of(a, i)) * part));
+  return `#${mixed.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /**
  * Everything behind the land. The sky, clouds and hills are painted once for each size of page and then
  * only moved about, so they can be rich without slowing a phone down.
@@ -86,13 +110,49 @@ export class Backdrop {
   private readonly sky: HTMLCanvasElement;
   private readonly later: HTMLCanvasElement;
   private readonly clouds: HTMLCanvasElement;
+  private readonly scene: Scene | undefined;
+  private readonly tones: Tones;
+  /** How high the landmark is, and where it stands, in page pixels. */
+  private readonly big: number;
+  private readonly foot: number;
+  /** Sets the hills and the clouds of one level apart from those of another. */
+  private readonly seed: number;
   private readonly hills: readonly { picture: HTMLCanvasElement; top: number; wide: number; tall: number }[];
 
-  /** `roam` is how far the view can move, in page pixels. Without `hills` there are only sky and clouds. */
-  constructor(look: Look, w: number, h: number, pixels: number, roam = 0, hills = true) {
+  /**
+   * `ground` gives how far down the page the land is solid from, between two places across it. The
+   * landmark stands no lower, or land would hide it.
+   * `roam` is how far the view can move, in page pixels. Without a `scene` there are only sky and clouds.
+   */
+  constructor(
+    look: Look,
+    w: number,
+    h: number,
+    pixels: number,
+    roam = 0,
+    scene?: Scene,
+    ground?: (from: number, to: number) => number,
+  ) {
     this.look = look;
     this.w = w;
     this.h = h;
+    this.scene = scene;
+    // Wide things must still fit on a narrow page.
+    this.big = scene ? Math.min(h * 0.3, w * 0.42) * scene.size : 0;
+    this.foot = h * FOOT;
+    if (scene && ground) {
+      const [x, half] = [w * scene.at, this.big * 0.6];
+      // Set into the land a little, so no gap shows.
+      this.foot = Math.min(this.foot, Math.max(h * 0.3, ground(x - half, x + half) + h * 0.02));
+    }
+    this.seed = scene ? Math.round(scene.at * 100 + scene.size * 1000) : 0;
+    const [crest, foot] = look.hills[0];
+    const haze = look.sky[look.sky.length - 2];
+    this.tones = {
+      body: blend(crest, haze, HAZE),
+      shade: blend(blend(crest, foot, 0.6), haze, HAZE),
+      glow: blend(look.light.color, haze, 0.15),
+    };
     this.sky = layer(w, h * SKY, SOFT, (g) => {
       this.paintSky(g, look.sky);
     });
@@ -102,7 +162,7 @@ export class Backdrop {
     this.clouds = layer(w, h * CLOUDS, SOFT, (g) => {
       this.paintClouds(g);
     });
-    this.hills = (hills ? look.hills : []).map((slope, k) => {
+    this.hills = (scene ? look.hills : []).map((slope, k) => {
       const wide = w + roam * PARALLAX[k];
       // Only the part that no nearer hill covers
       const top = h * (k < 2 && look.skyline ? 0.28 + k * 0.12 : 0.57 + k * 0.09);
@@ -145,9 +205,24 @@ export class Backdrop {
       g.globalAlpha = 1;
     });
     look.far(g, w, h * 0.5, h, mx, t);
+    if (this.scene) this.drawScene(g, this.scene, drift, t);
     this.hills.forEach(({ picture, top, wide, tall }, k) => {
       g.drawImage(picture, -drift * PARALLAX[k], top, wide, tall);
     });
+  }
+
+  private drawScene(g: Ctx, { landmark, at, movers }: Scene, drift: number, t: number): void {
+    const { w, h, big, tones } = this;
+    g.save();
+    g.translate(w * at - drift * LANDMARK_DRIFT, this.foot);
+    g.scale(big, big);
+    landmark(g, tones, t);
+    g.restore();
+    for (const mover of movers) {
+      g.save();
+      mover(g, w, h, t, tones);
+      g.restore();
+    }
   }
 
   /** Sky, stars, whatever shines, and the clouds passing in front of it. `cloudy` thins them out. */
@@ -180,7 +255,7 @@ export class Backdrop {
     g.fillStyle = down(g, 0, h * 0.72, colors);
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9; i++) {
-      const [x, y] = [noise(i + 610) * w, noise(i + 630) * h * 0.6];
+      const [x, y] = [noise(i + 610 + this.seed) * w, noise(i + 630 + this.seed) * h * 0.6];
       const r = (0.18 + noise(i + 650) * 0.22) * Math.max(w, h);
       const color = look.washes[i % look.washes.length];
       g.save();
@@ -202,8 +277,8 @@ export class Backdrop {
     const unit = Math.min(w, h * 1.4) * 0.1;
     const many = Math.max(4, Math.round(w / 210));
     for (let i = 0; i < many; i++) {
-      const x = ((i + noise(i + 700) * 0.7) / many) * w;
-      const y = h * (0.09 + noise(i + 720) * 0.33);
+      const x = ((i + noise(i + 700 + this.seed) * 0.7) / many) * w;
+      const y = h * (0.09 + noise(i + 720 + this.seed) * 0.33);
       const size = unit * (0.55 + noise(i + 740) * 0.7);
       for (const over of [-w, 0, w]) {
         // Flat below, heaped above.
@@ -229,7 +304,7 @@ export class Backdrop {
   private paintHill(g: Ctx, [crest, foot]: Slope, k: number, wide: number): void {
     const { h, look } = this;
     const height = (x: number): number => {
-      const u = x / (190 + k * 55) + k * 2.1;
+      const u = x / (190 + k * 55) + k * 2.1 + this.seed;
       const lumps = Math.sin(x / 17 + k) * 0.05 + Math.sin(x / 7.3 + k * 3) * 0.03;
       return h * (0.66 + k * 0.09) - (Math.sin(u) + Math.sin(u * 2.3 + 1) * 0.4 + lumps) * h * 0.05;
     };
@@ -237,7 +312,7 @@ export class Backdrop {
       const gap = 250 + k * 90;
       const size = Math.min(h * 0.24, 130) * (1 - k * 0.2);
       for (let i = -1; i * gap < wide + gap; i++) {
-        const x = (i + 0.3 + noise(i * 3 + k + 900) * 0.4) * gap;
+        const x = (i + 0.3 + noise(i * 3 + k + 900 + this.seed) * 0.4) * gap;
         g.save();
         // Set into the hill a little, so no gap shows on a slope.
         g.translate(x, height(x) + size * 0.12);
@@ -342,6 +417,37 @@ export function sea(colors: readonly string[], path: string, glint: string): Loo
       g.beginPath();
       g.moveTo(x - len, y);
       g.quadraticCurveTo(x, y - 2.5, x + len, y);
+      g.stroke();
+    }
+  };
+}
+
+/** Open country between the sky and the hills, with dry grass blowing in the wind. */
+export function plain(near: string, distant: string, blade: string): Look['far'] {
+  return (g, w, top, bottom, _x, t) => {
+    const land = g.createLinearGradient(0, top, 0, bottom);
+    land.addColorStop(0, distant);
+    land.addColorStop(1, near);
+    g.fillStyle = land;
+    g.beginPath();
+    g.moveTo(0, bottom);
+    for (let x = 0; x <= w + 16; x += 16)
+      g.lineTo(x, top + Math.sin(x * 0.006) * 7 + Math.sin(x * 0.017 + 2) * 3);
+    g.lineTo(w + 16, bottom);
+    g.fill();
+    g.strokeStyle = blade;
+    g.lineCap = 'round';
+    for (let i = 0; i < 80; i++) {
+      const y = top + 12 + noise(i) * (bottom - top) * 0.5;
+      const x = noise(i + 30) * w;
+      const size = 4 + ((y - top) / (bottom - top)) * 18;
+      const wind = Math.sin(t * 0.03 + x * 0.02) * size * 0.16;
+      g.lineWidth = 0.8 + size * 0.06;
+      g.beginPath();
+      for (const lean of [-0.35, 0, 0.35]) {
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + lean * size * 0.4, y - size * 0.6, x + lean * size + wind, y - size);
+      }
       g.stroke();
     }
   };

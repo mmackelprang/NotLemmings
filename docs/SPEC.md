@@ -89,7 +89,15 @@ Each level gives a fixed number of each job. A job is spent when it is assigned.
 
 Losing is gentle. The Grunion looks surprised and drifts up and away in a bubble. There is no blood, no death and no crying.
 
-### 3.6 Winning, losing and stars
+### 3.6 Blowholes
+
+- A blowhole is a point on the surface of the land. A walker who comes within 1 unit of it is tossed up 72 units at 3 a tick, moving 1 unit forward each tick, 24 in all. Then they fall in the usual way, counted from the top of the toss.
+- They keep the direction they were walking in. A wall stops only the forward part. A ceiling ends the toss, and they fall.
+- Only walkers are tossed. Someone who is digging, building or on guard stays put.
+- Planks laid over a blowhole keep it covered. Digging away the land it stands on stops it for good.
+- In mid-toss, only Suckers, Balloon and Sneeze can be given.
+
+### 3.7 Winning, losing and stars
 
 - A Grunion is safe when it comes within 4 units across and 6 up or down of the pool point. Guards do not count until they are let go.
 - The level ends when everyone has arrived and nobody is left on the land, or when time runs out. Anyone still walking when time runs out is not saved.
@@ -125,7 +133,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Screens**
 
-1. **Start.** Title, animated beach, one large Play button, twelve levels in three groups with stars, and settings for music, effects and time limit.
+1. **Start.** Title, animated beach, one large Play button, twenty levels in five groups with stars, and settings for music, effects and time limit.
 2. **Play.** Top bar: levels, title, safe and goal, still to go, time, one switch for all sound, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
 3. **Result.** Stars, one plain sentence, and Next level, Rewind, Play again, Show me and All levels as they apply.
 
@@ -139,10 +147,12 @@ These go beyond the classic style. They are there for young children, and Mark c
 - **Grunions:** upright silver fish with a dark back, bright belly, one large moonstruck eye, a back fin, a small forked tail, and two short legs with webbed feet. A planted foot stays where it is while the body moves over it. Six fin colours tell them apart: coral, amber, teal, blue, pink and lime.
 - **Props:** a giant clam hung on weed (arrival), a glowing tide pool in front of a scallop shell (goal), crabs, and purple urchins.
 - **Tools:** red beach spade, driftwood planks, surfboard, purple suckers, yellow balloon.
-- **Worlds:** Moonlight Beach (layered sand with shells and starfish), Coral Caves (rose coral), Sandcastle Bay (sand bricks with small windows).
+- **Worlds:** Moonlight Beach (layered sand with shells and starfish), Coral Caves (rose coral), Sandcastle Bay (sand bricks with small windows), Driftwood Harbor (old ship's timbers), Blowhole Point (wet blue rock).
 - **Entrance:** it opens as the level starts and shuts after the last one is out. It must not look like a hatch or trapdoor with two flaps, which belongs to the game this one must not copy.
 - **Land:** worn and rounded, never a plain box. Edges wear only inwards and by a few units, and tops stay level, so nothing looks solid that is not. Each world has its own plants or stones on top and roots, weed or stone teeth beneath, and they go when the land they grow on is dug. Sea glass is a mass of uneven crystal.
 - **Background:** a sky of several colours with drifting clouds, a textured distance, and hills with light, patches of colour and plants. It stays softer than the land, so the crowd is easy to see.
+- **Scenes:** every level has a landmark far off, such as a lighthouse or a waterfall, and something that moves past, such as a whale or a herd. No two levels of one animal share a landmark. Landmarks take their colours from the hills and are paler still. With less motion asked for, they stand still.
+- **Blowholes:** a spout that rises as high as it can toss, or as far as whatever is above it, so covering one is seen at once.
 - **Digging feedback:** a pale edge runs along every surface, so fresh tunnels have a clear floor.
 
 ### Choosing who walks
@@ -163,6 +173,9 @@ The player picks an animal on the start screen, and the game remembers it. A the
 | World 1 | Moonlight Beach | Palm Cove | Golden Grassland |
 | World 2 | Coral Caves | Fern Forest | Red Dunes |
 | World 3 | Sandcastle Bay | Volcano Ridge | Boulder Hills |
+| World 4 | Driftwood Harbor | Lagoon Falls | Baobab Flats |
+| World 5 | Blowhole Point | Steam Valley | Whistling Canyon |
+| A blowhole is | A sea spout | A geyser | A wind hole |
 | Music played on | A music box and light drums | Wooden bars and shakers | A thumb piano and hand drums |
 | As time runs out | The moon sets and dawn comes | The sun crosses to sunset | The sun sets and stars come out |
 
@@ -170,8 +183,8 @@ Sea glass looks the same in every theme, because it has to be recognised. Do not
 
 ## 7. Sound
 
-- One original tune for each world of each animal, nine in all. Each is 64 beats long, brisk and driving, so there is a sense of hurry: a melody over a bass that never rests, quick broken chords and light drums, at 140 beats a minute or more. Each animal has its own instruments. The start screen plays the first tune of the animal chosen. It stays in the background, well under the effects. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
-- Short effects for arriving, taking a job, planks, last planks, digging, clinking, sneezing, bumping, urchins, crabs and reaching the pool.
+- One original tune for each world of each animal, fifteen in all. Each is 64 beats long, brisk and driving, so there is a sense of hurry: a melody over a bass that never rests, quick broken chords and light drums, at 140 beats a minute or more. Each animal has its own instruments. The start screen plays the first tune of the animal chosen. It stays in the background, well under the effects. Do not use existing melodies, including nursery rhymes and public-domain tunes, so there is never a question about where one came from.
+- Short effects for arriving, taking a job, planks, last planks, digging, clinking, sneezing, bumping, blowholes, urchins, crabs and reaching the pool.
 - Sound starts only after the first tap. Music and effects switch off separately on the start screen, and together during a level.
 
 ## 8. Saving and privacy
@@ -180,7 +193,7 @@ Stars and settings are kept in the browser on that device. There are no accounts
 
 ## 9. Levels
 
-All twelve layouts were drawn for this game. Coordinates are in units, and shapes are listed as `rect [x, y, w, h]` or `oval [centre x, centre y, radius x, radius y]`. Each worked solution has been run through the prototype and earns three stars.
+All twenty layouts were drawn for this game. Levels 1 to 12 teach the jobs one at a time and then combine them. Levels 13 to 16 use the same jobs in trickier ways. Levels 17 to 20 are for adults and older children. Coordinates are in units, and shapes are listed as `rect [x, y, w, h]` `oval [centre x, centre y, radius x, radius y]` or `polygon [x, y, x, y, ...]`. Each worked solution earns three stars in the level tests.
 
 ### World 1: Moonlight Beach
 
@@ -323,6 +336,109 @@ Finale. A lone climber gets out of the pit, bounces off an overhang, and slopes 
 - Tip: "One brave climber can open the way for all the rest."
 - Worked solution: suckers at x 120 heading right; then slope at x 430 heading left with feet between y 148 and 152; then stairs at x 226 heading right with feet between y 250 and 254; then stairs to the builder who has just run out of planks; then tunnel at x 450 heading right with feet between y 148 and 152
 
+### World 4: Driftwood Harbor
+
+#### 13. Round the back
+
+A ledge with the pool on top, and a crab for anyone who gets past. Build leftwards from below while a Guard holds the crowd.
+
+- Width 640; entrance at (520, 170) facing right; pool at (176, 202)
+- Crowd 14, goal 9, three stars at 14, time 270 s, starting pace 40
+- Jobs: tunnel 1, stairs 2, guard 1
+- Terrain, in paint order: soft rect [0, 250, 640, 70]; soft rect [150, 202, 180, 14]; soft rect [262, 150, 22, 52]
+- Crabs: (60, 250)
+- Tip: "The pool is up above, and a crab waits below. Hold the others back while someone builds."
+- Worked solution: stairs at x 424 heading left; then guard at x 470 heading left; then stairs to the builder who has just run out of planks; then tunnel at x 320 heading left with feet between y 200 and 204; then free after waiting 60 ticks
+
+#### 14. Nobody on guard
+
+No Guards. A shallow pit onto sea glass makes a pen for the crowd, and planks let it out again.
+
+- Width 640; entrance at (60, 140) facing right; pool at (570, 200)
+- Crowd 14, goal 12, three stars at 14, time 270 s, starting pace 40
+- Jobs: dig 1, stairs 3
+- Terrain, in paint order: soft rect [0, 200, 290, 120]; soft rect [360, 200, 280, 120]; crystal rect [120, 206, 130, 10]
+- Urchin beds [x, y, w, h]: [290, 285, 70, 35]
+- Tip: "No Guards today! But nobody can climb out of a hole, until someone builds a way out."
+- Worked solution: stairs at x 280 heading right; then dig at x 226 heading right; then stairs to the builder who has just run out of planks; then stairs at x 222 heading right with feet between y 205 and 207 after waiting 200 ticks
+
+#### 15. A softer landing
+
+The drop is 134, and there is one balloon. The scout builds stairs back towards the cliff, so the others have less far to fall.
+
+- Width 640; entrance at (50, 60) facing right; pool at (590, 244)
+- Crowd 16, goal 11, three stars at 16, time 300 s, starting pace 35
+- Jobs: tunnel 1, stairs 2, guard 1, balloon 1
+- Terrain, in paint order: soft rect [0, 110, 250, 210]; soft rect [250, 244, 390, 76]; soft rect [480, 150, 26, 94]
+- Tip: "Too far to fall, and only one balloon. Could someone build the others a place to land?"
+- Worked solution: balloon at x 120 heading right; then guard at x 190 heading right after waiting 90 ticks; then stairs at x 345 heading left with feet between y 243 and 245; then stairs to the builder who has just run out of planks; then tunnel at x 400 heading right with feet between y 243 and 245; then free
+
+#### 16. No hands to spare
+
+Finale of the fourth world, without Guards. Pit, sneaking out, stairs, tunnel and a gap, with six flights to share out.
+
+- Width 960; entrance at (50, 70) facing right; pool at (900, 262)
+- Crowd 20, goal 14, three stars at 20, time 420 s, starting pace 35
+- Jobs: tunnel 1, dig 1, slope 1, stairs 6
+- Terrain, in paint order: soft rect [0, 120, 330, 200]; soft rect [330, 262, 390, 58]; soft rect [790, 262, 170, 58]; crystal rect [80, 126, 80, 10]; soft rect [520, 180, 60, 82]; crystal rect [520, 222, 60, 40]
+- Crabs: (660, 262)
+- Urchin beds [x, y, w, h]: [720, 290, 70, 30]
+- Tip: "A long way to go, and no Guards. Keep the others safe until the whole path is ready."
+- Worked solution: slope at x 210 heading right; then dig at x 129 heading right; then stairs at x 428 heading right with feet between y 261 and 263; then stairs to the builder who has just run out of planks; then tunnel at x 500 heading right; then stairs at x 626 heading right with feet between y 261 and 263; then stairs at x 708 heading right with feet between y 261 and 263; then stairs to the builder who has just run out of planks; then stairs at x 126 heading right with feet between y 125 and 127 after waiting 120 ticks
+
+### World 5: Blowhole Point
+
+#### 17. Through the roof
+
+Teaches the blowhole. A climber goes ahead to open the roof above it, then someone lets the crowd down.
+
+- Width 640; entrance at (70, 80) facing right; pool at (570, 130)
+- Crowd 14, goal 9, three stars at 14, time 270 s, starting pace 40
+- Jobs: dig 2, suckers 1
+- Terrain, in paint order: soft rect [0, 130, 640, 14]; soft rect [0, 190, 640, 130]; crystal rect [300, 50, 12, 94]
+- Blowholes: (400, 190)
+- Tip: "Blowholes toss everyone up, but the roof is in the way. Could someone up there make a hole?"
+- Worked solution: suckers at x 120 heading right; then dig at x 409 heading right with feet between y 129 and 131; then dig at x 200 heading right
+
+#### 18. Put a lid on it
+
+Three blowholes. Planks cover the first, digging removes the second, and the third is the way up.
+
+- Width 800; entrance at (60, 190) facing right; pool at (760, 186)
+- Crowd 16, goal 10, three stars at 16, time 300 s, starting pace 35
+- Jobs: tunnel 1, dig 1, stairs 1
+- Terrain, in paint order: soft rect [0, 250, 800, 70]; soft rect [212, 186, 80, 12]; soft rect [442, 186, 80, 12]; crystal rect [380, 254, 100, 8]; soft rect [560, 150, 24, 100]; soft rect [680, 186, 120, 64]
+- Blowholes: (200, 250), (430, 250), (662, 250)
+- Urchin beds [x, y, w, h]: [212, 180, 80, 8], [442, 180, 80, 8]
+- Tip: "Two blowholes toss everyone into trouble. Cover one, and dig one away where sea glass lies below."
+- Worked solution: stairs at x 190 heading right; then dig at x 425 heading right; then tunnel at x 500 heading right
+
+#### 19. The other way round
+
+The blowhole faces the wrong way. Go down, up the slope at the far end, and close its gap from the right.
+
+- Width 640; entrance at (60, 196) facing right; pool at (60, 166)
+- Crowd 16, goal 11, three stars at 16, time 330 s, starting pace 40
+- Jobs: dig 1, stairs 2, guard 1
+- Terrain, in paint order: soft rect [0, 230, 640, 26]; soft rect [0, 290, 640, 30]; soft rect [0, 166, 282, 12]; soft rect [318, 166, 96, 12]; cut rect [446, 230, 84, 26]; soft polygon [446, 290, 530, 230, 560, 230, 560, 290]
+- Blowholes: (300, 230)
+- Urchin beds [x, y, w, h]: [318, 160, 96, 8]
+- Tip: "A blowhole tosses you the way you are walking. Can you reach this one from the other side?"
+- Worked solution: dig at x 200 heading right; then stairs at x 535 heading left with feet between y 229 and 231; then stairs to the builder who has just run out of planks
+
+#### 20. One last leap
+
+Finale. Two climbs by blowhole, a gap, and a roof that a lone climber must open. The best is 19 of 20.
+
+- Width 1080; entrance at (50, 100) facing right; pool at (1030, 226)
+- Crowd 20, goal 13, three stars at 19, time 480 s, starting pace 35
+- Jobs: tunnel 1, dig 1, slope 1, stairs 1, guard 2, suckers 1
+- Terrain, in paint order: soft rect [0, 150, 230, 170]; soft rect [230, 236, 120, 84]; soft rect [350, 170, 210, 150]; soft rect [560, 290, 40, 30]; soft rect [630, 290, 450, 30]; soft rect [800, 226, 280, 10]; soft rect [800, 226, 14, 64]
+- Blowholes: (336, 236), (900, 290)
+- Urchin beds [x, y, w, h]: [600, 300, 30, 20]
+- Tip: "Look at the far end first. Someone must open the roof before the last blowhole is any use."
+- Worked solution: slope at x 440 heading right with feet between y 169 and 171; then guard at x 390 heading right with feet between y 169 and 171; then stairs at x 593 heading right with feet between y 289 and 291; then free after waiting 180 ticks; then guard at x 638 heading left with feet between y 289 and 291; then suckers at x 720 heading right; then dig at x 910 heading right with feet between y 225 and 227; then tunnel at x 760 heading right with feet between y 289 and 291
+
 ## 10. Done means
 
 1. Every level's worked solution earns three stars in an automated test, and doing nothing wins none of them.
@@ -334,4 +450,4 @@ Finale. A lone climber gets out of the pit, bounces off an overhang, and slopes 
 
 ## 11. Not in this version
 
-Two-player play, a level editor, online scores, accounts, app-store releases, and more than twelve levels. The architecture should not block a level editor later.
+Two-player play, a level editor, online scores, accounts, app-store releases, and more than twenty levels. The architecture should not block a level editor later.

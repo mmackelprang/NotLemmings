@@ -7,6 +7,7 @@ import {
   SNEEZE_TICKS,
   TALL,
   TICKS,
+  TOSS_HIGH,
 } from './constants.ts';
 import { paintLand } from './land.ts';
 import {
@@ -42,6 +43,7 @@ const SNEEZE_RADIUS = 20;
 const WAKE_DELAY = 30;
 const WAKE_GAP = 4;
 const CRAB_REST = 90;
+const TOSS_SPEED = 3;
 
 /** The rules of the game. The same level and the same commands always play out the same way. */
 export class Sim {
@@ -120,7 +122,7 @@ export class Sim {
     if (c.state === 'guard') return false;
     if (job === 'suckers') return !c.suckers;
     if (job === 'balloon') return !c.balloon;
-    if (c.state === 'fall' || c.state === 'climb') return false;
+    if (c.state === 'fall' || c.state === 'toss' || c.state === 'climb') return false;
     if (job === 'tunnel') return !c.eager && c.state !== 'tunnel';
     return c.state !== job;
   }
@@ -151,7 +153,7 @@ export class Sim {
    * 1. Raise the tick count, then release a new Grunion if one is due.
    * 2. Count down busy crabs.
    * 3. For each Grunion in id order: sneeze countdown, then its behaviour, then
-   *    falling out, urchins, pool and crabs.
+   *    falling out, urchins, pool, crabs and blowholes.
    * 4. Decide whether the level is over.
    *
    * Those who are home or lost only have `t` raised, which the view needs for their last
@@ -274,7 +276,14 @@ export class Sim {
     );
   }
 
-  /** The pool, then the crabs. */
+  /** Planks over a blowhole lift walkers clear of it, and digging away the land it stands on stops it. */
+  private onVent(c: Grunion): boolean {
+    return (this.level.vents ?? []).some(
+      ({ x, y }) => Math.abs(c.x - x) <= 1 && Math.abs(c.y - y) <= 1 && this.at(x, y) !== LAND.empty,
+    );
+  }
+
+  /** The pool, then the crabs, then the blowholes. */
   private meet(c: Grunion): void {
     const { pool, crabs = [] } = this.level;
     if (Math.abs(c.x - pool.x) <= 4 && Math.abs(c.y - pool.y) <= 6) {
@@ -286,9 +295,13 @@ export class Sim {
     const i = crabs.findIndex(
       (crab, n) => this.crabRest[n] === 0 && Math.abs(c.x - crab.x) <= 5 && Math.abs(c.y - crab.y) <= 8,
     );
-    if (i < 0) return;
-    this.crabRest[i] = CRAB_REST;
-    this.lose(c, 'crab');
+    if (i >= 0) {
+      this.crabRest[i] = CRAB_REST;
+      this.lose(c, 'crab');
+    } else if (c.state === 'walk' && this.onVent(c)) {
+      this.become(c, 'toss');
+      this.say('toss', c);
+    }
   }
 
   /** Does what its state says. Reports a landing that was too hard. */
@@ -299,6 +312,9 @@ export class Sim {
         break;
       case 'fall':
         return this.fall(c);
+      case 'toss':
+        this.toss(c);
+        break;
       case 'climb':
         this.climb(c);
         break;
@@ -381,6 +397,22 @@ export class Sim {
       c.fallen++;
     }
     return undefined;
+  }
+
+  /** Up and a little forward, until it runs out or a ceiling is in the way. A wall only stops the forward part. */
+  private toss(c: Grunion): void {
+    for (let i = 0; i < TOSS_SPEED; i++) {
+      if (this.at(c.x, c.y - TALL - 1)) {
+        this.become(c, 'fall');
+        return;
+      }
+      c.y--;
+    }
+    const nx = c.x + c.dir;
+    let clear = true;
+    for (let h = 1; h <= TALL; h++) if (this.at(nx, c.y - h)) clear = false;
+    if (clear) c.x = nx;
+    if (c.t * TOSS_SPEED >= TOSS_HIGH) this.become(c, 'fall');
   }
 
   private climb(c: Grunion): void {

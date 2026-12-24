@@ -28,7 +28,7 @@ export interface Tune {
 }
 
 /** Indexed by `Level.world`. */
-export type ThreeTunes = readonly [Tune, Tune, Tune];
+export type FiveTunes = readonly [Tune, Tune, Tune, Tune, Tune];
 
 /** Half beats before a tune comes round again. */
 export const ROUND = 128;

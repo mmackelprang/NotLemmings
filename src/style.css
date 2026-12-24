@@ -666,6 +666,14 @@ h2 {
   --world: #d9b8ff;
 }
 
+.world-3 {
+  --world: #8fd8c4;
+}
+
+.world-4 {
+  --world: #9cc4ff;
+}
+
 .stars {
   display: inline-flex;
 }

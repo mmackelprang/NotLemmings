@@ -6,8 +6,8 @@ import { THEME_IDS } from '../../src/themes/theme.ts';
 
 const TUNES = THEME_IDS.flatMap((id) => THEMES[id].tunes);
 
-test('every animal has three tunes, each 64 beats and none like another', () => {
-  expect(TUNES).toHaveLength(9);
+test('every animal has five tunes, each 64 beats and none like another', () => {
+  expect(TUNES).toHaveLength(15);
   for (const tune of TUNES) {
     expect(tune.melody).toHaveLength(ROUND);
     expect(ROUND / 2).toBe(64);

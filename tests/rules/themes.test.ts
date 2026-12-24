@@ -23,7 +23,7 @@ describe.each(THEME_IDS.map((id) => THEMES[id]))('$id', (theme) => {
   const { words, animal } = theme;
 
   test('names every world and every level, each differently', () => {
-    expect(new Set(words.worlds).size).toBe(3);
+    expect(new Set(words.worlds).size).toBe(5);
     expect(words.levels).toHaveLength(LEVELS.length);
     expect(new Set(words.levels.map(({ name }) => name)).size).toBe(LEVELS.length);
     // Longer names are cut off on a small phone.
@@ -48,6 +48,7 @@ describe.each(THEME_IDS.map((id) => THEMES[id]))('$id', (theme) => {
     const states: Grunion['state'][] = [
       'walk',
       'fall',
+      'toss',
       'climb',
       'tunnel',
       'dig',
@@ -68,12 +69,13 @@ describe.each(THEME_IDS.map((id) => THEMES[id]))('$id', (theme) => {
         });
   });
 
-  test('draws its props and all three worlds', () => {
+  test('draws its props and all five worlds', () => {
     for (const t of [0, 33]) {
       theme.home(paper(), t);
       for (const open of [0, 0.4, 1]) theme.entrance(paper(), t, open);
       theme.grabber(paper(), t, t > 0);
       theme.spike(paper(), 5, 5, 8, t);
+      for (const high of [0, 3, 72]) theme.vent(paper(), t, high);
       for (const look of theme.looks) {
         look.paint(paper(), 640);
         look.far(paper(), 800, 200, 400, 100, t);
@@ -84,12 +86,28 @@ describe.each(THEME_IDS.map((id) => THEMES[id]))('$id', (theme) => {
   });
 });
 
-test('all nine worlds look different', () => {
+test.each(THEME_IDS)('every level has a scene of its own: %s', (id) => {
+  const { scenes, looks } = THEMES[id];
+  expect(scenes).toHaveLength(LEVELS.length);
+  expect(new Set(scenes.map(({ landmark }) => landmark)).size).toBe(LEVELS.length);
+  scenes.forEach(({ landmark, movers }, i) => {
+    expect(movers.length).toBeGreaterThan(0);
+    const [body, shade] = looks[LEVELS[i].world].hills[0];
+    const tones = { body, shade, glow: '#ffffff' };
+    // From standing still, for those who asked for less motion, to an hour in
+    for (const t of [0, 45, 700, 108_000]) {
+      landmark(paper(), tones, t);
+      for (const mover of movers) mover(paper(), 800, 500, t, tones);
+    }
+  });
+});
+
+test('all fifteen worlds look different', () => {
   const looks = THEME_IDS.flatMap((id) => THEMES[id].looks);
   for (const part of [
     looks.map((l) => l.sky.join()),
     looks.map((l) => l.hills.join()),
     looks.map((l) => l.paint),
   ])
-    expect(new Set<unknown>(part).size).toBe(9);
+    expect(new Set<unknown>(part).size).toBe(15);
 });

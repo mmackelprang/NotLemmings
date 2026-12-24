@@ -9,6 +9,8 @@ export type Dir = 1 | -1;
 export type State =
   | 'walk'
   | 'fall'
+  /** Thrown up by a blowhole. */
+  | 'toss'
   | 'climb'
   | 'tunnel'
   | 'dig'
@@ -57,8 +59,8 @@ export interface PlanStep {
 
 export interface Level {
   name: string;
-  /** 0 Moonlight Beach, 1 Coral Caves, 2 Sandcastle Bay. */
-  world: 0 | 1 | 2;
+  /** 0 Moonlight Beach, 1 Coral Caves, 2 Sandcastle Bay, 3 Driftwood Harbor, 4 Blowhole Point. */
+  world: 0 | 1 | 2 | 3 | 4;
   tip: string;
   /** At least 640. Every level is `HEIGHT` high. */
   width: number;
@@ -76,6 +78,8 @@ export interface Level {
   shapes: readonly Shape[];
   urchins?: readonly (readonly [x: number, y: number, w: number, h: number])[];
   crabs?: readonly { x: number; y: number }[];
+  /** Blowholes, on the surface of the land. */
+  vents?: readonly { x: number; y: number }[];
   plan: readonly PlanStep[];
 }
 
@@ -139,6 +143,8 @@ export interface SimEvent {
     /** A sneeze blew a hole. */
     | 'boom'
     | 'home'
+    /** A blowhole threw someone up. */
+    | 'toss'
     | Lost;
   x: number;
   y: number;

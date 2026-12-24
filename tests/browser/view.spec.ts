@@ -67,10 +67,10 @@ test('holes and planks drawn match the grid, before and after an undo', async ({
   expect(await misleading(page)).toEqual({ extra: 0, missing: 0, kinds: [] });
 });
 
-for (const half of [0, 6])
-  test(`what looks solid is solid, in levels ${half + 1} to ${half + 6}`, async ({ page }) => {
+for (const from of [0, 5, 10, 15])
+  test(`what looks solid is solid, in levels ${from + 1} to ${from + 5}`, async ({ page }) => {
     await page.goto('/');
-    for (let level = half + 1; level <= half + 6; level++) {
+    for (let level = from + 1; level <= from + 5; level++) {
       await page.goto(`/#${level}`);
       await expect(page.locator('#title')).toContainText(`${level}. `);
       expect(await misleading(page), `level ${level}`).toEqual({ extra: 0, missing: 0, kinds: [] });
@@ -303,4 +303,34 @@ test('each world has a look of its own', async ({ page }) => {
     );
   }
   expect(new Set(colours).size).toBe(3);
+});
+
+test('a blowhole shows how high it reaches, and is gone once its land is dug away', async ({ page }) => {
+  await page.goto('/#18');
+  const reach = () =>
+    page.evaluate(() => {
+      const { session, view } = window.grunionRun;
+      const { theme } = view as unknown as { theme: { vent: (g: unknown, t: number, high: number) => void } };
+      const real = theme.vent;
+      const seen: number[] = [];
+      theme.vent = (g, t, high) => {
+        seen.push(high);
+        real(g, t, high);
+      };
+      view.draw(session.sim, 0, 0);
+      theme.vent = real;
+      return seen;
+    });
+  expect(await reach()).toEqual([72, 72, 72]);
+  await page.getByRole('button', { name: 'Show me' }).click();
+  await page.evaluate(() => {
+    const { session } = window.grunionRun;
+    while (session.sim.tick < 580) session.advance(1 / 30);
+    session.paused = true;
+  });
+  // The first is under a plank and the second has been dug out.
+  const after = await reach();
+  expect(after).toHaveLength(2);
+  expect(after[0]).toBeLessThan(4);
+  expect(after[1]).toBe(72);
 });

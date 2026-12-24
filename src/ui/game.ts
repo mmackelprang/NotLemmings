@@ -4,6 +4,7 @@ import { Session } from '../session/session.ts';
 import { TICKS, stars, type Grunion, type Level } from '../sim/index.ts';
 import type { Theme } from '../themes/theme.ts';
 import { Follow } from '../view/follow.ts';
+import type { Scene } from '../view/scenery.ts';
 import { View } from '../view/view.ts';
 import { aim } from './aim.ts';
 import { Hud } from './hud.ts';
@@ -43,6 +44,7 @@ const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
 
 export interface Options {
   theme: Theme;
+  scene: Scene;
   title: string;
   /** Nothing comes after this level. */
   last: boolean;
@@ -99,7 +101,7 @@ export class Game {
     this.level = level;
     this.options = options;
     this.session = new Session(level, options);
-    this.view = new View(this.canvas, level, options.theme, this.still);
+    this.view = new View(this.canvas, level, options.theme, options.scene, this.still);
     this.hud = new Hud(this.session, options.title, options.theme, (tool) => {
       this.tool = tool;
     });

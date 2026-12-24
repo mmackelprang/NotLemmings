@@ -217,6 +217,7 @@ export class App {
       { ...LEVELS[index], name, tip },
       {
         theme,
+        scene: theme.scenes[index],
         title: `${index + 1}. ${name}`,
         last: index === LEVELS.length - 1,
         relaxed: this.storage.settings.relaxed,
