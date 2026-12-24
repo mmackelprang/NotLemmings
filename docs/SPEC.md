@@ -352,14 +352,14 @@ A ledge with the pool on top, and a crab for anyone who gets past. Build leftwar
 
 #### 14. Nobody on guard
 
-No Guards. A shallow pit onto sea glass makes a pen for the crowd, and planks let it out again.
+No Guards. A shallow pit onto sea glass makes a pen for the crowd, and planks let it out again. There are two spare staircases, because it takes someone facing the pool.
 
 - Width 640; entrance at (60, 140) facing right; pool at (570, 200)
 - Crowd 14, goal 12, three stars at 14, time 270 s, starting pace 40
-- Jobs: dig 1, stairs 3
+- Jobs: dig 1, stairs 5
 - Terrain, in paint order: soft rect [0, 200, 290, 120]; soft rect [360, 200, 280, 120]; crystal rect [120, 206, 130, 10]
 - Urchin beds [x, y, w, h]: [290, 285, 70, 35]
-- Tip: "No Guards today! But nobody can climb out of a hole, until someone builds a way out."
+- Tip: "No Guards today! But nobody can leave a hole, until someone facing the pool builds a way out."
 - Worked solution: stairs at x 280 heading right; then dig at x 226 heading right; then stairs to the builder who has just run out of planks; then stairs at x 222 heading right with feet between y 205 and 207 after waiting 200 ticks
 
 #### 15. A softer landing
@@ -373,13 +373,13 @@ The drop is 134, and there is one balloon. The scout builds stairs back towards 
 - Tip: "Too far to fall, and only one balloon. Could someone build the others a place to land?"
 - Worked solution: balloon at x 120 heading right; then guard at x 190 heading right after waiting 90 ticks; then stairs at x 345 heading left with feet between y 243 and 245; then stairs to the builder who has just run out of planks; then tunnel at x 400 heading right with feet between y 243 and 245; then free
 
-#### 16. No hands to spare
+#### 16. Planks and patience
 
-Finale of the fourth world, without Guards. Pit, sneaking out, stairs, tunnel and a gap, with six flights to share out.
+Finale of the fourth world, without Guards. Pit, sneaking out, stairs, tunnel and a gap, with six flights to share out and two to spare.
 
 - Width 960; entrance at (50, 70) facing right; pool at (900, 262)
 - Crowd 20, goal 14, three stars at 20, time 420 s, starting pace 35
-- Jobs: tunnel 1, dig 1, slope 1, stairs 6
+- Jobs: tunnel 2, dig 1, slope 1, stairs 8
 - Terrain, in paint order: soft rect [0, 120, 330, 200]; soft rect [330, 262, 390, 58]; soft rect [790, 262, 170, 58]; crystal rect [80, 126, 80, 10]; soft rect [520, 180, 60, 82]; crystal rect [520, 222, 60, 40]
 - Crabs: (660, 262)
 - Urchin beds [x, y, w, h]: [720, 290, 70, 30]
@@ -417,7 +417,7 @@ Three blowholes. Planks cover the first, digging removes the second, and the thi
 
 The blowhole faces the wrong way. Go down, up the slope at the far end, and close its gap from the right.
 
-- Width 640; entrance at (60, 196) facing right; pool at (60, 166)
+- Width 640; entrance at (140, 196) facing right; pool at (60, 166)
 - Crowd 16, goal 11, three stars at 16, time 330 s, starting pace 40
 - Jobs: dig 1, stairs 2, guard 1
 - Terrain, in paint order: soft rect [0, 230, 640, 26]; soft rect [0, 290, 640, 30]; soft rect [0, 166, 282, 12]; soft rect [318, 166, 96, 12]; cut rect [446, 230, 84, 26]; soft polygon [446, 290, 530, 230, 560, 230, 560, 290]
@@ -428,16 +428,16 @@ The blowhole faces the wrong way. Go down, up the slope at the far end, and clos
 
 #### 20. One last leap
 
-Finale. Two climbs by blowhole, a gap, and a roof that a lone climber must open. The best is 19 of 20.
+Finale. Two climbs by blowhole, a gap, and a roof that a lone climber must open. Everyone can be saved.
 
 - Width 1080; entrance at (50, 100) facing right; pool at (1030, 226)
-- Crowd 20, goal 13, three stars at 19, time 480 s, starting pace 35
+- Crowd 20, goal 13, three stars at 20, time 480 s, starting pace 35
 - Jobs: tunnel 1, dig 1, slope 1, stairs 1, guard 2, suckers 1
 - Terrain, in paint order: soft rect [0, 150, 230, 170]; soft rect [230, 236, 120, 84]; soft rect [350, 170, 210, 150]; soft rect [560, 290, 40, 30]; soft rect [630, 290, 450, 30]; soft rect [800, 226, 280, 10]; soft rect [800, 226, 14, 64]
 - Blowholes: (336, 236), (900, 290)
 - Urchin beds [x, y, w, h]: [600, 300, 30, 20]
 - Tip: "Look at the far end first. Someone must open the roof before the last blowhole is any use."
-- Worked solution: slope at x 440 heading right with feet between y 169 and 171; then guard at x 390 heading right with feet between y 169 and 171; then stairs at x 593 heading right with feet between y 289 and 291; then free after waiting 180 ticks; then guard at x 638 heading left with feet between y 289 and 291; then suckers at x 720 heading right; then dig at x 910 heading right with feet between y 225 and 227; then tunnel at x 760 heading right with feet between y 289 and 291
+- Worked solution: suckers at x 120 heading right; then slope at x 420 heading right with feet between y 169 and 171; then guard at x 376 heading right with feet between y 169 and 171; then stairs at x 593 heading right with feet between y 289 and 291; then dig at x 912 heading right with feet between y 225 and 227; then free after waiting 150 ticks; then tunnel at x 650 heading right with feet between y 289 and 291
 
 ## 10. Done means
 

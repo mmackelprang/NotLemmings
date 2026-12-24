@@ -640,14 +640,14 @@ export const DODOS: Theme = {
       },
       {
         name: 'Nobody on guard',
-        tip: 'No Guards today! But nobody can climb out of a hole, until someone builds a way out.',
+        tip: 'No Guards today! But nobody can leave a hole, until someone facing the nest builds a way out.',
       },
       {
         name: 'A softer landing',
         tip: 'Too far to fall, and only one balloon. Could someone build the others a place to land?',
       },
       {
-        name: 'No wings to spare',
+        name: 'Planks and patience',
         tip: 'A long way to go, and no Guards. Keep the others safe until the whole path is ready.',
       },
       {

@@ -33,7 +33,7 @@ export const GRUNION_SCENES: readonly Scene[] = [
   scene(land.stilts, 0.68, 0.95, go.boats, go.birds),
   scene(land.balance, 0.3, 0.95, go.kites),
 
-  scene(land.smoking, 0.66, 1.05, go.whale),
+  scene(land.smoking, 0.3, 1.05, go.boats, go.birds),
   scene(land.waterfall, 0.34, 1.05, go.birds),
   scene(land.boulderNest, 0.7, 1, go.birds, go.leapers),
   scene(land.pools, 0.5, 0.95, go.whale, go.shootingStars),
@@ -51,7 +51,7 @@ export const DODO_SCENES: readonly Scene[] = [
   scene(land.spires, 0.42, 1.1, go.birds),
 
   scene(land.smoking, 0.68, 1.15, go.embers),
-  scene(land.boulderNest, 0.32, 1, go.birds, go.embers),
+  scene(land.boulderNest, 0.5, 1, go.birds, go.embers),
   scene(land.balance, 0.62, 1, go.embers),
   scene(land.arch, 0.26, 1, go.whale, go.embers),
 

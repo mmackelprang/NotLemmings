@@ -40,7 +40,7 @@ const STUCK = 'Stuck? Undo goes back, and Show me plays one way to do it.';
 const STUCK_GUARD = 'Is everyone waiting behind a Guard? Choose Let go, then tap the Guard.';
 const STUCK_WON = 'You have enough! Tap Finish to end the level.';
 const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
-const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
+const ONLY_GUARDS_WON = 'Only the Guard is left. Let them go too, or tap Finish.';
 
 export interface Options {
   theme: Theme;

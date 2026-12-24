@@ -28,7 +28,7 @@ export const DRIFTWOOD_HARBOR: readonly Level[] = [
   {
     name: 'Nobody on guard',
     world: 3,
-    tip: 'No Guards today! But nobody can climb out of a hole, until someone builds a way out.',
+    tip: 'No Guards today! But nobody can leave a hole, until someone facing the pool builds a way out.',
     width: 640,
     spawn: { x: 60, y: 140, dir: 1 },
     pool: { x: 570, y: 200 },
@@ -36,7 +36,7 @@ export const DRIFTWOOD_HARBOR: readonly Level[] = [
     goal: 12,
     seconds: 270,
     pace: 40,
-    jobs: { dig: 1, stairs: 3 },
+    jobs: { dig: 1, stairs: 5 },
     shapes: [soft(0, 200, 290, 120), soft(360, 200, 280, 120), crystal(120, 206, 130, 10)],
     urchins: [[290, 285, 70, 35]],
     plan: [
@@ -69,7 +69,7 @@ export const DRIFTWOOD_HARBOR: readonly Level[] = [
     ],
   },
   {
-    name: 'No hands to spare',
+    name: 'Planks and patience',
     world: 3,
     tip: 'A long way to go, and no Guards. Keep the others safe until the whole path is ready.',
     width: 960,
@@ -79,7 +79,7 @@ export const DRIFTWOOD_HARBOR: readonly Level[] = [
     goal: 14,
     seconds: 420,
     pace: 35,
-    jobs: { tunnel: 1, dig: 1, slope: 1, stairs: 6 },
+    jobs: { tunnel: 2, dig: 1, slope: 1, stairs: 8 },
     shapes: [
       soft(0, 120, 330, 200),
       soft(330, 262, 390, 58),
