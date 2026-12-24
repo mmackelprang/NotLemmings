@@ -2,7 +2,14 @@
 
 Status: draft for the build team, 22 December 2026. Read [HANDOFF.md](HANDOFF.md), [SPEC.md](SPEC.md) and [ARCHITECTURE.md](ARCHITECTURE.md) first.
 
-**Progress, 22 December 2026:** milestones 1 to 4 are built, and Mark has confirmed the feel of level 1. Still open, because they need a person: listening to the sound (4.3), real phones and tablets (5.1), the family play-test (5.2) and signing off [ORIGINS.md](ORIGINS.md) (5.3).
+**Progress, 24 December 2026:** milestones 1 to 4 are built and live, and Mark has confirmed the feel and the look. Since the first plan, he has also asked for and got fish with legs, faster and quieter music, dodos and meerkats with their own titles and tunes, softer land, richer backgrounds and new entrances. Milestone 6 is next.
+
+Still open, because they need a person:
+
+- Listening to all nine tunes (4.3)
+- Real phones and tablets (5.1). Firefox and Safari's engine have been tested on a computer
+- The family play-test (5.2), above all of levels 9 to 12
+- Signing off [ORIGINS.md](ORIGINS.md) (5.3)
 
 Work runs in five milestones. Each ends with something Mark can open. Tasks in the same milestone can run in parallel unless a dependency is listed.
 
@@ -56,6 +63,20 @@ One agent does this alone, because everything else depends on it.
 | 5.2 Family play-test | Notes from Mark and the grandchildren, with levels tuned | Level 1 is won without help |
 | 5.3 Originality review | A signed checklist against SPEC section 2, including the origin of every asset | No open items |
 | 5.4 Release | Final link and a short README | Mark has shared it |
+
+## Milestone 6: more to play
+
+Approved by Mark on 24 December 2026: eight more levels with harder puzzles, and backgrounds with more to look at.
+
+| Task | Deliver | Accept when |
+|---|---|---|
+| 6.1 Blowhole | One new thing in the land, which tosses walkers up to a higher ledge. No new button | Its rule is in SPEC section 3 and has tests |
+| 6.2 World 4 | Levels 13 to 16: today's jobs in trickier combinations, for a child who has finished the first twelve | Level tests pass, and an agent has played each by hand |
+| 6.3 World 5 | Levels 17 to 20: hard puzzles with the blowhole, for adults and older children | Same |
+| 6.4 Scenes | A landmark and something that moves in the background of every level, old and new, softer than the land | No two levels of an animal look alike, and the crowd is still easy to see |
+| 6.5 Looks and tunes | Both new worlds for all three animals, with a tune each | As 4.1 and 4.3 |
+
+Existing levels, solutions and stars do not change. Difficulty is a guess until 5.2.
 
 ## Suggested agents
 

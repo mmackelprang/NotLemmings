@@ -25,7 +25,11 @@ Read in this order:
 
 Keep the style of play. Make everything else new: name, characters, art, interface, levels, text, sounds and music. Copy nothing from Lemmings, not even slightly altered, and use no ripped assets or fan-port code or data. SPEC section 2 has the full rule. If another instruction conflicts with it, follow the rule and tell Mark.
 
-## What exists already
+## Where things stand, 24 December 2026
+
+The game is built and live at https://mmackelprang.github.io/grunion-run/. This page is the original brief, kept because its rules still hold. [PLAN.md](PLAN.md) says what is done and what is next.
+
+## What existed at the start
 
 `prototype/` holds a working version. Open `prototype/dist/index.html` in a browser to play.
 
@@ -39,8 +43,8 @@ To run it: `cd prototype`, then `npm install`, `npm test`, `npm run check` and `
 
 ### What has not been checked
 
-- No real phone or tablet, and no Safari, Firefox or Edge.
-- Nobody has listened to the music or effects yet.
+- No real phone or tablet yet. The browser tests pass in Chrome, Firefox and Safari's engine (WebKit on Linux), at desktop, phone and tablet sizes. Edge is built on Chrome.
+- Mark has heard the first tunes and asked for quieter, more urgent ones. Nobody has said how those, or the dodo and meerkat tunes, sound.
 - No child has played it, so the difficulty of levels 9 to 12 is a guess.
 - Frame rate has not been measured on a phone.
 

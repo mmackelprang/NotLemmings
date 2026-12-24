@@ -75,6 +75,8 @@ export class Game {
   private pointed = 0;
   /** Rewinds since the level was started. Each goes further back, so a late one is not a trap. */
   private rewinds = 0;
+  /** Who the arrow keys have chosen. */
+  private picked: number | undefined;
   private lastTap: { tool: Tool; x: number; y: number; at: number } | undefined;
   /** Hints given since the level started or time jumped. */
   private readonly hinted = new Set<string>();
@@ -102,17 +104,17 @@ export class Game {
       this.tool = tool;
     });
     const { place, one } = options.theme.words;
-    this.canvas.ariaLabel = `${place}. Choose a job below, then tap a ${one}.`;
+    this.canvas.ariaLabel = `${place}. Choose a job below, then tap a ${one}. With a keyboard, the up and down arrows choose a ${one} and Enter gives the job.`;
     this.tool = this.hud.tools[0];
     this.say(options.show ? WATCH : level.tip);
     byId('game', HTMLElement).classList.toggle('show', options.show);
     this.pointer = new Pointer(this.canvas, this.stop.signal, {
       at: (x, y) => this.aimAt(x, y),
       tap: ({ id, tool }, x, y) => {
-        if (!this.session.give(id, tool)) return;
-        this.lastTap = { tool, x, y, at: performance.now() };
-        this.followJob(id, tool);
-        this.tip.hidden = true;
+        if (this.give(id, tool)) this.lastTap = { tool, x, y, at: performance.now() };
+      },
+      press: () => {
+        this.picked = undefined;
       },
       drag: (dx) => {
         this.pan(-dx / this.view.camera.scale);
@@ -145,7 +147,7 @@ export class Game {
     this.hint();
 
     if (session.show) this.pointOut();
-    const lock = session.show ? this.shown : this.pointer.target;
+    const lock = session.show ? this.shown : (this.pointer.target ?? this.byKeys);
     const target = lock && (session.sim.crowd[lock.id] as Grunion | undefined);
     // Holding still under a finger, and while paused, makes the fish easier to tap.
     if (!session.paused && !this.pointer.busy && (!this.still || session.show))
@@ -165,6 +167,49 @@ export class Game {
   private pan(by: number): void {
     this.follow.letGo();
     this.view.camera.pan(by);
+  }
+
+  private give(id: number, tool: Tool): boolean {
+    if (!this.session.give(id, tool)) return false;
+    this.followJob(id, tool);
+    this.tip.hidden = true;
+    return true;
+  }
+
+  /** Whoever the arrow keys have chosen, while they can take the job. */
+  private get byKeys(): Lock | undefined {
+    const { tool, picked } = this;
+    const { sim } = this.session;
+    if (!tool || picked === undefined || picked >= sim.crowd.length) return undefined;
+    return sim.can(sim.crowd[picked], tool) ? { id: picked, tool } : undefined;
+  }
+
+  /** Chooses the next one along that can take the job, to the right or to the left. */
+  private pick(way: 1 | -1): void {
+    const { tool, session, view } = this;
+    if (!tool || session.over || session.show) return;
+    const able = session.sim.crowd
+      .filter((c) => session.sim.can(c, tool))
+      .sort((a, b) => way * (a.x - b.x || a.id - b.id));
+    if (able.length === 0) return;
+    const { picked } = this;
+    // The one in front to begin with, who is usually the one that needs it
+    let next = able.reduce((a, b) => (b.id < a.id ? b : a));
+    if (picked !== undefined) {
+      // On from whoever was chosen last, even if they have their job by now.
+      const { x } = session.sim.crowd[picked];
+      const past = (c: Grunion): boolean => (c.x === x ? (c.id - picked) * way > 0 : (c.x - x) * way > 0);
+      next = able.find(past) ?? able[0];
+    }
+    this.picked = next.id;
+    // The ring shows this one, and the view stays with them.
+    this.pointer.rest();
+    this.follow.letGo();
+    // Enter should now give the job, and not press a button that has the focus.
+    this.canvas.focus({ preventScroll: true });
+    const { left, width, scale } = view.camera;
+    if (next.x > left + 20 && next.x < left + width / scale - 20) return;
+    view.camera.lookAt(next.x);
   }
 
   /** In "Show me", who has just been given a job. */
@@ -290,6 +335,7 @@ export class Game {
   /** Time has jumped, so forget whatever belonged to the moment before. */
   private afterJump(): void {
     this.pointer.cancel();
+    this.picked = undefined;
     this.view.settle();
     // A warning belongs to the moment that has been taken back.
     if (this.hinted.has(this.tip.textContent)) this.tip.hidden = true;
@@ -453,11 +499,16 @@ export class Game {
   private key(e: KeyboardEvent): void {
     if (this.result.open || e.ctrlKey || e.metaKey || e.altKey) return;
     // Space and Enter press the button that has the focus.
-    if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
+    if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLButtonElement) return;
     if (e.key === 'ArrowLeft') this.pan(-KEY_PAN);
     else if (e.key === 'ArrowRight') this.pan(KEY_PAN);
+    else if (e.key === 'ArrowDown') this.pick(1);
+    else if (e.key === 'ArrowUp') this.pick(-1);
     else if (e.repeat) return;
-    else if (e.key >= '1' && e.key <= '9' && !this.session.show)
+    else if (e.key === 'Enter') {
+      const lock = this.byKeys;
+      if (lock && !this.session.over && !this.session.show) this.give(lock.id, lock.tool);
+    } else if (e.key >= '1' && e.key <= '9' && !this.session.show)
       this.tool = this.hud.tools.at(Number(e.key) - 1) ?? this.tool;
     else {
       switch (e.key.toLowerCase()) {

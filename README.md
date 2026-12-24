@@ -14,7 +14,7 @@ It is an original game, with its own characters, art, levels, sounds and music. 
 
 You can also choose who walks: grunions, dodos or meerkats. Each has its own title, backgrounds and music, and the levels and stars are the same for all three.
 
-Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twelve levels are open from the start. For little ones, switch on **No time limit** on the first screen.
+Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twelve levels are open from the start. With a keyboard, 1 to 9 choose a job, the up and down arrows choose a fish and Enter gives the job. For little ones, switch on **No time limit** on the first screen.
 
 It runs in the browser on a phone, tablet or computer, with nothing to install. Stars are kept on that device only. There are no accounts, ads or tracking.
 
@@ -22,13 +22,14 @@ It runs in the browser on a phone, tablet or computer, with nothing to install. 
 
 Needs Node 22.13 or later in the 22 line, or Node 24.
 
-| Command                | What it does                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `npm ci`               | Install                                                                         |
-| `npm test`             | Tests of the rules, and of every level                                          |
-| `npm run build`        | Build the static site into `dist/`                                              |
-| `npm run dev`          | Play while editing                                                              |
-| `npm run test:browser` | Build, then test in a browser. Run `npx playwright install chromium` once first |
+| Command                                | What it does                                                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                               | Install                                                                                                         |
+| `npm test`                             | Tests of the rules, and of every level                                                                          |
+| `npm run build`                        | Build the static site into `dist/`                                                                              |
+| `npm run dev`                          | Play while editing                                                                                              |
+| `npm run test:browser`                 | Build, then test in Chrome. Run `npx playwright install chromium` once first                                    |
+| `EVERY_BROWSER=1 npm run test:browser` | The same in Firefox and Safari's engine too. Run `npx playwright install --with-deps firefox webkit` once first |
 
 `gate full` runs every check. A pull request needs it green on its final commit.
 

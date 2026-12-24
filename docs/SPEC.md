@@ -1,6 +1,6 @@
 # Grunion Run: game specification
 
-Status: draft for the build team, 22 December 2026. Owner: Mark.
+Status: built and live, 24 December 2026. Owner: Mark.
 
 This says what to build. [ARCHITECTURE.md](ARCHITECTURE.md) says how, [PLAN.md](PLAN.md) says in what order, and [HANDOFF.md](HANDOFF.md) is the place to start.
 
@@ -121,7 +121,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Going back:** the address says which level is open, so the browser's Back button leaves a level for the start screen, and a reload stays on the level.
 
-**Keyboard:** 1 to 9 choose jobs, Space or P pauses, F is fast, Z is undo, arrows move the view.
+**Keyboard:** 1 to 9 choose jobs, Space or P pauses, F is fast, Z is undo, and left and right move the view. Up and down choose among those that can take the job, starting with the one in front, and Enter gives it. So a level can be won without a mouse or touch.
 
 **Screens**
 
@@ -131,7 +131,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 
 **Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide (48 on phones held sideways that are under 660 wide), and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
 
-**Accessibility:** jobs are told apart by picture and word, never by colour alone. Buttons have spoken names. Focus is visible. Motion settings are respected. No information is given by sound alone.
+**Accessibility:** jobs are told apart by picture and word, never by colour alone. Buttons have spoken names. Focus is visible. Motion settings are respected. No information is given by sound alone. Text at twice its size stays readable on a phone held upright, where the page then scrolls.
 
 ## 6. Look
 
