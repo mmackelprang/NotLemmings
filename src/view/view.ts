@@ -178,7 +178,7 @@ export class View {
   private vents(sim: SimState, t: number): void {
     const { width, vents = [] } = this.level;
     for (const { x, y } of vents) {
-      if (sim.land[y * width + x] === LAND.empty) continue;
+      if (sim.land[y * width + x] !== LAND.soft) continue;
       let high = 0;
       while (high < TOSS_HIGH && sim.land[(y - high - 1) * width + x] === LAND.empty) high++;
       this.at(x + 0.5, y, () => {

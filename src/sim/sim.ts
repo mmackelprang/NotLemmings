@@ -276,10 +276,10 @@ export class Sim {
     );
   }
 
-  /** Planks over a blowhole lift walkers clear of it, and digging away the land it stands on stops it. */
+  /** Planks over a blowhole lift walkers clear of it, and digging away the land it stands on stops it for good. */
   private onVent(c: Grunion): boolean {
     return (this.level.vents ?? []).some(
-      ({ x, y }) => Math.abs(c.x - x) <= 1 && Math.abs(c.y - y) <= 1 && this.at(x, y) !== LAND.empty,
+      ({ x, y }) => Math.abs(c.x - x) <= 1 && Math.abs(c.y - y) <= 1 && this.at(x, y) === LAND.soft,
     );
   }
 

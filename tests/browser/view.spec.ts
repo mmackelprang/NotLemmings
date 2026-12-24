@@ -288,7 +288,7 @@ test('fills its space, and follows it when a phone is turned', async ({ page }) 
 test('each world has a look of its own', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const colours: string[] = [];
-  for (const level of [1, 5, 9]) {
+  for (const level of [1, 5, 9, 13, 17]) {
     await page.goto('about:blank');
     await page.goto(`/#${level}`);
     await page.waitForFunction(() => window.grunionRun.session.sim.tick > 2);
@@ -302,7 +302,7 @@ test('each world has a look of its own', async ({ page }) => {
       }),
     );
   }
-  expect(new Set(colours).size).toBe(3);
+  expect(new Set(colours).size).toBe(5);
 });
 
 test('a blowhole shows how high it reaches, and is gone once its land is dug away', async ({ page }) => {

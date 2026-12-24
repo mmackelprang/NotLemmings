@@ -6,9 +6,14 @@ import { noise } from './paint.ts';
 
 export type Mover = (g: Ctx, w: number, h: number, t: number, c: Tones) => void;
 
-/** Where something is on its way across, from a little before one side to a little past the other. */
-const across = (w: number, t: number, speed: number, start: number, room = 80): number =>
-  ((((start * (w + 2 * room) + t * speed) % (w + 2 * room)) + w + 2 * room) % (w + 2 * room)) - room;
+/**
+ * Where something is on its way across, from `room` before one side to `room` past the other. `behind` is
+ * how far it follows its leader, so each of a group comes round again only once it is out of sight itself.
+ */
+function across(w: number, t: number, speed: number, start: number, room = 80, behind = 0): number {
+  const way = w + 2 * room;
+  return ((((start * way + t * speed - behind) % way) + way) % way) - room;
+}
 
 const size = (h: number): number => Math.max(0.7, h / 620);
 
@@ -22,7 +27,7 @@ function place(g: Ctx, x: number, y: number, s: number, draw: () => void): void 
 
 export const birds: Mover = (g, w, h, t, c) => {
   for (let i = 0; i < 9; i++) {
-    const x = across(w, t, 0.5, 0.35) - Math.abs(i - 4) * 17 * size(h) + noise(i) * 8;
+    const x = across(w, t, 0.5, 0.35, 80, Math.abs(i - 4) * 17 * size(h)) + noise(i) * 8;
     const y = h * 0.27 + (i - 4) * 9 * size(h) + Math.sin(t * 0.03 + i) * 3;
     const flap = Math.sin(t * 0.16 + i * 1.3) * 4 + 1;
     place(g, x, y, size(h), () => {
@@ -240,7 +245,7 @@ export const leapers: Mover = (g, w, h, t, c) => {
   g.rect(0, 0, w, y);
   g.clip();
   for (let i = 0; i < 4; i++) {
-    const along = across(w, t + 40, 0.75, 0.3) - i * 48 * size(h);
+    const along = across(w, t + 40, 0.75, 0.3, 80, i * 48 * size(h));
     const a = ((t + 40) * 0.035 - i * 0.75) % (Math.PI * 2);
     place(g, along, y + 9 - Math.sin(a) * 34 * size(h), size(h) * 1.15, () => {
       g.rotate(-Math.cos(a) * 0.7);
@@ -266,7 +271,7 @@ export const leapers: Mover = (g, w, h, t, c) => {
 export const herd: Mover = (g, w, h, t, c) => {
   for (let i = 0; i < 5; i++) {
     const s = size(h) * (i === 4 ? 0.62 : 1.15 - i * 0.08);
-    const x = across(w, t, 0.13, 0.55, 200) - i * 56 * size(h);
+    const x = across(w, t, 0.13, 0.55, 80, i * 56 * size(h));
     place(g, x, h * 0.6, s, () => {
       const step = Math.sin(t * 0.06 + i * 1.4) * 3.4;
       for (const [leg, way] of [
