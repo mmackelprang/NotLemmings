@@ -54,9 +54,16 @@ test('leaving during the last look keeps the stars', async ({ page }) => {
       if (c && session.log.length === 0) session.give(c.id, 'tunnel');
       session.advance(1 / 30);
     }
-    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // At once, because the last look is short and some browsers are slow to test.
+    return new Promise<void>((r) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          document.querySelector<HTMLElement>('#levels')?.click();
+          r();
+        }),
+      ),
+    );
   });
-  await page.getByRole('button', { name: 'Levels' }).click();
   await expect(level(page, 1)).toHaveAccessibleName(/3 of 3 stars/);
 });
 

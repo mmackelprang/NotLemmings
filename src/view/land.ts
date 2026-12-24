@@ -91,7 +91,7 @@ function shards(
       glass.fillStyle = noise(at + edge) > 0.5 ? '#27b08a' : '#8ff2cb';
       glass.beginPath();
       glass.moveTo(edge - way * 0.5, at - 1.5);
-      glass.lineTo(edge + way * (1.2 + noise(at) * 2.4), at + 1.5);
+      glass.lineTo(edge + way * (1 + noise(at) * 1.8), at + 1.5);
       glass.lineTo(edge - way * 0.5, at + 2.5);
       glass.fill();
     }

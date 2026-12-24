@@ -127,7 +127,8 @@ test('an undo in the middle of a press takes the press back', async ({ page }) =
   expect(await jobs(page)).toBe(0);
 });
 
-test('a thumb resting on the beach does not stop another finger', async ({ page }) => {
+test('a thumb resting on the beach does not stop another finger', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chrome lets a test use two fingers');
   await open(page);
   await runUntil(page, firstWalks);
   const { x, y } = await find(page, 0);
@@ -215,6 +216,31 @@ test('the keyboard pauses, speeds up, undoes and chooses', async ({ page }) => {
   expect(await tick(page)).toBeGreaterThan(stopped - 150 + 100);
   await page.keyboard.press('1');
   await expect(page.locator('[data-job=tunnel]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a level can be won by keyboard alone', async ({ page }) => {
+  await open(page);
+  await runUntil(page, () => window.grunionRun.session.sim.tick >= 200);
+  await page.keyboard.press('Space');
+  // Even with a button in focus, Enter gives the job once someone is chosen.
+  await page.locator('#fast').focus();
+  await page.keyboard.press('1');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#beach')).toBeFocused();
+  await page.keyboard.press('Enter');
+  expect(await jobs(page)).toBe(1);
+  const given = () => page.evaluate(() => window.grunionRun.session.log.at(-1));
+  // The one in front comes first, and the arrows go along the line from there.
+  expect(await given()).toMatchObject({ id: 0, job: 'tunnel' });
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  expect(await jobs(page)).toBe(2);
+  await page.keyboard.press('Space');
+  await runUntil(page, () => window.grunionRun.session.over);
+  await showResult(page);
+  await expect(page.locator('#next')).toBeFocused();
 });
 
 test('a job can be given while paused', async ({ page }) => {
