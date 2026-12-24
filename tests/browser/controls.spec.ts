@@ -222,6 +222,9 @@ test('a level can be won by keyboard alone', async ({ page }) => {
   await open(page);
   await runUntil(page, () => window.grunionRun.session.sim.tick >= 200);
   await page.keyboard.press('Space');
+  // A mouse left lying on someone must not take the ring.
+  const { x, y } = await find(page, 1);
+  await page.mouse.move(x, y);
   // Even with a button in focus, Enter gives the job once someone is chosen.
   await page.locator('#fast').focus();
   await page.keyboard.press('1');
@@ -233,10 +236,12 @@ test('a level can be won by keyboard alone', async ({ page }) => {
   // The one in front comes first, and the arrows go along the line from there.
   expect(await given()).toMatchObject({ id: 0, job: 'tunnel' });
   await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowDown');
+  await page.clock.runFor(50);
+  const ringed = () => page.locator('#beach').evaluate((el) => el.style.cursor);
+  expect(await ringed()).toBe('pointer');
   await page.keyboard.press('Enter');
-  expect(await jobs(page)).toBe(2);
+  // The next one along, behind the one that already has a spade.
+  expect(await given()).toMatchObject({ id: 1, job: 'tunnel' });
   await page.keyboard.press('Space');
   await runUntil(page, () => window.grunionRun.session.over);
   await showResult(page);

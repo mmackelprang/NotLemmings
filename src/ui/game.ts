@@ -113,6 +113,9 @@ export class Game {
       tap: ({ id, tool }, x, y) => {
         if (this.give(id, tool)) this.lastTap = { tool, x, y, at: performance.now() };
       },
+      press: () => {
+        this.picked = undefined;
+      },
       drag: (dx) => {
         this.pan(-dx / this.view.camera.scale);
       },
@@ -187,18 +190,25 @@ export class Game {
     if (!tool || session.over || session.show) return;
     const able = session.sim.crowd
       .filter((c) => session.sim.can(c, tool))
-      .sort((a, b) => a.x - b.x || a.id - b.id);
+      .sort((a, b) => way * (a.x - b.x || a.id - b.id));
     if (able.length === 0) return;
-    const now = able.findIndex((c) => c.id === this.picked);
+    const { picked } = this;
     // The one in front to begin with, who is usually the one that needs it
-    const front = able.reduce((a, b) => (b.id < a.id ? b : a));
-    const next = now < 0 ? front : able[(now + way + able.length) % able.length];
+    let next = able.reduce((a, b) => (b.id < a.id ? b : a));
+    if (picked !== undefined) {
+      // On from whoever was chosen last, even if they have their job by now.
+      const { x } = session.sim.crowd[picked];
+      const past = (c: Grunion): boolean => (c.x === x ? (c.id - picked) * way > 0 : (c.x - x) * way > 0);
+      next = able.find(past) ?? able[0];
+    }
     this.picked = next.id;
+    // The ring shows this one, and the view stays with them.
+    this.pointer.rest();
+    this.follow.letGo();
     // Enter should now give the job, and not press a button that has the focus.
     this.canvas.focus({ preventScroll: true });
     const { left, width, scale } = view.camera;
     if (next.x > left + 20 && next.x < left + width / scale - 20) return;
-    this.follow.letGo();
     view.camera.lookAt(next.x);
   }
 

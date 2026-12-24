@@ -209,6 +209,7 @@ export class App {
     this.start.hidden = true;
     // Before the game is made, because it measures the space it has.
     this.stage.hidden = false;
+    this.stage.scrollTop = 0;
     this.dress(LEVELS[index].world);
     const { theme } = this;
     const { name, tip } = theme.words.levels[index];

@@ -14,6 +14,8 @@ export interface Aiming {
   at(x: number, y: number): Lock | undefined;
   tap(lock: Lock, x: number, y: number): void;
   drag(dx: number): void;
+  /** A finger or button has gone down. */
+  press(): void;
 }
 
 interface Press {
@@ -46,6 +48,7 @@ export class Pointer {
     };
     on('pointerdown', (e) => {
       if (e.button !== 0) return;
+      aiming.press();
       const { offsetX: x, offsetY: y } = e;
       // Lock on now, so a walker cannot slip away between finger down and finger up.
       this.presses.set(e.pointerId, { startX: x, startY: y, x, dragging: false, lock: aiming.at(x, y) });
@@ -86,6 +89,11 @@ export class Pointer {
   /** A finger or button is down on the beach. */
   get busy(): boolean {
     return this.presses.size > 0;
+  }
+
+  /** The mouse is no longer in charge, until it moves again. */
+  rest(): void {
+    this.hover = undefined;
   }
 
   /** Forgets taps that have begun, because time has jumped and those they fixed on have moved. */
