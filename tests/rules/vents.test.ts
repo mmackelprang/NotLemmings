@@ -61,7 +61,7 @@ describe('a blowhole (SPEC 3.6)', () => {
     const c = walker(sim);
     until(sim, () => c.x === 195);
     give(sim, c, 'dig');
-    until(sim, () => sim.crowd[1]?.x === 196);
+    until(sim, () => sim.crowd[1]?.x === 198);
     expect(sim.at(VENT.x, VENT.y)).toBe(LAND.empty);
     give(sim, sim.crowd[1], 'stairs');
     until(sim, () => sim.at(VENT.x, VENT.y) === LAND.plank);
