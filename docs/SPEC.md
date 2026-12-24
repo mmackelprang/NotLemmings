@@ -137,7 +137,7 @@ These go beyond the classic style. They are there for young children, and Mark c
 2. **Play.** Top bar: levels, title, safe and goal, still to go, time, one switch for all sound, Show me. Middle: the beach and a tip that can be tapped away. Bottom: only the jobs this level uses, then pace, Undo, Pause, Fast and Give up.
 3. **Result.** Stars, one plain sentence, and Next level, Rewind, Play again, Show me and All levels as they apply.
 
-**Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide (48 on phones held sideways that are under 660 wide), and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
+**Layout:** works from 360 pixels wide to a desktop, in portrait and landscape, with no sideways page scroll. Aim for 44-pixel targets or larger. Job buttons are at least 52 wide (48 on phones held sideways that are under 740 wide, where the row of jobs slides if it does not fit), and Grunions rely on the generous tap radius above. If the whole level would be too small on a phone, zoom in and let the player drag.
 
 **Accessibility:** jobs are told apart by picture and word, never by colour alone. Buttons have spoken names. Focus is visible. Motion settings are respected. No information is given by sound alone. Text at twice its size stays readable on a phone held upright, where the page then scrolls.
 

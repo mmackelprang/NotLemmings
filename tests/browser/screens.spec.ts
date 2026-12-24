@@ -483,8 +483,9 @@ for (const [width, height, animal = 'Grunions'] of [
             if (r.width === 0) continue;
             const name = `${where}: ${b.id || (b.dataset.job ?? b.dataset.level ?? b.tagName)}`;
             if (r.width < 44 || r.height < 44) found.push(`${name} is ${r.width} by ${r.height}`);
-            // On the smallest phones the jobs slide sideways, inside their own row.
-            const slides = b.matches('.job') && window.innerWidth < 660 && window.innerHeight < 480;
+            // On the smallest phones the jobs slide sideways, inside their own row. Seven do on slightly larger ones.
+            const room = document.querySelectorAll('.job').length > 6 ? 740 : 660;
+            const slides = b.matches('.job') && window.innerWidth < room && window.innerHeight < 480;
             if (slides) continue;
             if (r.left < 0 || r.right > window.innerWidth) found.push(`${name} is cut off`);
             if (where !== 'start' && r.bottom > window.innerHeight) found.push(`${name} is below the screen`);

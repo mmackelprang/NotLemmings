@@ -820,7 +820,7 @@ h2 {
 }
 
 /* Smaller still: the jobs slide sideways if they must, so the rest is never cut off */
-@media (max-height: 480px) and (max-width: 660px) {
+@media (max-height: 480px) and (max-width: 740px) {
   #jobs {
     flex: 0 1 auto;
     overflow: auto hidden;
@@ -838,7 +838,9 @@ h2 {
     flex: none;
     margin-left: auto;
   }
+}
 
+@media (max-height: 480px) and (max-width: 660px) {
   #top h1 {
     font-size: 14px;
   }
