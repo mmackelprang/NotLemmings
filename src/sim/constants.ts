@@ -14,5 +14,7 @@ export const BALLOON_OPENS = 12;
 export const SNEEZE_TICKS = 75;
 /** Planks in one flight of stairs. */
 export const PLANKS = 12;
+/** How high a blowhole throws a walker, in units. They go a third as far forward. */
+export const TOSS_HIGH = 72;
 /** Highest pace the player can set. */
 export const MAX_PACE = 99;

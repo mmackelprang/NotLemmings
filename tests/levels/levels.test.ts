@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { LEVELS, WORLDS } from '../../src/levels/index.ts';
 import { soft } from '../../src/levels/shapes.ts';
-import { HEIGHT, stars, type Level } from '../../src/sim/index.ts';
+import { HEIGHT, paintLand, stars, type Level } from '../../src/sim/index.ts';
 import { problemsWith } from './check.ts';
 
-test('twelve levels, four to a world, each with its own name', () => {
-  expect(LEVELS.map((l) => l.world)).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]);
-  expect(WORLDS).toHaveLength(3);
-  expect(new Set(LEVELS.map((l) => l.name)).size).toBe(12);
+test('twenty levels, four to a world, each with its own name', () => {
+  expect(LEVELS.map((l) => l.world)).toEqual(
+    [0, 1, 2, 3, 4].flatMap((world) => [world, world, world, world]),
+  );
+  expect(WORLDS).toHaveLength(5);
+  expect(new Set(LEVELS.map((l) => l.name)).size).toBe(20);
 });
 
 describe.each(LEVELS.map((level, i) => ({ title: `${i + 1}. ${level.name}`, level })))(
@@ -21,9 +23,13 @@ describe.each(LEVELS.map((level, i) => ({ title: `${i + 1}. ${level.name}`, leve
       expect(level.width).toBeGreaterThanOrEqual(640);
       expect(level.goal).toBeLessThanOrEqual(level.best ?? level.count);
       expect(level.best ?? level.count).toBeLessThanOrEqual(level.count);
-      for (const { x, y } of [level.spawn, level.pool, ...(level.crabs ?? [])]) {
+      for (const { x, y } of [level.spawn, level.pool, ...(level.crabs ?? []), ...(level.vents ?? [])]) {
         expect(x > 0 && x < level.width && y > 0 && y < HEIGHT).toBe(true);
       }
+      // A blowhole sits on the surface.
+      const land = paintLand(level);
+      for (const { x, y } of level.vents ?? [])
+        expect([land[(y - 1) * level.width + x], land[y * level.width + x]]).toEqual([0, 1]);
     });
   },
 );

@@ -129,6 +129,7 @@ export function feet(p: Pose): readonly [Foot, Foot] {
       ];
     }
     case 'fall':
+    case 'toss':
     case 'lost': {
       const kick = Math.sin(p.t * (p.floating || p.state === 'lost' ? 0.12 : 0.6)) * 1.6;
       return [
@@ -197,6 +198,7 @@ export function figure(g: Ctx, animal: Animal, p: Pose): void {
   if (s === 'tunnel') bob = Math.sin(p.t * 0.5) * 0.5;
   if (s === 'dig') bob = Math.abs(Math.sin(p.t * 0.3)) * 1.4;
   if (s === 'slope') lean = 0.25;
+  if (s === 'toss') lean = -0.25;
   if (s === 'fall') lean = p.floating ? Math.sin(p.t * 0.1) * 0.12 : 0.1;
   const swell = p.sneeze ? 1 + (1 - p.sneeze / SNEEZE_TICKS) * 0.28 + Math.sin(p.sneeze) * 0.03 : 1;
 
@@ -244,7 +246,7 @@ export function figure(g: Ctx, animal: Animal, p: Pose): void {
   } else if (s === 'climb') {
     flap(3.8, -6 - step, -0.6);
     blob(g, 5.6, -7 - step, 0.8, 1.2, '#c77dff');
-  } else if (s === 'shrug' || adrift) {
+  } else if (s === 'shrug' || s === 'toss' || adrift) {
     flap(3.8, -6.4, -0.8);
     flap(-4, -6.4, 0.8);
   } else {

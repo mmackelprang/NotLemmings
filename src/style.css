@@ -666,6 +666,14 @@ h2 {
   --world: #d9b8ff;
 }
 
+.world-3 {
+  --world: #8fd8c4;
+}
+
+.world-4 {
+  --world: #9cc4ff;
+}
+
 .stars {
   display: inline-flex;
 }
@@ -812,7 +820,7 @@ h2 {
 }
 
 /* Smaller still: the jobs slide sideways if they must, so the rest is never cut off */
-@media (max-height: 480px) and (max-width: 660px) {
+@media (max-height: 480px) and (max-width: 740px) {
   #jobs {
     flex: 0 1 auto;
     overflow: auto hidden;
@@ -823,12 +831,17 @@ h2 {
 
   #dock .job {
     flex: none;
-    min-width: 48px;
   }
 
   #tools {
     flex: none;
     margin-left: auto;
+  }
+}
+
+@media (max-height: 480px) and (max-width: 660px) {
+  #dock .job {
+    min-width: 48px;
   }
 
   #top h1 {

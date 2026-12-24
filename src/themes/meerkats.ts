@@ -5,7 +5,11 @@ import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { noise } from '../view/paint.ts';
 import { tussock } from '../view/entrances.ts';
 import { blades, clumps, mixed, stalks, stones, strands, teeth } from '../view/growth.ts';
-import type { Light } from '../view/scenery.ts';
+import { plain, type Light } from '../view/scenery.ts';
+import { clay, strata } from '../view/materials.ts';
+import { bottleTrees, buttes } from '../view/skylines.ts';
+import { windHole } from '../view/vents.ts';
+import { MEERKAT_SCENES } from './scenes.ts';
 import type { Theme } from './theme.ts';
 
 const SUN: Light = { color: '#ffe9a0', halo: '#ffe08a', sets: '#ff7a3d' };
@@ -411,37 +415,6 @@ function stacks(g: Ctx, i: number): void {
   }
 }
 
-/** Open country between the sky and the hills, with dry grass blowing in the wind. */
-function plain(near: string, distant: string, blade: string) {
-  return (g: Ctx, w: number, top: number, bottom: number, _x: number, t: number): void => {
-    const land = g.createLinearGradient(0, top, 0, bottom);
-    land.addColorStop(0, distant);
-    land.addColorStop(1, near);
-    g.fillStyle = land;
-    g.beginPath();
-    g.moveTo(0, bottom);
-    for (let x = 0; x <= w + 16; x += 16)
-      g.lineTo(x, top + Math.sin(x * 0.006) * 7 + Math.sin(x * 0.017 + 2) * 3);
-    g.lineTo(w + 16, bottom);
-    g.fill();
-    g.strokeStyle = blade;
-    g.lineCap = 'round';
-    for (let i = 0; i < 80; i++) {
-      const y = top + 12 + noise(i) * (bottom - top) * 0.5;
-      const x = noise(i + 30) * w;
-      const size = 4 + ((y - top) / (bottom - top)) * 18;
-      const wind = Math.sin(t * 0.03 + x * 0.02) * size * 0.16;
-      g.lineWidth = 0.8 + size * 0.06;
-      g.beginPath();
-      for (const lean of [-0.35, 0, 0.35]) {
-        g.moveTo(x, y);
-        g.quadraticCurveTo(x + lean * size * 0.4, y - size * 0.6, x + lean * size + wind, y - size);
-      }
-      g.stroke();
-    }
-  };
-}
-
 export const MEERKATS: Theme = {
   id: 'meerkats',
   animal: meerkat,
@@ -449,6 +422,8 @@ export const MEERKATS: Theme = {
   entrance: tussock,
   grabber: scorpion,
   spike: aloe,
+  vent: windHole,
+  spray: ['#ffe6b8', '#ffffff', '#e8b878'],
   splash: ['#ffd98a', '#ffffff', '#ffb052'],
   prick: ['#5fc0a0', '#ffffff'],
   planks: ['#e3b982', '#cfa06a', '#f0cfa0'],
@@ -547,7 +522,66 @@ export const MEERKATS: Theme = {
       ),
       skyline: stacks,
     },
+    {
+      sky: ['#3f8ab8', '#90ccc0', '#f0e8a8', '#ffd0a0'],
+      later: ['#3a2f70', '#a84a80', '#ff9a6a'],
+      washes: ['#ffe0a0', '#a0e0c0', '#ffb898'],
+      clouds: ['#fffdf4d0', '#d8c8a8a0'],
+      light: SUN,
+      stars: 'come out',
+      far: plain('#6a7f48', '#c0c070', '#f0f0a870'),
+      hills: [
+        ['#a8a868', '#62704a'],
+        ['#889058', '#4e5c42'],
+        ['#6c7848', '#2f3c30'],
+      ],
+      strew: mixed(
+        blades(['#d8d078', '#a0b060'], 11),
+        clumps('#5a7040', '#a0b860', 4.6),
+        stones(['#c0a078', '#a08868'], 2.6),
+      ),
+      rim: '#ffe8b0',
+      turf: '#c8bc58',
+      paint: clay,
+      tufts: mixed(
+        blades(['#c0c860', '#98b050'], 9),
+        stalks('#90a050', ['#ff90a0', '#fff0a0', '#ffb060'], 7),
+        stones(['#e8c090', '#b08058'], 2),
+      ),
+      hangs: mixed(strands('#8a5a38', 14), strands('#90a050', 10, '#c0c860')),
+      skyline: bottleTrees,
+    },
+    {
+      sky: ['#3a3f98', '#a06ab0', '#ff9a88', '#ffe0a0'],
+      later: ['#1c1650', '#6a2a78', '#e85a70'],
+      washes: ['#ffb080', '#ff80a0', '#a090ff'],
+      clouds: ['#ffe8d8b0', '#c080a090'],
+      light: SUN,
+      stars: 'come out',
+      far: plain('#84485c', '#e8a080', '#ffe0b860'),
+      hills: [
+        ['#b0688a', '#743f70'],
+        ['#93547c', '#57305e'],
+        ['#70406a', '#331c44'],
+      ],
+      strew: mixed(
+        stones(['#e8a088', '#b0607a'], 3),
+        blades(['#e0b070', '#b88870'], 8),
+        teeth(['#7a4470'], -8),
+      ),
+      rim: '#ffecc8',
+      turf: '#f0a070',
+      paint: strata,
+      tufts: mixed(
+        blades(['#e0c070', '#b0a860'], 6),
+        stones(['#f8d0a8', '#b85848'], 2.2),
+        stalks('#a08858', ['#ff80a8', '#ffe090'], 6),
+      ),
+      hangs: mixed(teeth(['#b04c44', '#d9735a'], 9), strands('#b87058', 11)),
+      skyline: buttes,
+    },
   ],
+  scenes: MEERKAT_SCENES,
   tunes: MEERKAT_TUNES,
   words: {
     title: 'Meerkat Run',
@@ -559,7 +593,7 @@ export const MEERKATS: Theme = {
     cheer: 'Snug as can be!',
     stairs: 'Lays twelve wooden planks as a staircase',
     guard: 'Holds up a tall stone and turns everyone back',
-    worlds: ['Golden Grassland', 'Red Dunes', 'Boulder Hills'],
+    worlds: ['Golden Grassland', 'Red Dunes', 'Boulder Hills', 'Baobab Flats', 'Whistling Canyon'],
     levels: [
       {
         name: 'The mound in the way',
@@ -600,6 +634,38 @@ export const MEERKATS: Theme = {
         tip: 'Find the safe place to drop down, then keep the crowd away from the scorpion.',
       },
       { name: 'The whole mob', tip: 'One brave climber can open the way for all the rest.' },
+      {
+        name: 'Round the back',
+        tip: 'The burrow is up above, and a scorpion waits below. Hold the others back while someone builds.',
+      },
+      {
+        name: 'Nobody on guard',
+        tip: 'No Guards today! But nobody can leave a hole, until someone facing the burrow builds a way out.',
+      },
+      {
+        name: 'A softer landing',
+        tip: 'Too far to fall, and only one balloon. Could someone build the others a place to land?',
+      },
+      {
+        name: 'Planks and patience',
+        tip: 'A long way to go, and no Guards. Keep the others safe until the whole path is ready.',
+      },
+      {
+        name: 'Through the roof',
+        tip: 'Wind holes toss everyone up, but the roof is in the way. Could someone up there make a hole?',
+      },
+      {
+        name: 'Put a lid on it',
+        tip: 'Two wind holes toss everyone into trouble. Cover one, and dig one away where crystal lies below.',
+      },
+      {
+        name: 'The other way round',
+        tip: 'A wind hole tosses you the way you are walking. Can you reach this one from the other side?',
+      },
+      {
+        name: 'One last gust',
+        tip: 'Look at the far end first. Someone must open the roof before the last wind hole is any use.',
+      },
     ],
   },
 };

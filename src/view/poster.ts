@@ -24,7 +24,7 @@ export function poster(g: Ctx, theme: Theme, w: number, h: number, t: number): v
 
   if (!behind?.fits(look, w, h)) {
     behind?.dispose();
-    behind = new Backdrop(look, w, h, 1, 0, false);
+    behind = new Backdrop(look, w, h, 1);
   }
   const light = (): void => {
     shine(g, look.light, w * 0.8, h * 0.34, Math.min(w, h) * 0.09);

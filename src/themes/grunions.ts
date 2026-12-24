@@ -6,6 +6,10 @@ import { clam } from '../view/entrances.ts';
 import { blades, clumps, mixed, stalks, stones, strands, teeth } from '../view/growth.ts';
 import { sea, type Light } from '../view/scenery.ts';
 import { LEVELS, WORLDS } from '../levels/index.ts';
+import { slate, timber } from '../view/materials.ts';
+import { quay, seaStacks } from '../view/skylines.ts';
+import { spout } from '../view/vents.ts';
+import { GRUNION_SCENES } from './scenes.ts';
 import type { Theme } from './theme.ts';
 
 const MOON: Light = { color: '#fff3c4', halo: '#fff3c4', marks: '#f0dca0' };
@@ -211,6 +215,8 @@ export const GRUNIONS: Theme = {
   entrance: clam,
   grabber: crab,
   spike: urchin,
+  vent: spout,
+  spray: ['#c8f4ff', '#ffffff', '#8fdcf4'],
   splash: ['#8ff7e8', '#ffffff', '#5ff0df'],
   prick: ['#c08bff', '#ffffff'],
   planks: ['#c98a4b', '#b5763a', '#d79c5f'],
@@ -302,7 +308,66 @@ export const GRUNIONS: Theme = {
       hangs: mixed(strands('#4f9a78', 10, '#7fc08a'), teeth(['#e0b068', '#c99550'], 5)),
       skyline: castles,
     },
+    {
+      sky: ['#0c2338', '#1d5566', '#4f9a90', '#e8c890'],
+      later: ['#4a5fa8', '#c890b0', '#ffc890'],
+      washes: ['#3fb0a0', '#e0a070', '#5a78c8'],
+      clouds: ['#c8dcd066', '#3f6a7888'],
+      light: MOON,
+      stars: 'fade',
+      far: sea(['#8fc4a8', '#3f8f92', '#23647c', '#173f58'], '#fff3c4a0', '#c8f4e04d'),
+      hills: [
+        ['#4f8a92', '#23566a'],
+        ['#3f7480', '#1c4458'],
+        ['#345c68', '#142f42'],
+      ],
+      strew: mixed(
+        blades(['#8fae7a', '#b0a878'], 9),
+        stones(['#a89888', '#7f8f98']),
+        clumps('#2f6468', '#6f9f88', 3.6),
+      ),
+      rim: '#ffe9c0',
+      turf: '#d8b078',
+      paint: timber,
+      tufts: mixed(
+        blades(['#8fc07a', '#c0c878'], 6),
+        stones(['#f0e0c8', '#c0a890'], 1.7),
+        stalks('#c89868', ['#ffe8c8', '#ff9f8a'], 5),
+      ),
+      hangs: mixed(strands('#c8a070', 14), strands('#4f9a80', 11, '#7fc09a'), strands('#a87850', 9)),
+      skyline: quay,
+    },
+    {
+      sky: ['#0d1440', '#2b3f8c', '#5a86c8', '#b8d8e0'],
+      later: ['#5a62b8', '#d58fb4', '#ffd0a0'],
+      washes: ['#7f9af0', '#4fc0d0', '#b88ae0'],
+      clouds: ['#d0e0ff70', '#5068a890'],
+      light: MOON,
+      stars: 'fade',
+      far: sea(['#a0d0dc', '#4f90c0', '#2f5f9c', '#1c3a70'], '#fff3c4a0', '#e0f8ff66'),
+      hills: [
+        ['#5f82b4', '#2f4f88'],
+        ['#4c6ca0', '#263f74'],
+        ['#3a5484', '#18294f'],
+      ],
+      strew: mixed(
+        stones(['#a8b8d0', '#7f90b0'], 3),
+        blades(['#6fae9a', '#8fb8a0'], 8),
+        teeth(['#4a6490'], -8),
+      ),
+      rim: '#e4f6ff',
+      turf: '#9cc4c8',
+      paint: slate,
+      tufts: mixed(
+        blades(['#5fb898', '#8fd0a0'], 6),
+        stones(['#d8e4f0', '#8fa4c0'], 2.1),
+        stalks('#6f9ac0', ['#ffb0c0', '#ffe0a8'], 5),
+      ),
+      hangs: mixed(teeth(['#657f9d', '#7f9ab6'], 9), strands('#3f9a88', 14, '#6fc8a8')),
+      skyline: seaStacks,
+    },
   ],
+  scenes: GRUNION_SCENES,
   tunes: GRUNION_TUNES,
   words: {
     title: 'Grunion Run',

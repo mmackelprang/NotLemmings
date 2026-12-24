@@ -12,6 +12,8 @@ export const EFFECTS: Readonly<Record<SimEvent['kind'], readonly Note[]>> = {
   clink: [tone(1900, 0, 0.3, 0.09), tone(2530, 0, 0.25, 0.06)],
   sneeze: [],
   boom: [hiss(0, 0.5, 0.9, 700), tone(300, 0, 0.35, 0.16, 'triangle', 90)],
+  // A rush of water, and a whoop as it lifts
+  toss: [hiss(0, 0.45, 0.45, 1300), tone(260, 0.03, 0.4, 0.1, 'sine', 780)],
   bump: [tone(340, 0, 0.35, 0.13, 'triangle', 130)],
   bottom: [tone(520, 0, 0.5, 0.1, 'sine', 160)],
   urchin: [hiss(0, 0.3, 0.6, 1600)],

@@ -9,7 +9,7 @@ Build **Grunion Run**, a web game for Mark to share with his family, including h
 Read in this order:
 
 1. This page
-2. [SPEC.md](SPEC.md): what to build, with every rule and all twelve levels
+2. [SPEC.md](SPEC.md): what to build, with every rule and every level
 3. [ARCHITECTURE.md](ARCHITECTURE.md): how it fits together, and why
 4. [PLAN.md](PLAN.md): the order of work and how each task is accepted
 
@@ -44,8 +44,8 @@ To run it: `cd prototype`, then `npm install`, `npm test`, `npm run check` and `
 ### What has not been checked
 
 - No real phone or tablet yet. The browser tests pass in Chrome, Firefox and Safari's engine (WebKit on Linux), at desktop, phone and tablet sizes. Edge is built on Chrome.
-- Mark has heard the first tunes and asked for quieter, more urgent ones. Nobody has said how those, or the dodo and meerkat tunes, sound.
-- No child has played it, so the difficulty of levels 9 to 12 is a guess.
+- Mark has heard the first tunes and asked for quieter, more urgent ones. Nobody has said how those, the dodo and meerkat tunes, or the tunes of the two newest worlds sound.
+- No child has played it, so the difficulty of levels 9 to 20 is a guess.
 - Frame rate has not been measured on a phone.
 
 ## Choices made for Mark, which he may change

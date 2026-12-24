@@ -30,6 +30,7 @@ export class Sparks {
       if (e.kind === 'dig') this.burst(e, 5, [this.rim, '#f2a65a'], 1.1);
       if (e.kind === 'boom') this.burst(e, 46, ['#d9f3ff', '#ffffff', '#8fd0ff', this.rim], 3);
       if (e.kind === 'home') this.burst(e, 12, this.theme.splash, 1.5);
+      if (e.kind === 'toss') this.burst(e, 9, this.theme.spray, 1.6);
       if (e.kind === 'urchin') this.burst(e, 14, this.theme.prick, 1.8);
       if (e.kind === 'clink') this.burst(e, 6, ['#c9fbff', '#ffffff'], 1.3);
       if (e.kind === 'job') this.burst(e, 7, ['#ffffff', '#ffe28a'], 1);

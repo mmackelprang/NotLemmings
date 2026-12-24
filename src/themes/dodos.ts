@@ -5,7 +5,11 @@ import { INK, blob, line, type Animal, type Ctx } from '../view/characters.ts';
 import { noise } from '../view/paint.ts';
 import { log } from '../view/entrances.ts';
 import { blades, clumps, mixed, stalks, stones, strands, teeth } from '../view/growth.ts';
-import { sea, type Light } from '../view/scenery.ts';
+import { plain, sea, type Light } from '../view/scenery.ts';
+import { minerals, wetStone } from '../view/materials.ts';
+import { canopy, cones } from '../view/skylines.ts';
+import { geyser } from '../view/vents.ts';
+import { DODO_SCENES } from './scenes.ts';
 import type { Theme } from './theme.ts';
 
 const SUN: Light = { color: '#fff0a8', halo: '#fff0a8', sets: '#ff8a4a' };
@@ -417,6 +421,8 @@ export const DODOS: Theme = {
   entrance: log,
   grabber: monkey,
   spike: bramble,
+  vent: geyser,
+  spray: ['#ffffff', '#c8fff0', '#ffe8b0'],
   splash: ['#ffe28a', '#ffffff', '#8fe08a'],
   prick: ['#ff9ec7', '#ffffff'],
   planks: ['#d8c15c', '#bfa544', '#e8d67c'],
@@ -512,7 +518,70 @@ export const DODOS: Theme = {
       hangs: mixed(teeth(['#7a5a7c', '#5f4767'], 10), teeth(['#ff9a55', '#6a4f70', '#7a5a7c'], 8)),
       skyline: volcano,
     },
+    {
+      sky: ['#1a4f9a', '#2f9ac0', '#8fe0d0', '#f0f8d0'],
+      later: ['#4a3a90', '#d0689c', '#ffc080'],
+      washes: ['#a0f0e0', '#ffd0d8', '#7fc0ff'],
+      clouds: ['#ffffffd8', '#a8d8e4b0'],
+      light: SUN,
+
+      far: sea(['#a0f0dc', '#4fc8c8', '#2f98b0', '#1f6f90'], '#fff3c4a0', '#e8fff066'),
+      hills: [
+        ['#58b0a0', '#2a7a80'],
+        ['#4a9c84', '#1f6068'],
+        ['#3a8068', '#15454c'],
+      ],
+      strew: mixed(
+        clumps('#2f8070', '#80d0a0', 5),
+        stalks('#3f8a70', ['#ffb0d0', '#fff0a0', '#c0a0ff'], 9),
+        blades(['#90d8a0', '#50b090'], 11),
+      ),
+      rim: '#d0ffd8',
+      turf: '#7fd09a',
+      paint: wetStone,
+      tufts: mixed(
+        stalks('#4fa078', ['#ff9fd0', '#ffffff', '#ffe070'], 7),
+        blades(['#90e0a0', '#58c088'], 8),
+        clumps('#3f9070', '#90e0b0', 2.6),
+      ),
+      hangs: mixed(
+        strands('#4fa078', 16, '#90e0a0'),
+        strands('#c0f4f0', 9),
+        strands('#3f8a70', 12, '#ffb0d0'),
+      ),
+      skyline: canopy,
+    },
+    {
+      sky: ['#4a4a90', '#a070a8', '#f0a8a0', '#fff0c0'],
+      later: ['#2c2060', '#8a3a70', '#f08060'],
+      washes: ['#ffd8a0', '#a0e8e0', '#f0a0c0'],
+      clouds: ['#fff6e8c0', '#c8a0b4a0'],
+      light: SUN,
+      stars: 'come out',
+      far: plain('#8a6078', '#e0b0a0', '#fff0c060'),
+      hills: [
+        ['#a07898', '#6a5080'],
+        ['#84648a', '#51406e'],
+        ['#6a5078', '#32284e'],
+      ],
+      strew: mixed(
+        blades(['#e0b070', '#c08a78'], 9),
+        stones(['#f0c8a0', '#a87890'], 2.8),
+        clumps('#7a5070', '#d08a80', 3.6),
+      ),
+      rim: '#fff4cc',
+      turf: '#ffc468',
+      paint: minerals,
+      tufts: mixed(
+        stones(['#ffe4a8', '#e88a60'], 2),
+        blades(['#ffd070', '#e0a050'], 6),
+        stalks('#c87058', ['#60d8c8', '#fff0b0'], 5),
+      ),
+      hangs: mixed(teeth(['#e89a58', '#d9764e'], 8), teeth(['#fbe6b8', '#f0b468'], 6)),
+      skyline: cones,
+    },
   ],
+  scenes: DODO_SCENES,
   tunes: DODO_TUNES,
   words: {
     title: 'Dodo Run',
@@ -524,7 +593,7 @@ export const DODOS: Theme = {
     cheer: 'Home to roost!',
     stairs: 'Lays twelve bamboo planks as a staircase',
     guard: 'Holds up a big leaf and turns everyone back',
-    worlds: ['Palm Cove', 'Fern Forest', 'Volcano Ridge'],
+    worlds: ['Palm Cove', 'Fern Forest', 'Volcano Ridge', 'Lagoon Falls', 'Steam Valley'],
     levels: [
       {
         name: 'The hill in the way',
@@ -565,6 +634,38 @@ export const DODOS: Theme = {
         tip: 'Find the safe place to drop down, then keep the crowd away from the monkey.',
       },
       { name: 'The whole flock', tip: 'One brave climber can open the way for all the rest.' },
+      {
+        name: 'Round the back',
+        tip: 'The nest is up above, and a monkey waits below. Hold the others back while someone builds.',
+      },
+      {
+        name: 'Nobody on guard',
+        tip: 'No Guards today! But nobody can leave a hole, until someone facing the nest builds a way out.',
+      },
+      {
+        name: 'A softer landing',
+        tip: 'Too far to fall, and only one balloon. Could someone build the others a place to land?',
+      },
+      {
+        name: 'Planks and patience',
+        tip: 'A long way to go, and no Guards. Keep the others safe until the whole path is ready.',
+      },
+      {
+        name: 'Through the roof',
+        tip: 'Geysers toss everyone up, but the roof is in the way. Could someone up there make a hole?',
+      },
+      {
+        name: 'Put a lid on it',
+        tip: 'Two geysers toss everyone into trouble. Cover one, and dig one away where crystal lies below.',
+      },
+      {
+        name: 'The other way round',
+        tip: 'A geyser tosses you the way you are walking. Can you reach this one from the other side?',
+      },
+      {
+        name: 'One last flight',
+        tip: 'Look at the far end first. Someone must open the roof before the last geyser is any use.',
+      },
     ],
   },
 };

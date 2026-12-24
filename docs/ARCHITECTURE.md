@@ -60,7 +60,7 @@ class Sim {
 
 1. Raise the tick count, then release a new Grunion if one is due.
 2. Count down busy crabs.
-3. For each Grunion in id order: sneeze countdown, then its behaviour, then falling out, urchins, pool and crabs.
+3. For each Grunion in id order: sneeze countdown, then its behaviour, then falling out, urchins, pool, crabs and blowholes.
 4. Decide whether the level is over.
 
 **Between the controls and the clock.** `Session` in `src/session/session.ts` plays one level. Controls call `give`, `changePace`, `giveUp` and `undo`, and set `paused` and `fast`. A session made with `show` plays the worked solution and ignores the player. Undo replaces `session.sim`, so read it every frame and never keep it. The main loop calls `advance`, then `takeEvents` once, and passes that list to the view and the sound.
@@ -86,7 +86,7 @@ class Sim {
 **Choice:** The simulation keeps a grid of materials. The view keeps higher-resolution canvases and applies the same `edits` list to them.
 **Why:** Rules stay simple and testable without a browser, while curves look smooth.
 **Risk:** The two could drift apart. Both must use the shapes in `edits`. The view wears edges away a little (`src/view/outline.ts`), only inwards, and a visual test checks every level: nothing may look solid that is not.
-**Speed:** The layers of land are put together in one canvas, and only the part around a new edit is painted again. Sky, clouds and hills are painted once for each size of page.
+**Speed:** The layers of land are put together in one canvas, and only the part around a new edit is painted again. Sky, clouds and hills are painted once for each size of page. Each level's landmark and whatever moves past it are drawn every frame, between the two.
 
 ### D5. Levels are typed data with a solution attached
 **Choice:** Each level carries its shapes, limits and a worked solution in the same file.
@@ -138,8 +138,8 @@ Draw layers that do not change once and reuse them. Do not animate blurs or filt
 src/sim/      rules, land, planner
 src/levels/   one file per world
 src/session/  clock, commands, undo
-src/view/     land, scenery, characters, camera
-src/themes/   grunions, dodos, meerkats
+src/view/     land, scenery, landmarks, movers, characters, camera
+src/themes/   grunions, dodos, meerkats, and the scene behind each level
 src/audio/    tunes (one file per animal), effects (as lists of notes), and the player
 src/ui/       screens, input, storage
 tests/        rules, levels, browser

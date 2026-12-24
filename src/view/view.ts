@@ -1,7 +1,10 @@
 import {
   BALLOON_OPENS,
   HEIGHT,
+  LAND,
   TICKS,
+  TOSS_HIGH,
+  paintLand,
   type Grunion,
   type Level,
   type SimEvent,
@@ -11,7 +14,7 @@ import type { Theme } from '../themes/theme.ts';
 import { Camera } from './camera.ts';
 import { figure, type Ctx } from './characters.ts';
 import { LandPicture } from './land.ts';
-import { Backdrop, type Look } from './scenery.ts';
+import { Backdrop, type Look, type Scene } from './scenery.ts';
 import { Sparks } from './sparks.ts';
 
 /** Sharper than this costs frame rate and is hard to see (ARCHITECTURE section 5). */
@@ -33,6 +36,7 @@ export class View {
   private readonly level: Level;
   private readonly theme: Theme;
   private readonly look: Look;
+  private readonly scene: Scene;
   private readonly sparks: Sparks;
   /** The player asked for less motion. */
   private readonly still: boolean;
@@ -46,7 +50,7 @@ export class View {
   private ended = 0;
   private resized = false;
 
-  constructor(canvas: HTMLCanvasElement, level: Level, theme: Theme, still = false) {
+  constructor(canvas: HTMLCanvasElement, level: Level, theme: Theme, scene: Scene, still = false) {
     const g = canvas.getContext('2d');
     if (!g) throw new Error('This browser cannot draw on a canvas');
     this.canvas = canvas;
@@ -55,6 +59,7 @@ export class View {
     this.theme = theme;
     this.still = still;
     this.look = theme.looks[level.world];
+    this.scene = scene;
     this.land = new LandPicture(level, this.look, theme.planks);
     this.sparks = new Sparks(this.look.rim, theme);
     this.camera = new Camera(level.width);
@@ -89,7 +94,25 @@ export class View {
     this.camera.resize(w, h);
     this.backdrop?.dispose();
     const roam = Math.max(0, this.level.width - this.camera.seen) * this.camera.scale;
-    this.backdrop = new Backdrop(this.look, w, h, this.pixels, roam);
+    this.backdrop = new Backdrop(this.look, w, h, this.pixels, roam, this.scene, (from, to) =>
+      // Land that scrolls away cannot hide it for long.
+      roam > 0 ? h : this.solidFrom(from, to),
+    );
+  }
+
+  /** How far down the page the land is solid all the way to the bottom, at its lowest between two places. */
+  private solidFrom(from: number, to: number): number {
+    const { camera, level } = this;
+    const land = paintLand(level);
+    let lowest = 0;
+    for (let px = from; px <= to; px += 8) {
+      const x = Math.floor(camera.left + px / camera.scale);
+      if (x < 0 || x >= level.width) continue;
+      let y = HEIGHT;
+      while (y > 0 && land[(y - 1) * level.width + x] !== LAND.empty) y--;
+      lowest = Math.max(lowest, y);
+    }
+    return camera.top + lowest * camera.scale;
   }
 
   react(events: readonly SimEvent[]): void {
@@ -129,6 +152,7 @@ export class View {
       theme.home(g, t);
     });
     this.land.draw(g, sim);
+    this.vents(sim, t);
     level.crabs?.forEach((c, i) => {
       this.at(c.x, c.y, () => {
         theme.grabber(g, t, sim.crabRest[i] > 40);
@@ -148,6 +172,19 @@ export class View {
     this.sparks.draw(g, ticks);
     if (target) this.ring(target, part, t);
     this.sign(t);
+  }
+
+  /** Only where its land is still there. It reaches as high as nothing is in the way. */
+  private vents(sim: SimState, t: number): void {
+    const { width, vents = [] } = this.level;
+    for (const { x, y } of vents) {
+      if (sim.land[y * width + x] !== LAND.soft) continue;
+      let high = 0;
+      while (high < TOSS_HIGH && sim.land[(y - high - 1) * width + x] === LAND.empty) high++;
+      this.at(x + 0.5, y, () => {
+        this.theme.vent(this.g, t, high);
+      });
+    }
   }
 
   private at(x: number, y: number, draw: () => void): void {

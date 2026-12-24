@@ -14,7 +14,7 @@ It is an original game, with its own characters, art, levels, sounds and music. 
 
 You can also choose who walks: grunions, dodos or meerkats. Each has its own title, backgrounds and music, and the levels and stars are the same for all three.
 
-Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twelve levels are open from the start. With a keyboard, 1 to 9 choose a job, the up and down arrows choose a fish and Enter gives the job. For little ones, switch on **No time limit** on the first screen.
+Stuck? **Undo** goes back 5 seconds, **Pause** gives you time to think (you can still hand out jobs), and **Show me** plays one way to do it. All twenty levels are open from the start. With a keyboard, 1 to 9 choose a job, the up and down arrows choose a fish and Enter gives the job. For little ones, switch on **No time limit** on the first screen.
 
 It runs in the browser on a phone, tablet or computer, with nothing to install. Stars are kept on that device only. There are no accounts, ads or tracking.
 

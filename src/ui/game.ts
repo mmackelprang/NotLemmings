@@ -4,6 +4,7 @@ import { Session } from '../session/session.ts';
 import { TICKS, stars, type Grunion, type Level } from '../sim/index.ts';
 import type { Theme } from '../themes/theme.ts';
 import { Follow } from '../view/follow.ts';
+import type { Scene } from '../view/scenery.ts';
 import { View } from '../view/view.ts';
 import { aim } from './aim.ts';
 import { Hud } from './hud.ts';
@@ -39,10 +40,11 @@ const STUCK = 'Stuck? Undo goes back, and Show me plays one way to do it.';
 const STUCK_GUARD = 'Is everyone waiting behind a Guard? Choose Let go, then tap the Guard.';
 const STUCK_WON = 'You have enough! Tap Finish to end the level.';
 const ONLY_GUARDS = 'Only the Guard is left. Choose Let go, then tap them.';
-const ONLY_GUARDS_WON = 'Everyone else is home! Tap Finish to end the level.';
+const ONLY_GUARDS_WON = 'Only the Guard is left. Let them go too, or tap Finish.';
 
 export interface Options {
   theme: Theme;
+  scene: Scene;
   title: string;
   /** Nothing comes after this level. */
   last: boolean;
@@ -99,7 +101,7 @@ export class Game {
     this.level = level;
     this.options = options;
     this.session = new Session(level, options);
-    this.view = new View(this.canvas, level, options.theme, this.still);
+    this.view = new View(this.canvas, level, options.theme, options.scene, this.still);
     this.hud = new Hud(this.session, options.title, options.theme, (tool) => {
       this.tool = tool;
     });

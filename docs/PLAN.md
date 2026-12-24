@@ -2,13 +2,13 @@
 
 Status: draft for the build team, 22 December 2026. Read [HANDOFF.md](HANDOFF.md), [SPEC.md](SPEC.md) and [ARCHITECTURE.md](ARCHITECTURE.md) first.
 
-**Progress, 24 December 2026:** milestones 1 to 4 are built and live, and Mark has confirmed the feel and the look. Since the first plan, he has also asked for and got fish with legs, faster and quieter music, dodos and meerkats with their own titles and tunes, softer land, richer backgrounds and new entrances. Milestone 6 is next.
+**Progress, 24 December 2026:** milestones 1 to 4 are built and live, and Mark has confirmed the feel and the look. Since the first plan, he has also asked for and got fish with legs, faster and quieter music, dodos and meerkats with their own titles and tunes, softer land, richer backgrounds and new entrances. Milestone 6 is built.
 
 Still open, because they need a person:
 
-- Listening to all nine tunes (4.3)
+- Listening to all fifteen tunes (4.3, 6.5)
 - Real phones and tablets (5.1). Firefox and Safari's engine have been tested on a computer
-- The family play-test (5.2), above all of levels 9 to 12
+- The family play-test (5.2), above all of levels 9 to 20
 - Signing off [ORIGINS.md](ORIGINS.md) (5.3)
 
 Work runs in five milestones. Each ends with something Mark can open. Tasks in the same milestone can run in parallel unless a dependency is listed.

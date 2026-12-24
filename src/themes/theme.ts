@@ -1,7 +1,8 @@
-import type { ThreeTunes } from '../audio/tunes.ts';
+import type { FiveTunes } from '../audio/tunes.ts';
 import type { Animal, Ctx } from '../view/characters.ts';
 import type { Entrance } from '../view/entrances.ts';
-import type { Look } from '../view/scenery.ts';
+import type { Look, Scene } from '../view/scenery.ts';
+import type { Vent } from '../view/vents.ts';
 
 export const THEME_IDS = ['grunions', 'dodos', 'meerkats'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -21,13 +22,19 @@ export interface Theme {
   grabber: (g: Ctx, t: number, busy: boolean) => void;
   /** One of a bed of prickly things to fall into. `r` is about 8. */
   spike: (g: Ctx, x: number, y: number, r: number, t: number) => void;
+  /** Tosses up whoever walks onto it. */
+  vent: Vent;
+  /** The colours of what comes out of it. */
+  spray: readonly string[];
   /** Sparks for getting home, and for falling on a spike. */
   splash: readonly string[];
   prick: readonly string[];
   planks: readonly [string, string, string];
   /** Indexed by `Level.world`. */
-  looks: readonly [Look, Look, Look];
-  tunes: ThreeTunes;
+  looks: readonly [Look, Look, Look, Look, Look];
+  /** What is far off in each level, in playing order. */
+  scenes: readonly Scene[];
+  tunes: FiveTunes;
   words: Words;
 }
 
@@ -45,7 +52,7 @@ export interface Words {
   /** What these jobs do. The others do the same in every theme. */
   stairs: string;
   guard: string;
-  worlds: readonly [string, string, string];
+  worlds: readonly [string, string, string, string, string];
   /** In playing order. */
   levels: readonly { name: string; tip: string }[];
 }

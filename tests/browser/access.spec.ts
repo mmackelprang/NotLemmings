@@ -58,7 +58,7 @@ test('the menus work by keyboard alone', async ({ page, browserName }) => {
   await expect(page.locator('#levels')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-level="2"]')).toBeFocused();
-  for (let i = 0; i < 10; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 18; i++) await page.keyboard.press('Tab');
   await expect(page.locator('#music')).toBeFocused();
   await page.keyboard.press(' ');
   await expect(page.locator('#music')).not.toBeChecked();

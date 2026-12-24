@@ -1,7 +1,7 @@
 // Music for the grunions: a music box over a running bass, with light drums. All written for this game
 // and for nothing else.
 import { hiss, tone } from './notes.ts';
-import type { Band, ThreeTunes } from './tunes.ts';
+import type { Band, FiveTunes } from './tunes.ts';
 
 const BAND: Band = {
   bass: [0, 0, 7, 0, 4, 0, 7, 4],
@@ -18,7 +18,7 @@ const BAND: Band = {
 
 const _ = null;
 
-export const GRUNION_TUNES: ThreeTunes = [
+export const GRUNION_TUNES: FiveTunes = [
   {
     band: BAND,
     beat: 0.42,
@@ -71,6 +71,42 @@ export const GRUNION_TUNES: ThreeTunes = [
       9, _, 11, 9, _, 6, _, 4, 7, _, 9, _, 5, 7, _, _,
       6, 8, _, 11, 8, _, 6, _, 5, _, 8, _, 10, _, 8, _,
       9, _, 7, 5, _, 9, 5, _,  8, _, 6, _, 4, _, 1, _,
+    ],
+  },
+  {
+    band: BAND,
+    beat: 0.4,
+    root: 262,
+    scale: [0, 2, 3, 5, 7, 9, 10],
+    chords: [0, 4, 3, 0, 5, 3, 6, 4, 0, 2, 3, 6, 5, 3, 4, 4],
+    // prettier-ignore
+    melody: [
+      4, _, 5, 6, 7, _, 4, _,  8, _, 7, 6, 4, _, 6, _,
+      5, _, 7, _, 9, _, 7, 5,  7, _, _, 4, 2, _, _, _,
+      5, _, 7, 9, 7, _, 5, _,  10, _, 9, 7, 5, _, 7, _,
+      8, _, 10, _, 6, 7, 8, _,  6, _, 4, _, 1, _, _, _,
+      7, 9, _, 11, 9, _, 7, _,  11, _, 9, 8, 6, _, 8, _,
+      10, _, 12, _, 9, 7, 5, _,  8, _, 6, 5, 3, _, 5, 6,
+      7, _, 9, 12, 11, _, 9, _,  10, 9, 7, _, 5, _, 3, _,
+      4, _, 6, 8, 10, _, 8, _,  6, _, 8, _, 3, _, 1, _,
+    ],
+  },
+  {
+    band: BAND,
+    beat: 0.36,
+    root: 220,
+    scale: [0, 2, 3, 5, 7, 8, 11],
+    chords: [0, 0, 5, 4, 3, 0, 1, 4, 0, 5, 3, 1, 5, 3, 4, 4],
+    // prettier-ignore
+    melody: [
+      0, 2, 4, _, 7, _, 4, 2,  6, 7, _, 9, 7, _, 4, _,
+      5, _, 7, 9, 12, _, 9, 7,  8, _, 6, _, 4, 6, 8, _,
+      10, 9, 7, _, 5, _, 7, 9,  11, _, 9, 7, 4, _, 7, _,
+      8, 10, _, 12, 10, _, 8, 7,  6, _, _, 8, 4, _, _, _,
+      7, _, 11, _, 9, 7, 9, 11,  12, _, 9, _, 11, 9, 7, _,
+      10, 12, _, 10, 9, 7, 5, _,  7, _, 8, 6, 5, _, 7, 8,
+      9, _, 12, _, 11, 12, 9, 7,  7, 9, 10, _, 12, _, 10, _,
+      11, _, 10, 8, 6, _, 8, 10,  8, _, 6, 4, 3, _, 1, _,
     ],
   },
 ];
