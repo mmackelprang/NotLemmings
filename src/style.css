@@ -831,7 +831,6 @@ h2 {
 
   #dock .job {
     flex: none;
-    min-width: 48px;
   }
 
   #tools {
@@ -841,6 +840,10 @@ h2 {
 }
 
 @media (max-height: 480px) and (max-width: 660px) {
+  #dock .job {
+    min-width: 48px;
+  }
+
   #top h1 {
     font-size: 14px;
   }
